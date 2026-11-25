@@ -88,10 +88,11 @@ for (const g of groups) g.items = g.items.map((d) => d.pairDoc
 
 <script>
   // Prohlížeč: klik na fotku otevře dialog na ní; počítač ←/→ a šipky, Esc zavře; mobil = svislý seznam od vybrané.
-  // Otevření přidá záznam do historie, takže Zpět (hlavně na mobilu) zavře prohlížeč místo odchodu ze stránky.
+  // Otevření přidá záznam do historie, takže Zpět (hlavně na mobilu) zavře prohlížeč místo odchodu ze stránky;
+  // Vpřed nebo obnovení stránky na tom záznamu prohlížeč zase otevře na téže fotce.
   // Odkaz se zruší až po úspěšném otevření: když dialog nejde otevřít, odkaz otevře obrázek jako bez prohlížeče.
   const mobil = matchMedia('(max-width: 640px)');
-  for (const gal of document.querySelectorAll('.galerie')) {
+  document.querySelectorAll('.galerie').forEach((gal, g) => {
     const dlg = gal.querySelector('dialog.prohl');
     const snimky = [...dlg.querySelectorAll('.snimek')];
     const pred = dlg.querySelector('.prohl-pred'), dal = dlg.querySelector('.prohl-dal');
@@ -101,32 +102,40 @@ for (const g of groups) g.items = g.items.map((d) => d.pairDoc
       snimky.forEach((s, k) => s.classList.toggle('vybrany', k === i));
       pred.disabled = i === 0; dal.disabled = i === snimky.length - 1;
     };
-    for (const a of gal.querySelectorAll('a.ph[data-i]')) a.addEventListener('click', (e) => {
-      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;   // nová záložka zůstává
-      try { dlg.showModal(); } catch { return; }
-      if (!dlg.open) return;
-      e.preventDefault();
-      zdroj = a;
-      ukaz(Number(a.dataset.i));
+    const otevri = (n) => {   // vrátí false, když dialog nejde otevřít
+      try { dlg.showModal(); } catch { return false; }
+      zdroj = gal.querySelector(`a.ph[data-i="${n}"]`);
+      ukaz(n);
       if (mobil.matches) snimky[i].scrollIntoView({ block: 'start' });
       posunPriOtevreni = dlg.scrollTop;
-      history.pushState({ prohlizec: true }, '');
+      return true;
+    };
+    for (const a of gal.querySelectorAll('a.ph[data-i]')) a.addEventListener('click', (e) => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;   // nová záložka zůstává
+      if (!otevri(Number(a.dataset.i))) return;
+      e.preventDefault();
+      history.pushState({ prohlizec: g, i }, '');
       vHistorii = true;
     });
     dlg.querySelector('.prohl-zavrit').addEventListener('click', () => dlg.close());
     pred.addEventListener('click', () => ukaz(i - 1));
     dal.addEventListener('click', () => ukaz(i + 1));
-    dlg.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); ukaz(i + (e.key === 'ArrowLeft' ? -1 : 1)); }
+    // na dokumentu, ne na dialogu: fokus může z dialogu spadnout na body (zakázaná šipka, skrytý odkaz v popisku)
+    document.addEventListener('keydown', (e) => {
+      if (!dlg.open || e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      e.preventDefault(); ukaz(i + (e.key === 'ArrowLeft' ? -1 : 1));
     });
     dlg.addEventListener('close', () => {
       if (vHistorii) { vHistorii = false; history.back(); }   // zavření tlačítkem nebo Esc ubere záznam prohlížeče
       zdroj?.focus();
     });
+    const zaznam = (st) => st?.prohlizec === g && Number.isInteger(st.i);
     addEventListener('popstate', (e) => {
       if (dlg.open) { vHistorii = false; dlg.close(); }
-      else if (e.state?.prohlizec) history.back();   // Vpřed na záznam už zavřeného prohlížeče: přeskočit
+      else if (zaznam(e.state) && otevri(e.state.i)) vHistorii = true;   // Vpřed na záznam prohlížeče: znovu otevřít
     });
+    // obnovená stránka (nebo návrat Zpět z jiné stránky) na záznamu prohlížeče: otevřít na téže fotce
+    if (zaznam(history.state) && otevri(history.state.i)) vHistorii = true;
     // mobil: vybraná je fotka, ke které se návštěvník posunul (první pod lištou); dokud nehne, platí ta otevřená
     dlg.addEventListener('scroll', () => {
       if (!mobil.matches || Math.abs(dlg.scrollTop - posunPriOtevreni) < 10) return;
@@ -139,8 +148,7 @@ for (const g of groups) g.items = g.items.map((d) => d.pairDoc
       ukaz(i);
       if (mobil.matches) { snimky[i].scrollIntoView({ block: 'start' }); posunPriOtevreni = dlg.scrollTop; }
     });
-  }
-  if (history.state?.prohlizec) history.back();   // obnovená stránka s otevřeným prohlížečem: zrušit jeho záznam
+  });
 </script>
 
 <style>
@@ -164,15 +172,14 @@ for (const g of groups) g.items = g.items.map((d) => d.pairDoc
   @media (max-width: 640px) { .gal-pairs { grid-template-columns: 1fr; } }
 
   /* prohlížeč fotografií */
-  .prohl { --prohl-lista: 3.25rem; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0;
+  .prohl { --prohl-lista: 3.25rem; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0;
     border: 0; background: var(--bg, #fbf8f2); color: var(--ink, #2b2620); }
-  .prohl::backdrop { background: rgba(40, 28, 18, .6); }
   .prohl-lista { display: flex; justify-content: flex-end; align-items: center; height: var(--prohl-lista); padding: 0 .75rem; box-sizing: border-box; }
   .prohl button { font: inherit; cursor: pointer; border: 1px solid var(--line, #e3dccf); background: var(--paper, #fff); color: var(--ink, #2b2620); border-radius: 8px; }
   .prohl-zavrit { padding: .4rem .9rem; }
   .prohl button:focus-visible { outline: 3px solid var(--accent, #8a5a2b); outline-offset: 2px; }
   .prohl .snimek { background: none; border: 0; box-shadow: none; padding: 0; }
-  .snimek-obr { position: relative; display: flex; justify-content: center; align-items: center; }
+  .snimek-obr { display: flex; justify-content: center; align-items: center; }
   .snimek-obr img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
   .prohl figcaption { font-size: .95rem; color: var(--ink, #2b2620); }
   .prohl-plne { display: block; width: fit-content; margin-top: .3rem; }
