@@ -41,7 +41,11 @@ LIMITY = {
     "commons.wikimedia.org": (0.5, 0.05), "www.wikidata.org": (0.5, 0.05),   # API pro roboty, sériové dotazy povoleny
     "kramerius.vkol.cz": (5.0, 0.5),     # Kramerius VKOL: 10. 11. 2026 HTTP 403 po 4 rychlých dotazech na OCR (nástroje jdou přes ČDK)
     "api.ceskadigitalniknihovna.cz": (3.0, 0.25),   # ČDK: proxy na Krameria knihoven, šetřit (13. 11. 2026)
+    "images.soalitomerice.cz": (2.0, 0.5),   # SOA Litoměřice: 28. 11. 2026 HTTP 429 při výchozích 20/s, hranice je odhad
 }
+# Obrázkové servery, které počítají požadavky za delší okno: nejvýš N obrázků za S sekund, pak nástroj počká (nespadne).
+# SOA Litoměřice: opatrný odhad z 28. 11. 2026 (429 asi po 300 dlaždicích za 15 min, skutečnou hranici neznáme).
+ROZPOCET = {"images.soalitomerice.cz": (150, 600)}
 # Text, obrázek nebo datový proud jedné položky Krameria: 403 = položka není veřejná (licence „jen v knihovně“),
 # ne zátěž – skončit bez blokace webu (ČDK 13. 11. 2026: OCR neveřejné stránky VKOL → 403 zablokovalo celou ČDK).
 POLOZKA = re.compile(r"/items?/[^/]+/(ocr|image|streams|info)\b", re.I)
@@ -247,6 +251,29 @@ def zkontroluj_ochranu(adresa):
                       "prohlížeč řízený skriptem. Stránku otevře uživatel v prohlížeči sám a ty čteš, co ti pošle.")
 
 
+def _termin_v_rozpoctu(host, slot):
+    """(nejbližší termín ≥ slot s místem v okně ROZPOCET, dosavadní termíny v jeho okně). Volat pod zámkem obrázků webu."""
+    pocet, okno = ROZPOCET[host]
+    try:
+        with open(_soubor(host, "rozpocet"), encoding="utf-8") as f:
+            terminy = sorted(float(t) for t in f.read().split())
+    except (OSError, ValueError):
+        terminy = []
+    terminy = [t for t in terminy if t > slot - okno]
+    if len(terminy) >= pocet:
+        slot = terminy[-pocet] + okno
+        terminy = [t for t in terminy if t > slot - okno]
+    return slot, terminy
+
+
+def _zapis_rozpocet(host, terminy):
+    cesta = _soubor(host, "rozpocet")
+    tmp = f"{cesta}.{os.getpid()}.{threading.get_ident()}"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write("\n".join(map(repr, terminy)))
+    os.replace(tmp, cesta)
+
+
 def pockej(host, co, nejdele=None, adresa=None):
     """Počká, až je na webu volno (společně pro všechny procesy). Zablokovaný web → Zablokovano.
     nejdele: kolik s nejvýš čekat (hook má časový limit) – jinak Fronta a termín se nezabere.
@@ -266,8 +293,13 @@ def pockej(host, co, nejdele=None, adresa=None):
                 posledni = 0.0
             ted = time.time()
             slot = max(ted, posledni + rozestup)   # rezervace termínu – další proces dostane až ten po něm
+            rozpocet = co != "dotaz" and host in ROZPOCET
+            if rozpocet:
+                slot, terminy = _termin_v_rozpoctu(host, slot)
             if nejdele is not None and slot - ted > nejdele:
                 raise Fronta(f"{host}: na web čeká fronta dotazů ({slot - ted:.0f} s) – zkus to za chvíli")
+            if rozpocet:
+                _zapis_rozpocet(host, terminy + [slot])
             f.seek(0)
             f.truncate()
             f.write(repr(slot))
@@ -275,6 +307,9 @@ def pockej(host, co, nejdele=None, adresa=None):
         finally:
             _odemkni(f)
     if slot > ted:
+        if slot - ted > 30:
+            print(f"{host}: rozpočet obrázků vyčerpán, čekám {(slot - ted) / 60:.0f} min (slusne.py ROZPOCET)",
+                  file=sys.stderr, flush=True)
         time.sleep(slot - ted)
         _zkontroluj_blokaci(host)   # mezitím mohl jiný proces dostat 429
 

@@ -587,10 +587,18 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
   průzkumy SÚRPMO v knihovně NPÚ.
 
 ## SOA Litoměřice (severní Čechy) – `tools/soal_zoomify.py`
-- Digitální badatelna digi.soalitomerice.cz má na vstupu automatické ověření (asi 15 s „počítání“) → knihu a snímek
-  najdi v prohlížeči. V síťovém provozu pak najdi adresu `…/zoomify/cz/archives/CZ-214000010/matriky/<cesta>/ImageProperties.xml`.
-- Snímky stahuj nástrojem: `python3 -I tools/soal_zoomify.py <cesta> 0 pracovni/x.jpg` (0 = plné rozlišení, 1 = poloviční).
-  Obrázkový server neomezuje a cookies nepotřebuje.
+- Digitální badatelna digi.soalitomerice.cz má na vstupu automatické ověření (asi 15 s „počítání“) → knihu najdi
+  v prohlížeči (Matriky, obec do „Místo / Lokalita“, Enter; svazek otevři kliknutím ve výsledcích a ověř signaturu).
+- **Adresy snímků** na záložce snímků téhož svazku (`actualDetailTab=attachmentsImg`) bez listování prohlížečem, jen pro
+  snímky, které čteš, postupně s pauzou 3 s: entita `document.querySelector('[entityuuid]').getAttribute('entityuuid')`,
+  id snímků z `select.getScanSelect option` (hodnota „<číslo>%20<id>“), pak `fetch('/digitalnibadatelna/showZoomify/<entita>/<id>')`
+  a z odpovědi celá adresa `https://images.soalitomerice.cz/…/dao/images/<složka>/<uuid>.jpg` (složka se mění i v knize,
+  adresu neskládej). Odpověď bez adresy (HTTP 200, stránka bez obrázku) může být limit aplikace: přestaň, aspoň 35 minut nic neposílej.
+- Snímky stahuj nástrojem `python3 -I tools/soal_zoomify.py "<celá adresa>" <zmenšení> pracovni/x.jpg` (cookies nepotřebuje):
+  `2` (~12 dlaždic) jen na hledání oddílu a roku, `1` (~42) na procházení zápisů (čísla domů, jména a rodiče se přečtou),
+  `0` jen výřezem `--oblast` na přepis zápisu (celá stránka v plném rozlišení ~140 dlaždic, zbytečně).
+- **Obrázkový server omezuje** (28. 11. 2026): při rychlém stahování HTTP 429, jednou přešlo do ~20 min (hranice je odhad).
+  Brzda proto pouští 2 dlaždice za s a nejvýš 150 za 10 min, pak sama počká: dávku snímků pusť na pozadí, nespěchej.
 - **POZOR: po zhruba 100 rychlých požadavcích na stránky aplikace (prohlížení snímků, detail výsledku) archiv zablokuje
   přístup na 30 minut.** V prohlížeči proto jen najdi knihu a cestu k obrázkům, pak už jen nástroj. Pomocníkům to napiš do zadání.
 

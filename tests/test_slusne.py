@@ -163,6 +163,28 @@ class SlusneTest(unittest.TestCase):
             self.get(f"/dlazdice/{i}.jpg")
         self.assertLess(time.time() - t, 0.5)
 
+    def test_rozpocet_obrazku_pocka_na_okno(self):
+        slusne.ROZPOCET["127.0.0.1"] = (3, 0.6)
+        self.addCleanup(slusne.ROZPOCET.pop, "127.0.0.1")
+        t = time.time()
+        for i in range(4):
+            self.get(f"/dlazdice/r{i}.jpg")
+        self.assertGreaterEqual(time.time() - t, 0.55)   # 4. obrázek až po vypršení okna 1. obrázku
+        t = time.time()
+        self.get("/stranka")
+        self.assertLess(time.time() - t, 0.3)   # dotazy rozpočet obrázků nebrzdí
+
+    def test_odmitnuta_fronta_neubere_z_rozpoctu(self):
+        slusne.ROZPOCET["127.0.0.1"] = (1, 60)
+        self.addCleanup(slusne.ROZPOCET.pop, "127.0.0.1")
+        slusne.pockej("127.0.0.1", "obr")
+        with open(slusne._soubor("127.0.0.1", "rozpocet")) as f:
+            pred = f.read()
+        with self.assertRaises(slusne.Fronta):
+            slusne.pockej("127.0.0.1", "obr", nejdele=1)
+        with open(slusne._soubor("127.0.0.1", "rozpocet")) as f:
+            self.assertEqual(f.read(), pred)
+
     def test_limit_spolecny_procesum(self):
         kod = ("import sys, time; sys.path.insert(0, sys.argv[1]); import slusne; "
                "slusne.LIMITY['127.0.0.1'] = (0.4, 0.01); slusne.pockej('127.0.0.1', 'dotaz')")

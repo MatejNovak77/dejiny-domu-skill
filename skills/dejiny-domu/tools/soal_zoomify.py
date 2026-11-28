@@ -17,8 +17,8 @@ Použití (z kořene projektu):
     --rozmer ŠxV  (za výstupem) když ImageProperties.xml vrací 404: rozměr z HTML stránky
                 /<badatelna>/showZoomify/<svazek>/<snímek>, atribut zImageProperties WIDTH a HEIGHT
     zmenseni  = 0 plné rozlišení (na čtení a výřez), 1 poloviční (na orientaci), 2 čtvrtinové
-ŠETŘIT SERVER: celá stránka v plném rozlišení = stovky dlaždic. Nejdřív náhled (zmenseni 2, ~20 dlaždic), podle něj
-zápis vyříznout v plném rozlišení přes --oblast (~20–50 dlaždic). Celou stránku v plném rozlišení jen výjimečně.
+ŠETŘIT SERVER: celá stránka v plném rozlišení = ~140 dlaždic. Oddíl a rok najdi zmenšením 2 (~12), zápisy procházej
+zmenšením 1 (~42, čísla domů a jména jsou čitelná), přepis jen výřezem --oblast v plném rozlišení (~20–50).
 POZOR: aplikace digi.soalitomerice.cz po ~100 rychlých požadavcích zablokuje přístup na 30 minut. Prohlížečem jen
 najdi knihu a cestu k obrázkům, snímky pak stahuj tímto nástrojem po jednom.
 """
