@@ -15,7 +15,7 @@ if not os.path.exists(os.path.join(ROOT, "data", "STAV.md")):   # spuštěno ze 
              f"Spusť projektovou kopii z kořene projektu: python3 -I tools/{os.path.basename(__file__)} …")
 DATA = os.path.join(ROOT, "data")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from platnost import chyba_odkazu, chyba_odpovedi, chyby_vyhrad, chyba_polohy, chyba_vyrezu, chyby_adres_domu, chyby_cisel_domu, cislo_domu, nemozna_data, obracene_rozpeti, obraceny_interval, proc_neprolinat, skupiny_map  # noqa: E402
+from platnost import bez_brany, chyba_odkazu, chyba_odpovedi, chyby_vyhrad, chyba_polohy, chyba_vyrezu, chyby_adres_domu, chyby_cisel_domu, cislo_domu, nemozna_data, obracene_rozpeti, obraceny_interval, proc_neprolinat, skupiny_map  # noqa: E402
 STAVY = ("doc", "lit", "prob", "fam", "unk")
 DRUHY = set("NOZISGKMCLJ")
 
@@ -23,6 +23,29 @@ DRUHY = set("NOZISGKMCLJ")
 def jload(name, default):
     p = os.path.join(DATA, name)
     return json.load(open(p, encoding="utf-8-sig")) if os.path.exists(p) else default
+
+
+def telo_pribehu(text):
+    """Text příběhu bez frontmatteru a komentářů."""
+    return re.sub(r"\A---\n.*?\n---\n", "", re.sub(r"<!--.*?-->", "", text, flags=re.S), flags=re.S)
+
+
+def chyby_poznamek(text):
+    """Poznámky pod čarou bez protějšku: odkaz [^x] bez textu poznámky (PDF ho vynechá, web ukáže „[^x]“),
+    text poznámky, na který nic neodkazuje, a dvakrát definovaná poznámka."""
+    text = telo_pribehu(text)
+    definice = re.findall(r"^\[\^([^\]]+)\]:", text, flags=re.M)
+    odkazy = set(re.findall(r"\[\^([^\]]+)\](?!:)", text))
+    return ([f"odkaz [^{x}] nemá text poznámky" for x in sorted(odkazy - set(definice))]
+            + [f"na poznámku [^{x}] nic neodkazuje" for x in sorted(set(definice) - odkazy)]
+            + [f"poznámka [^{x}] je definovaná víckrát" for x in sorted({x for x in definice if definice.count(x) > 1})])
+
+
+def odstavce_bez_dokladu(text):
+    """Odstavce příběhu s letopočtem bez poznámky pod čarou i bez odkazu na zápis (reference/pribehy.md)."""
+    odstavce = (o.strip() for o in re.split(r"\n\s*\n", telo_pribehu(text)))
+    return [o for o in odstavce if o and o[0] not in "#|>!"
+            and re.search(r"\b1\d{3}\b", o) and "[^" not in o and "/zdroj/" not in o]
 
 
 def main():
@@ -158,6 +181,12 @@ def main():
         for c in d.get("domy", []):
             if str(c) not in D:
                 err.append(f"dokument {d.get('img')}: dům '{c}' není v domy.py")
+        if "verejne" in d and not isinstance(d["verejne"], bool):
+            err.append(f"dokument {d.get('img')}: verejne = {d['verejne']!r} – má být true nebo false "
+                       f"(na web bez přihlášení teď nepůjde)")
+        for pole in ("url", "licence_url"):
+            if not d.get("skryt") and (c := chyba_odkazu(d.get(pole))):
+                err.append(f"dokument {d.get('img')}: {pole}: {c}")
     for name, e in jload("mista.json", {}).items():
         if e.get("lat") is None and e.get("lon") is None:
             warn.append(f"místo {name}: nemá souřadnice (spusťte tools/mista.py)")
@@ -173,6 +202,28 @@ def main():
         warn.append("web.json: není nastavená odpověď na přihlašovací otázku – nasazení webu skončí chybou")
     if cfg.get("hlavni_dum") and str(cfg["hlavni_dum"]) not in D:
         err.append(f"web.json: hlavni_dum '{cfg['hlavni_dum']}' není v domy.py")
+    menu = cfg.get("menu") or {}
+    navic = menu.get("navic", []) if isinstance(menu, dict) else []
+    if not isinstance(menu, dict):
+        err.append("web.json: menu musí být objekt, např. {\"navic\": [...]}")
+    elif not isinstance(navic, list):
+        err.append("web.json: menu.navic musí být seznam položek {url, nazev, skupina}")
+        navic = []
+    for p in navic:
+        if not isinstance(p, dict):
+            err.append(f"web.json: menu.navic {p!r}: položka musí být objekt {{url, nazev, skupina}}")
+            continue
+        if not str(p.get("nazev") or "").strip():
+            err.append(f"web.json: menu.navic {p.get('url')}: chybí nazev")
+        if isinstance(p.get("skupina"), bool) or p.get("skupina") not in (1, 2, 3):   # True == 1 v Pythonu, ne v JS
+            err.append(f"web.json: menu.navic {p.get('url')}: skupina musí být 1, 2 nebo 3 (je {p.get('skupina')!r})")
+        if not str(p.get("url") or "").startswith("/"):
+            err.append(f"web.json: menu.navic {p.get('nazev')}: adresa musí začínat / (stránka tohoto webu)")
+    pojmy = cfg.get("pojmy") if isinstance(cfg.get("pojmy"), dict) else {}
+    vyplnene = [k for k in ("misto", "misto_2") if str(pojmy.get(k) or "").strip()]
+    if len(vyplnene) == 1:   # šablona by chybějící tvar vzala z „obec“ / „obce“ a míchala by je („Enkláva“, ale „Dějiny obce“)
+        chybi = "misto_2" if vyplnene == ["misto"] else "misto"
+        warn.append(f"web.json: pojmy.{vyplnene[0]} je vyplněné, pojmy.{chybi} ne – web bude míchat tvary; vyplň oba")
 
     # Obyvatelé posledních ~100 let jsou možná žijící nebo jejich děti ano – soukromí (reference/soukromi.md).
     hranice = datetime.date.today().year - 100
@@ -183,9 +234,14 @@ def main():
                 warn.append(f"SOUKROMÍ (dům {cp}, {o.get('n')}): narozen(a) po {hranice} a má podrobnosti – "
                             f"žijící lidé jen se souhlasem (reference/soukromi.md)")
 
-    ma_pribeh = os.path.exists(os.path.join(DATA, "pribeh.md")) or any(
-        f.startswith("pribeh_") and f.endswith(".md") for f in os.listdir(DATA))
-    if not ma_pribeh:
+    pribehy = [fn for fn in sorted(os.listdir(DATA)) if re.fullmatch(r"pribeh(_[a-z0-9-]+)?\.md", fn)]
+    for fn in pribehy:
+        text = open(os.path.join(DATA, fn), encoding="utf-8-sig").read()
+        err.extend(f"{fn}: {c}" for c in chyby_poznamek(text))
+        if bez := odstavce_bez_dokladu(text):
+            warn.append(f"{fn}: {len(bez)} odstavců s letopočtem bez poznámky pod čarou nebo odkazu na zápis "
+                        f"(„{bez[0][:60]}…“) – doplň doklad, nebo napiš jako domněnku (reference/pribehy.md)")
+    if not pribehy:
         hlavni = D.get(str(cfg.get("hlavni_dum", "")), {})
         if len(hlavni.get("drzitele", [])) >= 4:
             warn.append("hlavní dům má už 4+ držitele – je čas napsat příběh domu "
@@ -193,6 +249,9 @@ def main():
 
     # podmínky archivů: obrázky, které se bez souhlasu nesmí zveřejnit (tools/podminky.py, reference/podminky.md)
     import podminky
+    platne, odmitnute = podminky.doplnky()
+    for host, duvod in odmitnute:
+        warn.append(f"data/podminky_projekt.json: {host} se nepoužije – {duvod}")
     root = os.path.dirname(DATA)
     otevreny = bool((cfg.get("prihlaseni") or {}).get("otevreny"))
     vd = os.path.join(root, "vyrezy")
@@ -205,6 +264,12 @@ def main():
             bez_souhlasu.setdefault(zprava, []).append(fn[:-4])
         elif stav == "pozor" and "nevýdělečně" in zprava:
             warn.append(f"PODMÍNKY ({fn[:-4]}): {zprava}")
+    if bez_brany(cfg.get("prihlaseni")):
+        nerozhodnute = [str(d.get("img")) for d in jload("dokumenty.json", []) if "verejne" not in d and not d.get("skryt")]
+        if nerozhodnute:
+            warn.append(f"Web bez přihlášení: {len(nerozhodnute)} fotek bez verejne ({', '.join(nerozhodnute[:5])}"
+                        f"{', …' if len(nerozhodnute) > 5 else ''}) – jsou na webu; u každé rozhodni verejne: true, "
+                        f"nebo false (reference/data.md)")
     for zprava, klice in bez_souhlasu.items():
         warn.append(f"PODMÍNKY ({len(klice)} obrázků: {', '.join(klice[:5])}{', …' if len(klice) > 5 else ''}): {zprava}"
                     + (" Na otevřeném webu je u nich jen přepis a odkaz." if otevreny else " Až web otevřeš, bude u nich jen přepis a odkaz."))
@@ -212,6 +277,8 @@ def main():
     log = os.path.join(DATA, "research_log.md")
     rows = sum(1 for l in open(log, encoding="utf-8-sig") if re.match(r"^\| \d+ \|", l)) if os.path.exists(log) else 0
     print(f"{len(D)} domů, {len(ns.get('OBEC_UDALOSTI', []))} událostí obce, {len(zaz)} zápisů, {len(svazky)} svazků, {rows} řádků deníku")
+    if platne:   # ať uživatel ví, že pravidla těchto portálů nejsou ze skillu, ale doplnil je projekt
+        print(f"Podmínky doplněné v projektu (data/podminky_projekt.json): {', '.join(sorted(platne))}")
     for e in err:
         print("CHYBA:", e)
     for w in warn:

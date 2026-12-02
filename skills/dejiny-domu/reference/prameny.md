@@ -15,6 +15,7 @@ Kde něco nevíš jistě (adresa portálu, co je digitalizované), ověř to. Co
 | 1945–1952 | konfiskace a příděly (**hlavně pohraničí, majetek Němců, Maďarů a „zrádců“**) | komu dům vzali a komu ho přidělili, odhad, popis domu a živnosti, žádosti novoosídlenců | fondy Osidlovacího úřadu a Fondu národní obnovy (dům, živnost) a Národního pozemkového fondu (statek, půda) v SOA a SOkA, níže „Konfiskace a příděly 1945–1952“ |
 | 1951–1992 | smlouvy, dědictví, evidence nemovitostí (od 1964) | vlastníci, ale **1951–1964 bez úplné evidence** (níže „Vlastníci po roce 1950“) | majitelé domu, katastrální pracoviště, SOkA |
 | 1870–1950 | pozemkové knihy (vložky) a sbírka listin | vlastníci, kupní a svatební smlouvy, dluhy, výměnky | katastrální pracoviště (do 1950 často SOA / SOkA) – `archivni_dotazy.md` |
+| 1913–1924 | Chytilův úplný adresář (Království české 1915, 1919; ČSR 1924; Slovensko 1921), **každá obec** | starosta, radní a výbor obce, hostinští, obchodníci a řemeslníci jménem, u osady v závorce, velkostatek; **bez čísel domů**, jen vodítko ke jménům ve vsi | Kramerius NK volně: `kramerius.py 'root_title:"Chytilův úplný adresář" AND text_ocr:"Obec"'`, okolí jména `kramerius.py text <pid> 'Obec'` |
 | 1857–1921 | sčítání lidu (1857, 1869, 1880, 1890, 1900, 1910, 1921) | **celá domácnost po číslech domů**: jména, roky a místa narození, vztahy, řemesla, dobytek | SOkA. Jižní Čechy jsou na digi.ceskearchivy.cz (stejný portál jako matriky; snímky jen prohlížet, `podminky.md`) |
 | 1784–1900 | matriky (od 1784 se v nich uvádí číslo domu) | kdo v domě bydlel při křtu, sňatku a úmrtí. **Čti podle čísla domu, ne podle jména.** Číslo je bydliště, ne vždy místo události (svatba v kostele, smrt v nemocnici, ženich z jiného domu) | `matriky.md`, `portaly.md` |
 | 1824–1843 | stabilní katastr: císařské otisky, indikační skici, písemný operát | půdorys domu a dvora, číslo domu, parcely. **Indikační skica má u parcel i držitele** – jméno, nebo jen „N° X“ = čp. jeho domu (níže) | `cuzk_archiv.py` (Archiv ČÚZK: originální mapy s reambulací, otisky, skici), písemný operát (parcelní protokoly): Čechy Národní archiv, Morava MZA, Slezsko ZA Opava |
@@ -30,7 +31,7 @@ Kde něco nevíš jistě (adresa portálu, co je digitalizované), ověř to. Co
 | pravěk–novověk | archeologické výzkumy a nálezy (AMČR) | starší fáze osídlení, zaniklé stavby, středověké jádro vsi; u běžné chalupy často nic | Digitální archiv AMČR (digiarchiv.aiscr.cz), hledej podle katastru; jen nekomerčně (`podminky.md`). Nejdřív `pamatky.py uan "Osada čp"`: leží dům na území s nálezy (ÚAN I prokázané, II předpokládané) a jak se území jmenuje – podle názvu pak hledej v AMČR; majiteli k tomu, že výkopy musí předem ohlásit archeologům |
 | 1914–1918, 1939–1945 | pomníky padlých, válečné hroby, evidence padlých | jména mužů z obce, kteří padli, s rokem narození a smrti; u padlých v 1. sv. válce útvar, místo smrti a domovská obec. Shoda s obyvatelem domu podle jména a věku | `valecne_hroby.py obec "Obec"`, `padli <Příjmení> --obec X` |
 | 1941–1945 | oběti nacismu (Databáze obětí, holocaust.cz) | deportovaní Židé (a Romové z Let) s adresou v protektorátu, transporty a osudem; přesné adresy hlavně v Praze, jinde obec | `obeti.py ulice "Ulice" --cislo N` (dnešní i staré názvy a čísla); souhlas s podmínkami potvrdí uživatel sám |
-| vše | Památkový katalog NPÚ (památky i evidované objekty bez ochrany) | vznik a stavební vývoj, popis, literatura, odkazy na fotky a plány NPÚ | `pamatky.py "Obec"`, `detail <id>`; dům v katalogu chybět smí. Fotky obce i mimo katalog MIS, plány a stavebněhistorické průzkumy Carmen (obojí ručně, `portaly.md`) |
+| vše | Památkový katalog NPÚ (památky i evidované objekty bez ochrany) | vznik a stavební vývoj, popis, literatura, odkazy na fotky a plány NPÚ | pamatkovykatalog.cz hledá uživatel v prohlížeči (robots.txt zakazuje AI, `portaly.md`); dům v katalogu chybět smí. Fotky obce i mimo katalog MIS, plány a stavebněhistorické průzkumy Carmen (obojí ručně, `portaly.md`) |
 | 1700–1990 | průmyslové a technické stavby (Industriální topografie VCPD FA ČVUT) | mlýn, pivovar, cihelna, továrna: datace, majitelé firmy, přestavby, zánik, literatura | `industrial.py "Obec"`, `detail <id>`; jen vybrané stavby, chybět smí |
 | 1930–dnes | filmy a seriály natočené u domu (Filmová místa) | scéna, rok, jak vypadala ulice nebo dvůr; hlavně města, u vesnice často nic | filmovamista.cz ručně, hledej obec i čtvrť (`portaly.md`) |
 | 1850–1990 | fondy obce a úřadů: archiv obce, MNV, škola, JZD, spolky, firmy | stavební povolení, domovní knihy, konfiskace a přídělové listiny, kroniky, kolektivizace | **co se k obci dochovalo a kde:** `narp.py "Obec"` (Národní archivní portál, všechny archivy). Snímky nejsou, fond si vyžádej v SOkA → `archivni_dotazy.md` |
@@ -43,7 +44,7 @@ Kde něco nevíš jistě (adresa portálu, co je digitalizované), ověř to. Co
 | 1800–1950 | Europeana: sbírky evropských muzeí a knihoven (**rakouská, maďarská, německá muzea, mapy PřF UK**) | podoba obce, kostela, hradu; mapy okresů a okolí | `europeana.py "Obec" "Německý název"` (okolí podle polohy i název), `detail <id>`; potřebuje klíč; licence u předmětu |
 | 1880–1945 | Bildarchiv Herder-Institutu Marburg (**německá místa Čech, Moravy a Slezska**, ~800 tis. fotek, negativů, pohlednic, online třetina) | podoba obce, kostela, náměstí před odsunem; foto dokumentace památek | jen ručně uživatel v Bildkatalogu (Claude ho neotevírá), skeny objednat (`portaly.md`); obrázek jen se souhlasem a poplatkem |
 | 1895–1945 | pohlednice v obchodech a aukcích (akpool.de, delcampe.net, ansichtskarten-lexikon.de; **i malé vsi, hospody, mlýny**) | že pohled na obec nebo dům existuje, rok odeslání, co je na něm | jen ručně uživatel, český i německý název (`portaly.md`); jen vodítko, obrázek do výstupu ne, koupená pohlednice je vlastní originál |
-| 1900–1945 (vydáno po 1950) | Heimatbücher a seznamy domů vysídlených obcí (**jen pohraničí a německé vsi**) | majitelé a obyvatelé domu k 1945, často čp., fotky statků, vzpomínky | `heimatbuch.py "Německý název"` (katalog DNB), brožury vsí a Ortsbetreuer na GenWiki (stránka okresu, uživatel), kniha přes MVS nebo Sudetendeutsche Bibliothek (`portaly.md`); fotky jen se souhlasem |
+| 1900–1945 (vydáno po 1950) | Heimatbücher a seznamy domů vysídlených obcí (**jen pohraničí a německé vsi**) | majitelé a obyvatelé domu k 1945, často čp., fotky statků, vzpomínky | `heimatbuch.py "Německý název"` (katalog DNB), brožury vsí a Ortsbetreuer na GenWiki (stránka okresu, uživatel), Heimatbriefe v katalogu SLUB, padlí na denkmalprojekt.org, poválečné soupisy obyvatel přes Archivportal-D (uživatel), kniha přes MVS nebo Sudetendeutsche Bibliothek (`portaly.md`); fotky jen se souhlasem |
 | 1850–2000 | zaniklé vsi, samoty, mlýny, dvory a kaple (zanikleobce.cz, **hlavně pohraničí po 1945, mlýny všude**) | co stálo kolem domu a zmizelo, dobové fotky a pohlednice, vzpomínky pamětníků, počty obyvatel a domů | `zanikleobce.py "Obec"` (okruh 3 km), `detail <id>`; příspěvky dobrovolníků, ověř v pramenech; fotky jen se souhlasem autora. Dvojice fotek dřív × dnes z pohraničí má kniha *Zmizelé Sudety* (Antikomplex, 7 vydání; web zmizelesudety.cz zrušen), v knihovnách |
 | 1900–1990 | Fortepan (maďarský fotoarchiv, CC BY-SA; **z Česka hlavně Praha, Brno, lázně**) | amatérské a rodinné fotky ulic a domů | ručně fortepan.hu nebo „Fortepan Obec“ v hledání Commons (`portaly.md`); smí do výstupu s citací |
 | 1700–1960 | Wikimedia Commons: pohlednice, fotky, rytiny, plány, které nahráli lidé a instituce (**hlavně města, hrady, kostely**) | podoba obce a jednotlivých staveb; u měst sbírky pohlednic (Brück & Sohn) | `commons.py "Obec"`, `detail "<soubor>"`; volná licence, smí do PDF s autorem a licencí |
@@ -63,7 +64,8 @@ Osvědčené pořadí:
    1920, 1938 s čísly popisnými, 1944, ortofota 1938–2006: `ipr_praha.py serie … --zapsat`); jinde `cuzk_archiv.py mapa pk`.
 3. **Adresní kniha čp. → ulice a č. or.** (Praha: Orientační kniha Velké Prahy 1936/1937) – jaká orientační čísla dům
    tehdy měl. Bez toho nejde hledat v adresářích.
-4. **Adresáře živností** (Adresář Republiky československé 1927–1938, Adresář Prahy 1936, Adressbuch des Protektorates 1939,
+4. **Adresáře živností** (Obchodní a průmyslový adresář Čech, Moravy a Slezska 1905 – volně v Krameriu NK, hlavně
+   firmy ve městech; Adresář Republiky československé 1927–1938, Adresář Prahy 1936, Adressbuch des Protektorates 1939,
    telefonní seznamy 1950; Brno: adresáře města 1779–1946 v PDF, `portaly.md` → Archiv města Brna) – obchody v přízemí, řemeslníci, lékaři. Řazené podle oborů – hlavička stránky řekne obor.
 5. **Stavební povolení a soutěže:** Stavitelské listy (rubrika „Kde se bude stavěti?“ – stavebník, pozemek, počet pater),
    inzeráty „zadá práce na stavbu…“ v denících (Právo lidu, Národní listy). Stavebníkem bývá družstvo, stavitel nebo firma.
@@ -132,6 +134,8 @@ Bez přihlášení vidíš jen úryvky ve vyhledávání.
     stejného pravidla (o konstantu, jeden konec vsi) přečíslování potvrdí.
   - **Počet domů proti nejvyššímu čp.:** počty domů ze sčítání (ČSÚ od 1869, Sommer 1833–49, Schaller 1785–91)
     proti nejvyššímu čp. v matrice; skok bez výstavby nebo čp. vysoko nad počtem domů = podezření. Jen vodítko.
+    Topografie jsou řazené po panstvích: ves rozdělená mezi dvě vrchnosti bývá pod jedním panstvím s poznámkou
+    „davon N nach …“, nebo pod každým jen se svým dílem. Než počet použiješ, projdi celý svazek (OCR v BSB).
   - **Kotva na mapě:** čp. z indikační skicy (držitel jménem nebo „N° X“) → stavební parcela → dnešní parcela
     (`mapa pk`, RÚIAN). Dvě kotvy se stejným posunem převod potvrdí.
   - **Sčítání po domech** (1869 × 1880 …): posun celé řady čp.; pražské sčítání 1869 má čp. i orientační číslo.
@@ -236,6 +240,8 @@ Archiv ČÚZK je na https://ags.cuzk.gov.cz/archiv/ (staré archivnimapy.cuzk.cz
   na otisku žlutá, = nejspíš dřevěná stavba nahrazená zděnou. **Rozhoduje jen srovnání se stejným výřezem císařského
   otisku** (`export stable <id> … x0,y0,x1,y1`): co je na otisku, stálo při mapování; co tam není, nepiš „dům tu stál
   už v roce [mapování]“, ale „budova je do mapy dokreslená při opravě v roce [reambulace]“.
+  **Kultury a značky** (louka, pastvina, zahrada, les, kaple, kříž, hřbitov, mlýn…): legenda `legenda-katastru.md`
+  s obrázkem; barvu porovnej s obrázkem, neurčuj ji podle paměti.
 - **Císařský otisk** (cio, barevný, 1824–43) = podoba vsi při mapování. Budovy nespalné růžově, spalné žlutě,
   v budovách **čísla stavebních parcel, ne čísla popisná** (Lniště, Hlína, Nežetice). U části listů barvy a čísla chybí.
 - **Evidenční mapa** (sign. B2/a/14C, služba `nonstable`, vzor vypíše `listy`, když je naskenovaná) = pokračování
@@ -267,8 +273,10 @@ Archiv ČÚZK je na https://ags.cuzk.gov.cz/archiv/ (staré archivnimapy.cuzk.cz
   vrstvy `originalni_mapy` a `cisarske_otisky` malé obce ani města (Olomouc) často nepokrývají: bílý obrázek nástroj
   neuloží, vypíše listy a postup `rastry` → `prehled` → `export`.
   Dům na mapě pro čtenáře označ elipsou, a to na všech mapách stejně: `elipsa.py <čistá mapa.jpg> <klíč> cx,cy,a,b,úhel`
-  (pixely mapy, elipsa přes celou parcelu, čistou mapu nech v `pracovni/mapy/`), příkaz s čísly do `poznamka` v `mapy.json`,
-  do popisu mapy „Dům je v modré elipse.“
+  (pixely mapy, elipsa přes celou parcelu, čistou mapu nech v `pracovni/mapy/`), příkaz s čísly do `poznamka` v `mapy.json`.
+  U map z `mapa` a `ortofota.py` (S-JTSK, `vyrez` v `mapy.json`) místo čísel `--parcela "st. 12"`: tvar dnešní parcely
+  vezme z katastru (WFS ČÚZK), od oka odhadnutá elipsa končí ve dvoře nebo zasáhne souseda. Do popisu mapy
+  „Dům je v modré elipse.“
 - **Ortofoto z 50. let** (CENIA, většinou 1952–54): `mapa cenia50 "Osada čp" výstup.jpg` – stejný výřez a čísla domů
   jako u PK, rok snímku a citaci vypíše. Pod CC BY, **smí do PDF i na web** s celou citací. Porovnání PK × ortofoto
   ukáže, co z dvora stálo po válce.
@@ -291,7 +299,8 @@ Archiv ČÚZK je na https://ags.cuzk.gov.cz/archiv/ (staré archivnimapy.cuzk.cz
   ročníky, které ČÚZK u domu nemá (Jihomoravský okresy od 1996) – **jen ke čtení**, licence krajů není zveřejněná.
   Do textu napiš, co se mezi ročníky změnilo („mezi 2004 a 2007 zmizela stodola ve dvoře“), s citací snímků.
 - Ulož výřez se vsí a s domem do `dokumenty/`, pak `vyrez.py` a `data/mapy.json` (zdroj „ČÚZK, Archiv ČÚZK,
-  <mapa, signatura, list>“, url https://ags.cuzk.gov.cz/archiv/). Na stránce domu se ukáže v galerii, porovnání viz `web.md`.
+  <mapa, signatura, list>“, url = odkaz na list, který vypíše `cuzk_archiv.py export`). Na stránce domu se ukáže
+  v galerii, porovnání viz `web.md`.
 - Mapy ÚAZK (stabilní katastr, císařské otisky) se smí zveřejnit bez souhlasu a poplatku s citací „Ústřední archiv
   zeměměřictví a katastru“. Indikační skici a archivní letecké snímky ne – viz `podminky.md`. U map z jiných zdrojů
   vždy uveď zdroj. Na neveřejném webu to stačí.

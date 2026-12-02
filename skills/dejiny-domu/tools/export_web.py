@@ -14,7 +14,7 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS)
-from platnost import chyba_odkazu, chyba_odpovedi, chyba_polohy, chyba_vyrezu, chyby_adres_domu, cislo_domu, norm_answer, proc_neprolinat, skupiny_map, slugify, vyhrady  # noqa: E402
+from platnost import bez_brany, chyba_odkazu, chyba_odpovedi, chyba_polohy, chyba_vyrezu, chyby_adres_domu, cislo_domu, neverejne_fotky, norm_answer, proc_neprolinat, skupiny_map, slugify, vyhrady  # noqa: E402
 ROOT = os.path.dirname(TOOLS)
 if not os.path.exists(os.path.join(ROOT, "data", "STAV.md")):   # spuštěno ze složky skillu: data projektu tam nejsou, zápis by šel do skillu
     sys.exit(f"{os.path.basename(__file__)}: {ROOT} není složka projektu (chybí data/STAV.md). "
@@ -100,8 +100,8 @@ def record_rows(skryte):
             archive=sv.get("archiv", ""), volume=sv.get("svazek", ""), vdesc=sv.get("popis", ""),
             portal=sv.get("portal", "archivu"), url=z.get("odkaz") or sv.get("url", ""),
             licence=sv.get("licence", ""), licenceUrl=sv.get("licence_url", ""),
-            img=key not in skryte and os.path.exists(os.path.join(VYREZY, key + ".jpg")),
-            full=key not in skryte and os.path.exists(os.path.join(ZDROJE, key + ".jpg")),
+            img=key.casefold() not in skryte and os.path.exists(os.path.join(VYREZY, key + ".jpg")),
+            full=key.casefold() not in skryte and os.path.exists(os.path.join(ZDROJE, key + ".jpg")),
         ))
     return rows
 
@@ -203,6 +203,23 @@ def cited(x, recs):
     return [r for r in x.get("r", []) if r in recs]
 
 
+# Údaje o snímku z dokumenty.json → site.json docs[] (klíč jen u neprázdné hodnoty, takže bez nich je export stejný).
+UDAJE_SNIMKU = (("autor", "author"), ("rok", "year"), ("zdroj", "source"), ("url", "url"), ("licence", "licence"),
+                ("licence_url", "licenceUrl"))
+
+
+def udaje_snimku(d):
+    """Autor, rok, zdroj, odkaz a licence snímku jako oříznutý text. Odkaz mimo http(s) a /… vynechá s upozorněním."""
+    udaje = {}
+    for pole, klic in UDAJE_SNIMKU:
+        s = str(d[pole]).strip() if d.get(pole) is not None else ""
+        if s and pole in ("url", "licence_url") and (c := chyba_odkazu(s)):
+            print(f"POZOR: data/dokumenty.json {d.get('img')}: {pole}: {c} – vynecháno (python3 -I tools/kontrola.py)")
+        elif s:
+            udaje[klic] = s
+    return udaje
+
+
 def owner_year(o):
     """Rok držitele pro řazení: „od“, a když je neznámé („?“), aspoň „do“."""
     return o["since"] if re.search(r"\d", o["since"]) else o["until"]
@@ -229,8 +246,13 @@ def main():
     if skryte:
         print(f"Otevřený web: {len(skryte)} obrázků archiv bez souhlasu nedovoluje zveřejnit, na webu bude jen přepis "
               "a odkaz (seznam: python3 -I tools/kontrola.py, reference/podminky.md)")
-    docs_cfg = [d for d in jload("dokumenty.json", []) if not d.get("skryt") and d.get("img") not in skryte]   # "skryt": true = na web nedávat
-    maps_cfg = [m for m in jload("mapy.json", []) if m.get("img") not in skryte]
+    dokumenty = jload("dokumenty.json", [])
+    fotky = neverejne_fotky(dokumenty) if bez_brany(login) else set()
+    if fotky:
+        print(f"Web bez přihlášení: {len(fotky)} fotek s verejne: false se nezveřejní (data/dokumenty.json)")
+    skryte = {k.casefold() for k in skryte | fotky}   # porovnává se bez velikosti písmen: Foto a foto je na macOS týž soubor
+    docs_cfg = [d for d in dokumenty if not d.get("skryt") and str(d.get("img")).casefold() not in skryte]   # "skryt": true = na web nedávat
+    maps_cfg = [m for m in jload("mapy.json", []) if str(m.get("img")).casefold() not in skryte]
     over_jmena_obrazku("data/zaznamy.json", [z.get("klic", "") for z in jload("zaznamy.json", [])])
     over_jmena_obrazku("data/dokumenty.json", [d.get("img", "") for d in docs_cfg])
     over_jmena_obrazku("data/mapy.json", [m.get("img", "") for m in maps_cfg])
@@ -257,8 +279,6 @@ def main():
             lat=d.get("lat"), lon=d.get("lon"), numbers=[dict(when=a, num=b) for a, b in d.get("cisla", [])],
             events=events, owners=owners, people=people, records=list(dict.fromkeys(refs)),
             story=dict(title=d.get("pribeh_nadpis", ""), paras=list(d["pribeh"])) if d.get("pribeh") else None,
-            docs=[dict(img=x["img"], caption=x["popis"]) for x in docs_cfg if str(cp) in [str(c) for c in x.get("domy", [])]
-                  and os.path.exists(os.path.join(VYREZY, x["img"] + ".jpg"))],
         )
     # `poradi` u domu (menší dřív, bez něj 0), hlavní část obce (bez `cast`) první, pak části podle abecedy, v nich podle čísla
     houses = dict(sorted(houses.items(), key=lambda kv: (D[kv[1]["key"]].get("poradi", 0), kv[1]["part"],
@@ -327,14 +347,18 @@ def main():
     over_jmena_obrazku("data/pribeh_*.md obrazek", [st["obrazek"] for st in extra_stories if st["obrazek"]])
     extra_stories.sort(key=lambda st: (st["poradi"], st["slug"]))
     public_cfg["maPribeh"] = has_story or bool(extra_stories)
-    public_cfg["dalsiPribehy"] = [{k: v for k, v in st.items() if k != "text"} for st in extra_stories]
+    # obrázek, který se nezkopíruje (skryte), web nemá ukázat ani jako úvodní foto nebo náhled příběhu
+    public_cfg["dalsiPribehy"] = [{k: "" if k == "obrazek" and v.casefold() in skryte else v for k, v in st.items() if k != "text"}
+                                  for st in extra_stories]
+    if isinstance(cfg.get("uvod"), dict) and str(cfg["uvod"].get("foto", "")).casefold() in skryte:
+        public_cfg["uvod"] = {k: v for k, v in cfg["uvod"].items() if k not in ("foto", "foto_popis")}
     main_house = slugify(cfg.get("hlavni_dum", "")) or next(iter(houses), "")
     site = dict(config=public_cfg, village=village, houses=houses, mainHouse=main_house if main_house in houses else None,
                 records=records, maps=maps, mapGroups=map_groups, places=places, stats=stats,
                 issues=[dict(title=i, text="") if isinstance(i, str) else dict(title=i[0], text=i[1]) for i in ISSUES],
                 docs=[dict(img=d["img"], caption=d["popis"], houses=[slugify(c) for c in d.get("domy", []) if slugify(c) in houses],
                            group=d.get("skupina", ""), order=d.get("poradi", 99), pair=d.get("par", ""), wide=d.get("format") == "sirka",
-                           full=os.path.exists(os.path.join(ZDROJE, d["img"] + ".jpg")))
+                           full=os.path.exists(os.path.join(ZDROJE, d["img"] + ".jpg")), **udaje_snimku(d))
                       for d in docs_cfg if os.path.exists(os.path.join(VYREZY, d["img"] + ".jpg"))])
 
     write(os.path.join(WEB, "src", "data", "site.json"), json.dumps(site, ensure_ascii=False, indent=1))
@@ -362,7 +386,7 @@ def main():
     images = list(recs) + [d["img"] for d in docs_cfg] + [m["img"] for m in maps_cfg] + \
         ([cfg["uvod"]["foto"]] if cfg.get("uvod", {}).get("foto") else []) + \
         [st["obrazek"] for st in extra_stories if st.get("obrazek")]
-    images = [k for k in images if k not in skryte]
+    images = [k for k in images if str(k).casefold() not in skryte]
     for sub, src_dir in (("img", VYREZY), ("zdroje", ZDROJE)):
         dst_dir = os.path.join(WEB, "public", sub)
         os.makedirs(dst_dir, exist_ok=True)

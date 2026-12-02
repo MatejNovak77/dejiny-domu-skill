@@ -2,8 +2,8 @@
 
 Web je statický (Astro + vyhledávání Pagefind), data bere z `data/` přes `tools/export_web.py`.
 Stránky: úvod (lákadlo, hlavní dům s časovou osou, zajímavosti, mapa), příběhy (jeden, nebo rozcestník s kartami
-+ galerie fotek po skupinách), zajímavosti, obec (údaje a časová
-osa), domy (seznam), stránka domu (čísla v čase, časová osa, držitelé, obyvatelé, mapa, fotky, prameny), staré mapy
++ galerie fotek po skupinách), zajímavosti, obec (údaje, časová
+osa a fotky bez domu), domy (seznam), stránka domu (čísla v čase, časová osa, držitelé, obyvatelé, mapa, fotky, prameny), staré mapy
 (galerie, mapy stejné `skupiny` vedle sebe, se stejným `vyrez` prolínání), mapa (OpenStreetMap, letecký snímek a katastr ČÚZK), prameny (s výřezem,
 rámečkem, přepisem a překladem), „Co hledáme“, výzkumný deník, hledání.
 
@@ -32,6 +32,8 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
  "uvod": {"nadpis": "Lákavý nadpis", "odstavce": ["2–3 věty, které chytí"], "foto": "klic_obrazku_ve_vyrezech", "foto_popis": "…"},
  "hlavni_dum": "12",
  "pribeh": {"menu": "Příběh domu", "tlacitko": "Přečíst příběh čp. 12", "hlavni": "cp12"},
+ "pojmy": {"misto": "osada", "misto_2": "osady", "stred": "kapličky"},
+ "menu": {"popisky": {"/zapisy/": "Zápisy"}},
  "galerie": {"skupiny": [{"id": "tehdy", "nazev": "Tehdy a dnes", "uvod": "Stará fotka a dnešní ze stejného místa."}]},
  "zajimavosti_na_uvodu": [{"nadpis": "Nejstarší zmínka", "text": "1351 – …"}],
  "verejny": false
@@ -53,16 +55,30 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
 - `uvod.foto` = klíč obrázku ve `vyrezy/` (ulož přes `vyrez.py`).
 - `hlavni_dum`: čp. hlavního domu (úvodní stránka ho ukáže s časovou osou). `pribeh` viz `pribehy.md`
   (`pribeh.hlavni` = slug příběhu, kam vede tlačítko na úvodu; bez něj vede na rozcestník `/pribehy/`).
-- `galerie.skupiny`: názvy, úvodní věta a pořadí skupin fotek na stránce příběhů (`skupina` v `dokumenty.json`).
+- `galerie.skupiny`: názvy, úvodní věta a pořadí skupin fotek (`skupina` v `dokumenty.json`) na stránce příběhů,
+  na stránce domu (jeho fotky, `domy`) a na stránce obce (fotky bez `domy`).
   Fotky bez skupiny jdou na konec („Další fotografie“).
+- `pojmy`: jak se říká místu webu, když to není obec – `misto` (1. pád: osada, enkláva, čtvrť) a `misto_2` (2. pád),
+  vyplňte oba. Převezmou je menu, nadpisy, tlačítko mapy a věty o místě (velké písmeno doplní šablona); adresa
+  `/obec/` i druh místa „Sousední vsi“ zůstanou. `stred` = 2. pád za „… od“ ve vzdálenosti v bublině mapy (náměstí,
+  kapličky); bez něj „středu <misto_2>“. Bez `pojmy` obec / obce / návsi.
+- `menu.popisky`: jiný popisek stávající položky menu podle adresy stránky. Má přednost před popiskem odvozeným
+  z `pojmy.misto` i před `pribeh.menu`.
 - `indexovat`: `true` = vyhledávače smí web najít. Bez něj má každá stránka `noindex` (výchozí, chrání soukromí
   lidí z domu). Zapni jen u otevřeného webu, který uživatel výslovně chce mít ve vyhledávání.
 - **Otevřený web a podmínky archivů:** obrázek, který archiv bez souhlasu nedovoluje zveřejnit (`podminky.md`),
   export na otevřený web nedá. U zápisu zůstane přepis, překlad a odkaz na snímek v archivu. Kontrola je vypíše.
+  Stejně tak fotku s `"verejne": false` v `dokumenty.json` (pamětník souhlasil jen s webem pro rodinu); fotky bez
+  `verejne` jsou na webu a kontrola je vypíše k rozhodnutí. Fotky s `verejne: false` skryje i web bez odpovědi na
+  přihlašovací otázku (export pak bránu vypne).
 - **Vlastní doplňky webu** (tlačítko, odkaz v patičce, skript): soubor `web/src/doplnky/<název>.astro`. Vykreslí se
   na místech `uvod`, `uvod-dum`, `dum` (prop `dum`), `pribeh` (prop `slug`), `paticka` a `konec` a podle propu
   `misto` sám rozhodne, kde něco ukáže (`{Astro.props.misto === 'paticka' && <> · <a href="…">…</a></>}`).
-  Aktualizace skillu složku `doplnky/` nepřepíše, úpravy šablon webu ano (stará verze jde do zálohy).
+  Aktualizace skillu nepřepíše soubory navíc ve `web/src/` – vlastní stránky (`web/src/pages/<název>.astro`) ani
+  složku `doplnky/`; úpravy šablon webu ano (stará verze jde do zálohy).
+- **Vlastní stránka v menu:** `menu.navic` ve `web.json`, např. `[{"url": "/sousede/", "nazev": "Sousedé",
+  "skupina": 1}]` (skupina 1–3 zleva, položka jde na konec skupiny). Data si stránka načte sama, např.
+  z `web/src/doplnky/<název>.json`.
 - Šablona `web.json` je prázdná – název nastav hned na začátku.
 ## Zveřejnění na Netlify (výchozí, zdarma)
 1. Uživatel si založí účet na netlify.com (stačí přihlášení přes Google/GitHub) – udělá sám.

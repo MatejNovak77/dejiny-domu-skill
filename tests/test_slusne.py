@@ -163,6 +163,28 @@ class SlusneTest(unittest.TestCase):
             self.get(f"/dlazdice/{i}.jpg")
         self.assertLess(time.time() - t, 0.5)
 
+    def test_rozpocet_obrazku_pocka_na_okno(self):
+        slusne.ROZPOCET["127.0.0.1"] = (3, 0.6)
+        self.addCleanup(slusne.ROZPOCET.pop, "127.0.0.1")
+        t = time.time()
+        for i in range(4):
+            self.get(f"/dlazdice/r{i}.jpg")
+        self.assertGreaterEqual(time.time() - t, 0.55)   # 4. obrázek až po vypršení okna 1. obrázku
+        t = time.time()
+        self.get("/stranka")
+        self.assertLess(time.time() - t, 0.3)   # dotazy rozpočet obrázků nebrzdí
+
+    def test_odmitnuta_fronta_neubere_z_rozpoctu(self):
+        slusne.ROZPOCET["127.0.0.1"] = (1, 60)
+        self.addCleanup(slusne.ROZPOCET.pop, "127.0.0.1")
+        slusne.pockej("127.0.0.1", "obr")
+        with open(slusne._soubor("127.0.0.1", "rozpocet")) as f:
+            pred = f.read()
+        with self.assertRaises(slusne.Fronta):
+            slusne.pockej("127.0.0.1", "obr", nejdele=1)
+        with open(slusne._soubor("127.0.0.1", "rozpocet")) as f:
+            self.assertEqual(f.read(), pred)
+
     def test_limit_spolecny_procesum(self):
         kod = ("import sys, time; sys.path.insert(0, sys.argv[1]); import slusne; "
                "slusne.LIMITY['127.0.0.1'] = (0.4, 0.01); slusne.pockej('127.0.0.1', 'dotaz')")
@@ -359,7 +381,7 @@ class HlidacTest(unittest.TestCase):
         os.makedirs(os.path.join(self.tmp, "tools"))
         os.makedirs(os.path.join(self.tmp, "pracovni"))
         for jmeno, text in (("pracovni/sit.py", "import urllib.request\n"), ("pracovni/bez.py", "print(1)\n"),
-                            ("pracovni/x.sh", "curl -s https://www.mza.cz/\n"), ("tools/ahmp_search.sh", "curl x\n")):
+                            ("pracovni/x.sh", "curl -s https://www.mza.cz/\n"), ("tools/hledej.sh", "curl x\n")):
             with open(os.path.join(self.tmp, jmeno), "w") as f:
                 f.write(text)
 
@@ -402,7 +424,7 @@ class HlidacTest(unittest.TestCase):
                     "python3 -I tools/slusne.py pracovni/sit.py",
                     "python3 pracovni/bez.py",
                     "curl -s http://localhost:4321/",
-                    "bash tools/ahmp_search.sh Smíchov",
+                    "bash tools/hledej.sh Smíchov",
                     "python3 -m unittest discover tests",
                     "git status && npm run build",
                     "python3 - <<'E'\nimport json\nprint(json.dumps({}))\nE",

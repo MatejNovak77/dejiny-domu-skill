@@ -9,7 +9,7 @@ Položky do JSON souborů přidávej a měň přes `python3 -I tools/zapis.py` (
 | stav | význam |
 |---|---|
 | `doc` | přečteno přímo na snímku pramene (matrika, gruntovní kniha, sčítání, katastr, mapa). Vždy s `r` |
-| `lit` | z literatury (kniha, článek, vlastivěda), vždy se `zdroj` („Vlastivěda okresu, 1899, s. 389“) |
+| `lit` | z literatury (kniha, článek, vlastivěda), vždy se `zdroj` („Vlastivěda okresu, 1899, s. 389“); text online jako odkaz `[Vlastivěda, s. 389](https://…)`, na časové ose je klikací |
 | `prob` | pravděpodobné (shoda jména, doby a čísla, ale ne přímý doklad, třeba před ztotožněním přečíslování), v `note` proč |
 | `fam` | od majitele nebo pamětníka (vyprávění), případně z domovního dokumentu, který nemáš naskenovaný |
 | `unk` | neznámé |
@@ -91,7 +91,7 @@ Gruntovní knihy: „Velkostatek Kamenice, gruntovní kniha Horní Lhota 1650–
 ## `mapy.json` – staré mapy a letecké snímky
 ```json
 [{"img": "mapa_lhota_1827_cisarsky_otisk", "rok": "1827", "nazev": "Stabilní katastr – císařský otisk",
-  "zdroj": "ČÚZK, Archiv ČÚZK, císařský otisk B2/a/6C 570, list 4", "url": "https://ags.cuzk.gov.cz/archiv/", "popis": "Čp. 12 je dřevěný dům (žlutě) u cesty…",
+  "zdroj": "ČÚZK, Archiv ČÚZK, císařský otisk B2/a/6C 570, list 4", "url": "https://ags.cuzk.gov.cz/archiv/openmap.html?typ=cioc&idrastru=B2_a_6C_570-1_4", "popis": "Čp. 12 je dřevěný dům (žlutě) u cesty…",
   "skupina": "ves", "vyrez": {"crs": "EPSG:5514", "bbox": [-747980.0, -1183760.0, -747680.0, -1183460.0]}}]
 ```
 - Obrázek přes `vyrez.py dokumenty/<soubor> <img> 0,0,1,1` (celý) nebo s výřezem (vznikne `vyrezy/` i `zdroje/`).
@@ -131,10 +131,20 @@ Bod přidá `mista.py pridej` (poloha z OSM), další pole `zapis.py mista "<ná
 ## `dokumenty.json` – fotky a dokumenty
 `[{"img": "foto_cp12_1935", "popis": "Čp. 12 kolem 1935 (fotka od paní X).", "domy": ["12"]}]`
 Obrázek přes `vyrez.py dokumenty/<sken>.jpg foto_cp12_1935 0,0,1,1`.
-Volitelně (galerie na stránce příběhů):
+Volitelně (galerie na stránkách příběhů, domu a obce):
 - `skupina` – id skupiny z `web.json` → `galerie.skupiny` (např. `tehdy`, `dnes`, `rekonstrukce`); `poradi` – číslo v rámci galerie.
 - `par` – `img` druhé fotky do dvojice „tehdy – dnes“ (stará kresba/fotka + dnešní foto ze stejného místa); ukáží se
   vedle sebe. `"format": "sirka"` u dvojice na šířku (jinak na výšku).
+- Údaje pod snímkem (galerie je ukáže, prázdné vynechá): `autor` – kdo snímek pořídil nebo nakreslil; `rok` – kdy,
+  i přibližně („1935“, „asi 1925“, „před 1945“); `zdroj` – odkud je („album rodiny Novákových“, „pohlednice, sbírka
+  obce“); `url` – odkaz na původní zdroj; `licence` – za jakých podmínek smí na web („CC BY 4.0“, „volné dílo“,
+  „se souhlasem rodiny Novákových“); `licence_url` – odkaz na znění licence. Odkaz jen `http(s)://…` (jinak ho export
+  vynechá a `kontrola.py` ho vypíše).
+- `verejne` – smí fotka na web bez přihlášení (`prihlaseni.otevreny`, nebo prázdná `prihlaseni.odpoved`)?
+  `true` ano, `false` ne: na webu za přihlášením zůstane, na otevřený web ji export nedá – ani jako úvodní foto,
+  obrázek příběhu nebo u zápisu či mapy se stejným klíčem (velikost písmen klíče nerozhoduje). Bez pole se fotka
+  ukáže jako dosud; `kontrola.py` u webu bez přihlášení vypíše fotky bez `verejne`, ať u každé rozhodnete. Licence
+  (`licence`) o tom nerozhoduje – je to jen text pro čtenáře.
 - `skryt: true` – na web nedávat (fotka zůstane v datech). Export ji smaže i z `web/public/{img,zdroje}`; Netlify a Docker
   nahrají web celý znovu, na hostingu, kam se jen nahrávají soubory (scp, FTP), ji smaž ručně.
 

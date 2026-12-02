@@ -1,13 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
+import Gallery from '../components/Gallery.astro';
 import Timeline from '../components/Timeline.astro';
-import { village, config } from '../lib/data.js';
+import { docs, village, config, pojmy, velke } from '../lib/data.js';
+
+const fotky = docs.filter((d) => d.houses.length === 0);   // fotky vsi, které nepatří k žádnému domu
 ---
-<Base title={`Obec ${village.name}`}>
-  <h1>{village.name || 'Obec'}</h1>
+<Base title={`${velke(pojmy.misto)} ${village.name}`}>
+  <h1>{village.name || velke(pojmy.misto)}</h1>
   {village.otherNames && <p class="muted">Dříve též: {village.otherNames}</p>}
   {village.desc && <p class="lead">{village.desc}</p>}
-  {(config.dalsiPribehy ?? []).some((p) => p.slug === 'obec') && <p><a class="btn" href="/pribehy/obec/">Přečíst příběh obce →</a></p>}
+  {(config.dalsiPribehy ?? []).some((p) => p.slug === 'obec') && <p><a class="btn" href="/pribehy/obec/">Přečíst příběh {pojmy.misto_2} →</a></p>}
   <div class="table-box"><table><tbody>
     {village.municipality && <tr><th>Dnes</th><td>{village.municipality}</td></tr>}
     {village.parish && <tr><th>Farnost</th><td>{village.parish}</td></tr>}
@@ -16,4 +19,5 @@ import { village, config } from '../lib/data.js';
   <h2>Časová osa</h2>
   {village.events.length ? <Timeline events={village.events} /> : <p class="muted">Zatím nic.</p>}
   <p class="small muted">U každé události je, odkud ji víme: „doloženo pramenem“ = čteno přímo v archivním dokumentu, „z literatury“ = převzato z knihy nebo článku.</p>
+  {fotky.length > 0 && <Gallery items={fotky} />}
 </Base>

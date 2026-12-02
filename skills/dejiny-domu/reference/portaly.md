@@ -10,7 +10,7 @@ Matriky jsou online u osmi státních archivů – podle toho, **kde dům stojí
 | SOA Plzeň | západní Čechy | Porta fontium – portafontium.eu | **ručně** – snímek uloží uživatel (firewall proti skriptům, jen nevýdělečně) |
 | SOA Třeboň | jižní Čechy | digi.ceskearchivy.cz | **jen číst** – snímky jen k prohlížení online, čte uživatel |
 | SOA Litoměřice | severní Čechy | Digitální badatelna – digi.soalitomerice.cz | **částečně – `soal_zoomify.py`** (knihu najdi v prohlížeči) |
-| AHMP | hl. m. Praha | katalog.ahmp.cz (Pragapublica) | **ano – `ahmp_search.sh`, `ahmp_scan.py`** |
+| AHMP | hl. m. Praha | Archivní katalog – digi.ahmp.cz | **částečně – `soal_zoomify.py`** (svazek a snímek najdi v prohlížeči) |
 | MZA Brno | jižní Morava, Vysočina z části | Acta Publica – www.mza.cz/actapublica | **částečně – `mza.py`** hledá knihy, snímek uloží uživatel (ALTCHA) |
 | MZA Brno – gruntovní a pozemkové knihy | totéž | ARON MZA – www.mza.cz/aron | **prohlížeč** – katalog v `agent-browser --headed` tempem člověka nebo uživatel ručně; skriptu API vrací 403 |
 | ZA Opava | severní Morava a Slezsko, Olomoucko a Litovelsko | Digitální badatelna – digi.archives.cz/da/ | **jen prohlížeč** – knihu a čísla snímků najdeš v prohlížeči (CAPTCHU řeší uživatel), snímek uloží uživatel; skripty archiv od 11/2026 odmítá |
@@ -25,6 +25,10 @@ Adresy u nevyzkoušených portálů ověř při prvním použití (portály se m
 
 ## Památkový katalog NPÚ (pamatkovykatalog.cz) – `tools/pamatky.py`
 Kulturní památky a objekty, které památkáři jen evidují (návesní kaple, boží muka, mlýny, domy bez ochrany).
+- **Katalog stojí:** robots.txt zakazuje Claude-User i ostatní AI agenty (26. 11. 2026), `pamatky.py "Obec"` ani
+  `detail` nepoběží a WebFetch tam nesmí. Uživatel hledá v prohlížeči na pamatkovykatalog.cz (obec, čp.) a pošle ti
+  název, katalogové číslo, popis a literaturu. Popis obou příkazů níže platí, až to katalog zase dovolí.
+  `pamatky.py uan` jde na geoportal.npu.cz a běží dál.
 - `python3 -I tools/pamatky.py "Lniště"` → objekty v obci, části obce nebo ulici: id | název | adresa | ochrana | anotace.
   Druhý argument zúží na číslo v adrese (`pamatky.py "Dlouhá" 12`). Hledá se fulltextem, objekty jen se zmínkou
   jinde vypíše zvlášť. Víc než 250 výsledků katalog nevrátí – zúžit na část obce nebo ulici.
@@ -40,7 +44,7 @@ Kulturní památky a objekty, které památkáři jen evidují (návesní kaple,
   (obec, zpřesnit slovem „kaple“, „čp. 12“) a pošle ti, co našel. Staré evidenční listy a fotky (60.–90. léta)
   ukážou dřívější podobu.
 - **Carmen** (plány, stavebněhistorické průzkumy, restaurátorské zprávy; sbírka plánů NPÚ v Praze): stejně jako MIS
-  hledá uživatel v prohlížeči. Odkaz na všechno k objektu dá `pamatky.py detail`
+  hledá uživatel v prohlížeči. Odkaz na všechno k objektu je v katalogu u objektu
   („veškerá literatura a dokumentace“). Průzkum (SHP) domu je nejlepší popis, co je z které doby – kopii objedná
   uživatel u NPÚ (gnr.sbirkaplanu@npu.cz, k neveřejnému užití; badatelna byla 8. 11. 2026 dočasně zavřená).
 
@@ -211,6 +215,18 @@ vlastním nákladem, v malých nákladech; české knihovny je mají zřídka, D
   patronátního města, v Sudetendeutsches Museum nebo Sudetendeutsches Archiv (Mnichov): dotaz tam.
 - Weby Heimatkreisů (Ortsbilder, Häuserlisten) najde uživatel i přes vyhledávač („Heimatkreis Kaplitz“,
   „<německý název> Häuserliste“).
+- **Digitalizované Heimatbriefe a brožury:** katalog SLUB Dresden (katalog.slub-dresden.de; hledej „Heimatkreis
+  <okres>“, filtr „Online-Zugriff“) má časopisy a brožury vysídlených okresů, část i online celé. Claude ho smí
+  otevřít (robots.txt blokuje jen ClaudeBot), DNB doplňuje.
+- **Padlí z obce:** denkmalprojekt.org (jen `http://`, https neodpovídá), stránka „Tschechien“ (covers_intl/tschechien.htm)
+  má přes 900 českých obcí s přepisy pomníků padlých, Gedenkbücher a obětí vyhnání (české i německé jméno, okres).
+  Claude smí otevřít. Hroby vojáků: Volksbund Gräbersuche (volksbund.de) hledá uživatel sám: po hledání chce jméno,
+  adresu, datum narození a e-mail hledajícího, ty Claude nevyplňuje.
+- **Poválečné soupisy obyvatel** (Gemeindeseelenliste = rekonstrukce německých obyvatel obce před vyhnáním,
+  sestavená 1960–64, s ní Gemeindevermisstenliste; Bundesarchiv, fond B 530 Kirchlicher Suchdienst): popisy
+  po obcích na Archivportal-D (archivportal-d.de, hledej „Gemeindeseelenliste <německý název okresu>“, jeden
+  záznam pokrývá víc vsí abecedně, např. „Altenbuch–Bernsdorf“). Jen popis, bez skenu: kopii objednat v Bundesarchivu.
+  Ochrana Anubis: hledá uživatel, Claude poradí německý název obce a okresu.
 
 ## Bundesarchiv, Digitales Bildarchiv (bild.bundesarchiv.de) – jen ručně
 Fotky, letecké snímky a plakáty německých archivů; z Česka hlavně města v Sudetech 1938–1945 (propagandistické
@@ -543,11 +559,18 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
   `python3 -I tools/zesil_snimek.py x.jpg [x0,y0,x1,y1]` (výřez pro web pak dělej z originálu).
 - Denní údržba kolem 4:44 (asi 2 minuty).
 
-## AHMP Praha – `tools/ahmp_search.sh`, `tools/ahmp_scan.py`
-- `bash tools/ahmp_search.sh "Smíchov"` → svazky Sbírky matrik: popis | farnost | (XID, id, počet snímků).
-- `python3 -I tools/ahmp_scan.py <XID> <snímek> pracovni/x.jpg [1] [x0,y0,x1,y1]` → snímek (1 = poloviční rozlišení).
-- Trvalý odkaz `https://katalog.ahmp.cz/pragapublica/permalink?xid=<XID>&scan=<N>`.
-- Nový portál digi.ahmp.cz má ochranu proti robotům – nepoužívat. Pražské matriky 1890–1940 většinou **nemají rejstříky**
+## AHMP Praha – Archivní katalog digi.ahmp.cz, snímky `tools/soal_zoomify.py`
+- Od 30. 11. 2026 jediný katalog (starý katalog.ahmp.cz se přesměrovává). Na vstupu automatické ověření „jste člověk“
+  (prohlížeč ho spočítá sám za pár sekund, skript ho neprojde – neobcházej ho) → svazek (Sbírka matrik, sčítání,
+  soupis obyvatel) a snímek najdi v prohlížeči.
+- Každý snímek má na obrázkovém serveru jiný název: na stránce snímku ho dá obrázek náhledu
+  (`document.querySelector('#navigatorImage').src` bez `/TileGroup0/0-0-0.jpg`), tvar
+  `https://digi-images.ahmp.cz/ximage/ahmp/zoomify/cz/archives/CZ-321100010/<fond>/dao/images/<…>.jpg`.
+  Snímek pak stáhni nástrojem: `python3 -I tools/soal_zoomify.py <adresa> 0 pracovni/x.jpg [--oblast x0,y0,x1,y1]`
+  (2 = čtvrtinové rozlišení na orientaci). Obrázkový server skript pustí (26. 11. 2026).
+- Trvalý odkaz na snímek: ikona odkazu u snímku, tvar `https://digi.ahmp.cz/pragapublica/permalink/<XID>/<id snímku>`.
+  Staré odkazy `…/pragapublica/permalink?xid=<XID>&scan=<N>` zatím otevřou správný snímek s upozorněním, že jsou zastaralé.
+- Pražské matriky 1890–1940 většinou **nemají rejstříky**
   a farností je mnoho – bez přesného data a farnosti (z úmrtí/sňatku nebo od rodiny) je hledání velmi drahé.
 - **Stavební dokumentace domu** (ahmp.cz › Hledám předky › Stavební dokumentace, 9. 11. 2026): spisy domů
   stojících dnes předal magistrát koncem 40. a začátkem 50. let **odborům výstavby městských částí** – tam jsou jako
@@ -564,10 +587,18 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
   průzkumy SÚRPMO v knihovně NPÚ.
 
 ## SOA Litoměřice (severní Čechy) – `tools/soal_zoomify.py`
-- Digitální badatelna digi.soalitomerice.cz má na vstupu automatické ověření (asi 15 s „počítání“) → knihu a snímek
-  najdi v prohlížeči. V síťovém provozu pak najdi adresu `…/zoomify/cz/archives/CZ-214000010/matriky/<cesta>/ImageProperties.xml`.
-- Snímky stahuj nástrojem: `python3 -I tools/soal_zoomify.py <cesta> 0 pracovni/x.jpg` (0 = plné rozlišení, 1 = poloviční).
-  Obrázkový server neomezuje a cookies nepotřebuje.
+- Digitální badatelna digi.soalitomerice.cz má na vstupu automatické ověření (asi 15 s „počítání“) → knihu najdi
+  v prohlížeči (Matriky, obec do „Místo / Lokalita“, Enter; svazek otevři kliknutím ve výsledcích a ověř signaturu).
+- **Adresy snímků** na záložce snímků téhož svazku (`actualDetailTab=attachmentsImg`) bez listování prohlížečem, jen pro
+  snímky, které čteš, postupně s pauzou 3 s: entita `document.querySelector('[entityuuid]').getAttribute('entityuuid')`,
+  id snímků z `select.getScanSelect option` (hodnota „<číslo>%20<id>“), pak `fetch('/digitalnibadatelna/showZoomify/<entita>/<id>')`
+  a z odpovědi celá adresa `https://images.soalitomerice.cz/…/dao/images/<složka>/<uuid>.jpg` (složka se mění i v knize,
+  adresu neskládej). Odpověď bez adresy (HTTP 200, stránka bez obrázku) může být limit aplikace: přestaň, aspoň 35 minut nic neposílej.
+- Snímky stahuj nástrojem `python3 -I tools/soal_zoomify.py "<celá adresa>" <zmenšení> pracovni/x.jpg` (cookies nepotřebuje):
+  `2` (~12 dlaždic) jen na hledání oddílu a roku, `1` (~42) na procházení zápisů (čísla domů, jména a rodiče se přečtou),
+  `0` jen výřezem `--oblast` na přepis zápisu (celá stránka v plném rozlišení ~140 dlaždic, zbytečně).
+- **Obrázkový server omezuje** (28. 11. 2026): při rychlém stahování HTTP 429, jednou přešlo do ~20 min (hranice je odhad).
+  Brzda proto pouští 2 dlaždice za s a nejvýš 150 za 10 min, pak sama počká: dávku snímků pusť na pozadí, nespěchej.
 - **POZOR: po zhruba 100 rychlých požadavcích na stránky aplikace (prohlížení snímků, detail výsledku) archiv zablokuje
   přístup na 30 minut.** V prohlížeči proto jen najdi knihu a cestu k obrázkům, pak už jen nástroj. Pomocníkům to napiš do zadání.
 
@@ -721,7 +752,7 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
 - **Podmínky:** zakazují roboty, hromadné stahování a „scraping“; stahovat smí uživatel ručně pro osobní nekomerční
   potřebu. Žádné volání API ani stahování snímků z tvé strany.
 - Přihlášení je potřeba i na hledání v indexech. České matriky tam skoro zindexované nejsou (Slovensko ano, hlavně křty).
-- Užitečné na indexy matrik a hroby (BillionGraves, Find a Grave). Výsledek je vodítko – ověř v matrice.
+- Užitečné na indexy matrik. Výsledek je vodítko – ověř v matrice.
 - Postup: řekni uživateli, co hledat (příjmení, jméno otce, místo, roky). Výsledek nebo snímek pošle jako snímek
   obrazovky nebo uložený soubor do `pracovni/`, ty ho přečteš.
 
@@ -729,7 +760,8 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
 - Kde jsou předci pohřbeni, víš z rozhovoru s rodinou (Fáze 1). Fotky náhrobků (jména, data, rodná příjmení) jsou
   cenný pramen hlavně pro 20. století, kde matriky ještě nejsou přístupné.
 - Evidence hrobových míst: správa hřbitova (kdo je v hrobě uložen, kdo platí nájem – často žijící potomek);
-  řada měst má online vyhledávání hrobů. Mezinárodně BillionGraves a Find a Grave.
+  řada měst má online vyhledávání hrobů. Mezinárodně BillionGraves a Find a Grave: **hledá jen uživatel**, robots.txt
+  oba weby Claude-User celé zakazuje (`podminky.md`).
 - **Hřbitovní pasporty obcí (GisOnline.cz)** – `tools/hroby.py`: hroby a zemřelí se jménem, narozením, úmrtím a pohřbem,
   hlavně 1920–2020. `najdi "<obec>"` zkusí adresy app.gisonline.cz/<obec> a vypíše obec a okres podle RÚIAN (obce stejného
   jména!), `stahni <projekt>` uloží `data/hroby.json`, `hledej <příjmení>` vypíše zemřelé. Číslo popisné u hrobů není:
@@ -830,6 +862,14 @@ A když osoba „chybí“ v očekávaných matrikách (stěhovala se se službo
 - **edice listin a urbářů** (Archiv český aj.) – nejstarší zmínky, vrchnosti, poddaní;
 - **topografie**: Sommer, *Das Königreich Böhmen* (1833–49, po krajích; počet domů a obyvatel, fara, škola, mlýn,
   vrchnost), Palacký, *Popis království českého* (1848); **Seznamy míst** (1878–1913: obec, fara, pošta, škola);
+- **Sedláček, *Místopisný slovník historický království Českého*** (1908, volně v NK): u vsi, komu patřily její
+  díly od středověku (`root_title:"Místopisný slovník historický" AND text_ocr:"Obec"`);
+- **Schaller, *Topographie des Königreichs Böhmen*** (1785–1791, po krajích a panstvích; počet čísel domů, komu
+  patří díly vsi). V Krameriu není, všech 16 krajů má Bavorská státní knihovna: díly 1–8 = `bsb10801643`–`650`,
+  díly 9–16 = `bsb10801652`–`659` (kraj je v názvu manifestu), rejstřík `bsb10801660`. Manifest
+  `https://api.digitale-sammlungen.de/iiif/presentation/v2/<bsb>/manifest` (popisek snímku = číslo strany, snímek
+  ≠ strana), text stránky `https://api.digitale-sammlungen.de/ocr/<bsb>/<snímek>` (hOCR), odkaz
+  `https://www.digitale-sammlungen.de/view/<bsb>?page=<snímek>`; obrázek jen nevýdělečně (`podminky.json`).
 - okresní vlastivědy a čítanky.
 
 Hledej **všechny podoby názvu**: česky i německy, staré pravopisy, a přes sousední nebo katastrální obec – prameny

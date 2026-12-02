@@ -292,6 +292,58 @@ class TestKontrola(Projekt):
         self.assertIn("1 zápisů", out)
         self.assertNotIn(f"zápis {ZAZNAM['klic']}:", out)   # zápis má všechno (výřez, rámeček, přepis, citaci)
 
+    def test_menu_navic_skupina_a_adresa(self):
+        navic = [{"url": "/sousede/", "nazev": "Sousedé", "skupina": 1}, {"url": "/kaple/", "nazev": "Kaple", "skupina": 3},
+                 {"url": "/mlyn/", "nazev": "Mlýn", "skupina": 0}, {"url": "/pole/", "nazev": "Pole", "skupina": 4},
+                 {"url": "/les/", "nazev": "Les", "skupina": "1"}, {"url": "sousede/", "nazev": "Bez lomítka", "skupina": 2},
+                 {"url": "/luh/", "skupina": 2}, {"url": "/haj/", "nazev": "Háj", "skupina": True}, None]
+        p = self.nastroj("zapis.py", "web", "menu", "-", vstup=json.dumps({"navic": navic}))
+        self.assertEqual(p.returncode, 0, p.stderr)
+        rc, out = self.kontrola()
+        self.assertEqual(rc, 1, out)
+        for h in ("menu.navic /mlyn/: skupina", "menu.navic /pole/: skupina", "menu.navic /les/: skupina", "menu.navic /haj/: skupina",
+                  "menu.navic Bez lomítka: adresa", "menu.navic /luh/: chybí nazev", "menu.navic None: položka musí být objekt"):
+            self.assertIn(h, out)
+        self.assertNotIn("menu.navic /sousede/", out)
+        self.assertNotIn("menu.navic /kaple/", out)
+        p = self.nastroj("zapis.py", "web", "menu", "-", vstup='{"navic": {}}')
+        self.assertEqual(p.returncode, 0, p.stderr)
+        rc, out = self.kontrola()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("menu.navic musí být seznam", out)
+
+    def test_odstavec_pribehu_bez_dokladu(self):
+        with open(self.path("data", "pribeh_cp12.md"), "w", encoding="utf-8") as f:
+            f.write("---\ntitle: Příběh čp. 12\nlead: Roku 1650 …\n---\n## Novákovi (1786–1870)\n\n"
+                    "Roku 1786 koupil dům Jan Novák.[^1]\n\nRoku 1801 vyhořel. [Zápis](/zdroj/k1/)\n\n"
+                    "V kraji se roku 1805 pěstoval len.\n\nDům stál na kraji vsi.\n\n<!-- roku 1900 -->\n\n"
+                    "[^1]: Gruntovní kniha 1786, fol. 12.\n")
+        _, out = self.kontrola()
+        self.assertIn("pribeh_cp12.md: 1 odstavců s letopočtem bez poznámky", out)
+        self.assertIn("„V kraji se roku 1805", out)
+
+    def test_poznamky_pod_carou_bez_protejsku(self):
+        with open(self.path("data", "pribeh_cp12.md"), "w", encoding="utf-8") as f:
+            f.write("---\ntitle: Příběh\n---\nKoupil.[^1] Prodal.[^2] Znovu.[^1]\n\n"
+                    "[^1]: Gruntovní kniha.\n[^3]: Navíc.\n[^1]: Podruhé.\n<!-- [^4] -->\n")
+        rc, out = self.kontrola()
+        self.assertEqual(rc, 1, out)
+        for h in ("odkaz [^2] nemá text poznámky", "na poznámku [^3] nic neodkazuje", "poznámka [^1] je definovaná víckrát"):
+            self.assertIn(f"pribeh_cp12.md: {h}", out)
+        self.assertNotIn("[^4]", out)
+
+    def test_pojmy_jen_jeden_tvar(self):
+        for pojmy, hlaska in (({"misto": "enkláva"}, "pojmy.misto je vyplněné, pojmy.misto_2 ne"),
+                              ({"misto_2": "enklávy"}, "pojmy.misto_2 je vyplněné, pojmy.misto ne"),
+                              ({"misto": "enkláva", "misto_2": "enklávy"}, None), ({"stred": "náměstí"}, None)):
+            p = self.nastroj("zapis.py", "web", "pojmy", "-", "--prepsat", vstup=json.dumps(pojmy, ensure_ascii=False))
+            self.assertEqual(p.returncode, 0, p.stderr)
+            _, out = self.kontrola()
+            if hlaska:
+                self.assertIn(hlaska, out)
+            else:
+                self.assertNotIn("web bude míchat tvary", out)
+
     def test_citace_neexistujiciho_zapisu(self):
         self.napln()
         with open(self.path("data", "domy.py"), "a", encoding="utf-8") as f:
@@ -656,6 +708,144 @@ class TestExport(Projekt):
         self.assertFalse(os.path.exists(self.path("web", "public", "zdroje", ZAZNAM["klic"] + ".jpg")))
         self.assertTrue(os.path.exists(self.path("web", "public", "img", ZAZNAM["klic"] + ".jpg")))
 
+    def dokumenty(self, *dok):
+        for d in dok:
+            with open(self.path("vyrezy", d["img"] + ".jpg"), "wb") as f:
+                f.write(JPEG)
+        with open(self.path("data", "dokumenty.json"), "w", encoding="utf-8") as f:
+            json.dump(list(dok), f, ensure_ascii=False)
+
+    def test_udaje_snimku_v_site_json(self):
+        self.napln()
+        self.dokumenty(
+            {"img": "lhota_foto", "popis": "Chalupa", "domy": ["12"], "autor": " Jan Smyšlený ", "rok": 1935,
+             "zdroj": "Rodinné album", "url": "https://example.org/foto/1", "licence": "CC BY 4.0",
+             "licence_url": "https://creativecommons.org/licenses/by/4.0/"},
+            {"img": "lhota_bez", "popis": "Bez údajů", "domy": ["12"]},
+            {"img": "lhota_prazdne", "popis": "Prázdné", "autor": "", "rok": "  ", "url": "", "licence": " ",
+             "licence_url": "  "})
+        rc, out = self.export()
+        self.assertEqual(rc, 0, out)
+        docs = {d["img"]: d for d in self.site()["docs"]}
+        self.assertEqual({k: docs["lhota_foto"].get(k) for k in ("author", "year", "source", "url", "licence", "licenceUrl")},
+                         dict(author="Jan Smyšlený", year="1935", source="Rodinné album", url="https://example.org/foto/1",
+                              licence="CC BY 4.0", licenceUrl="https://creativecommons.org/licenses/by/4.0/"))
+        zaklad = {"img", "caption", "houses", "group", "order", "pair", "wide", "full"}
+        self.assertEqual(set(docs["lhota_bez"]), zaklad)
+        self.assertEqual(set(docs["lhota_prazdne"]), zaklad)
+        self.assertNotIn("dokument lhota_prazdne", self.nastroj("kontrola.py").stdout)   # prázdný odkaz není chyba
+
+    def test_nebezpecny_odkaz_snimku_vynecha(self):
+        for pole, klic in (("url", "url"), ("licence_url", "licenceUrl")):
+            with self.subTest(pole=pole):
+                self.napln()
+                self.dokumenty({"img": "lhota_foto", "popis": "Chalupa", "autor": "Jan Smyšlený", pole: "javascript:alert(1)"})
+                rc, out = self.export()
+                self.assertEqual(rc, 0, out)
+                self.assertIn(f"POZOR: data/dokumenty.json lhota_foto: {pole}", out)
+                d = self.site()["docs"][0]
+                self.assertNotIn(klic, d)
+                self.assertEqual(d["author"], "Jan Smyšlený")
+                self.assertNotIn("javascript:", self.text("web", "src", "data", "site.json"))
+                self.assertIn(f"dokument lhota_foto: {pole}:", self.nastroj("kontrola.py").stdout)
+                dok = self.data("dokumenty")
+                dok[0]["skryt"] = True
+                with open(self.path("data", "dokumenty.json"), "w", encoding="utf-8") as f:
+                    json.dump(dok, f, ensure_ascii=False)
+                rc, out = self.export()
+                self.assertEqual(rc, 0, out)
+                self.assertNotIn("POZOR: data/dokumenty.json", out)
+
+    def web(self, **cfg):
+        with open(self.path("data", "web.json"), "w", encoding="utf-8") as f:
+            json.dump(cfg, f, ensure_ascii=False)
+
+    def test_verejne_false_jen_za_prihlasenim(self):
+        self.napln()
+        self.dokumenty({"img": "lhota_soukroma", "popis": "Od pamětnice", "domy": ["12"], "verejne": False},
+                       {"img": "lhota_verejna", "popis": "Pohlednice", "domy": ["12"], "verejne": True},
+                       {"img": "lhota_nerozhodnuta", "popis": "Chalupa", "domy": ["12"]})
+        with open(self.path("zdroje", "lhota_soukroma.jpg"), "wb") as f:
+            f.write(JPEG)
+        with open(self.path("data", "pribeh_mlyn.md"), "w", encoding="utf-8") as f:
+            f.write("---\ntitle: Mlýn\nobrazek: lhota_soukroma\n---\nText.\n")
+        # za přihlášením je; pak otevřený a bez odpovědi zmizí všude – i soubor z předchozího exportu a úvodní foto
+        for prihlaseni, videt in (({"odpoved": "lipa"}, True), ({"otevreny": True}, False), ({}, False)):
+            with self.subTest(prihlaseni=prihlaseni):
+                self.web(prihlaseni=prihlaseni, uvod={"foto": "lhota_soukroma"})
+                rc, out = self.export()
+                self.assertEqual(rc, 0, out)
+                s = self.site()
+                self.assertEqual("lhota_soukroma" in {d["img"] for d in s["docs"]}, videt)
+                for sub in ("img", "zdroje"):
+                    self.assertEqual(os.path.exists(self.path("web", "public", sub, "lhota_soukroma.jpg")), videt)
+                self.assertEqual({d["img"] for d in s["docs"]} >= {"lhota_verejna", "lhota_nerozhodnuta"}, True)
+                self.assertEqual("verejne: false se nezveřejní" in out, not videt)
+                self.assertEqual(s["config"]["uvod"].get("foto"), "lhota_soukroma" if videt else None)
+                self.assertEqual(s["config"]["dalsiPribehy"][0]["obrazek"], "lhota_soukroma" if videt else "")
+
+    def test_verejne_false_i_pri_jine_velikosti_pismen(self):
+        self.napln()
+        # klíč dokumentu a úvodní foto liší jen velikost písmen – na macOS a Windows je to týž soubor
+        for dok, foto in (("Lhota_Foto", "lhota_foto"), ("lhota_foto", "Lhota_Foto")):
+            for verejne, videt in ((True, True), (False, False)):   # True = kontrola, že se jinak zveřejní
+                with self.subTest(dok=dok, verejne=verejne):
+                    shutil.rmtree(self.path("web", "public", "img"), ignore_errors=True)
+                    self.dokumenty({"img": dok, "popis": "Od pamětnice", "verejne": verejne})
+                    with open(self.path("vyrezy", foto + ".jpg"), "wb") as f:
+                        f.write(JPEG)
+                    self.web(prihlaseni={"otevreny": True}, uvod={"foto": foto})
+                    rc, out = self.export()
+                    self.assertEqual(rc, 0, out)
+                    img = [f.casefold() for f in os.listdir(self.path("web", "public", "img"))]
+                    self.assertEqual("lhota_foto.jpg" in img, videt)
+                    self.assertEqual(any(d["img"].casefold() == "lhota_foto" for d in self.site()["docs"]), videt)
+                    for f in os.listdir(self.path("vyrezy")):
+                        if f.casefold() == "lhota_foto.jpg":
+                            os.remove(self.path("vyrezy", f))
+
+    def test_verejne_false_skryje_i_zapis_a_mapu_se_stejnym_klicem(self):
+        for verejne, videt in ((True, True), (False, False)):   # True = kontrola, že zápis obrázek jinak má
+            with self.subTest(verejne=verejne):
+                with open(self.path("data", "zaznamy.json"), "w", encoding="utf-8") as f:
+                    json.dump([{"klic": "Lhota_Zapis", "nazev": "Zápis"}], f)
+                with open(self.path("data", "mapy.json"), "w", encoding="utf-8") as f:
+                    json.dump([{"img": "Lhota_Mapa", "rok": "1840", "zdroj": "smyšlený archiv"}], f)
+                for d, k in (("vyrezy", "Lhota_Zapis"), ("vyrezy", "Lhota_Mapa"), ("zdroje", "Lhota_Zapis")):
+                    with open(self.path(d, k + ".jpg"), "wb") as f:
+                        f.write(JPEG)
+                self.dokumenty({"img": "lhota_zapis", "popis": "Fotka listiny", "verejne": verejne},
+                               {"img": "lhota_mapa", "popis": "Fotka mapy", "verejne": verejne})
+                self.web(prihlaseni={"otevreny": True})
+                rc, out = self.export()
+                self.assertEqual(rc, 0, out)
+                self.assertEqual((self.site()["records"][0]["img"], self.site()["records"][0]["full"]), (videt, videt))
+                self.assertEqual(len(self.site()["maps"]), 1 if videt else 0)
+
+    def test_kontrola_verejne_u_otevreneho_webu(self):
+        self.napln()
+        self.dokumenty({"img": "lhota_ano", "popis": "a", "verejne": True},
+                       {"img": "lhota_ne", "popis": "b", "verejne": False},
+                       {"img": "lhota_nevim", "popis": "c"},
+                       {"img": "lhota_skryta", "popis": "d", "skryt": True},
+                       {"img": "lhota_spatne", "popis": "e", "verejne": "ne"})
+        self.web(prihlaseni={"otevreny": True})
+        out = self.nastroj("kontrola.py").stdout
+        self.assertIn("Web bez přihlášení: 1 fotek bez verejne (lhota_nevim)", out)
+        self.assertIn("dokument lhota_spatne: verejne = 'ne' – má být true nebo false", out)
+        rc, vystup = self.export()
+        self.assertEqual(rc, 0, vystup)
+        self.assertEqual({d["img"] for d in self.site()["docs"]}, {"lhota_ano", "lhota_nevim"})
+        self.web(prihlaseni={"odpoved": "lipa"})
+        out = self.nastroj("kontrola.py").stdout
+        self.assertNotIn("fotek bez verejne", out)
+        self.assertIn("dokument lhota_spatne: verejne = 'ne'", out)
+        rc, vystup = self.export()
+        self.assertEqual(rc, 0, vystup)
+        self.assertEqual({d["img"] for d in self.site()["docs"]}, {"lhota_ano", "lhota_ne", "lhota_nevim", "lhota_spatne"})
+        self.web()   # bez přihlášení vůbec = web bez brány
+        self.assertIn("Web bez přihlášení: 1 fotek bez verejne (lhota_nevim)", self.nastroj("kontrola.py").stdout)
+
     def test_odpoved_prihlaseni_neni_na_webu(self):
         self.nastroj("zapis.py", "web", "prihlaseni", "-",
                      vstup='{"uvod": "Jen pro známé.", "otazka": "Jak se říká chalupě?", "odpoved": "U Nováků"}')
@@ -698,6 +888,24 @@ class TestExport(Projekt):
         self.assertEqual(s["config"]["dalsiPribehy"][0]["title"], "Mlýn")
         pribeh = self.text("web", "src", "generated", "pribehy", "mlyn.md")
         self.assertNotIn("jen pro Clauda", pribeh)
+
+    def test_pojmy_a_popisky_menu_projdou_exportem_i_aktualizaci(self):
+        pojmy = {"misto": "osada", "misto_2": "osady", "stred": "kapličky"}
+        menu = {"popisky": {"/obec/": "Osada Horní Lhota", "/zapisy/": "Zápisy"}}
+        for klic, obj in (("pojmy", pojmy), ("menu", menu)):
+            p = self.nastroj("zapis.py", "web", klic, "-", vstup=json.dumps(obj, ensure_ascii=False))
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        rc, out = self.export()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual((self.site()["config"]["pojmy"], self.site()["config"]["menu"]), (pojmy, menu))
+        pred = self.text("data", "web.json")
+        p = subprocess.run([sys.executable, "-I", os.path.join(SKILL, "tools", "novy_projekt.py"), self.root],
+                           capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(self.text("data", "web.json"), pred)   # aktualizace šablony nastavení nepřepíše
+        rc, out = self.export()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.site()["config"]["pojmy"], pojmy)
 
 
 class TestDnnt(Projekt):
@@ -994,6 +1202,18 @@ cuzk_archiv.rady("x")
         self.assertIn("→ export nonstable 1 D1_21__4453-5 | 1 D1_21__4453-6", p.stdout)
         self.assertIn("mapa kultur:\n   → list není naskenovaný", p.stdout)
 
+    def test_odkaz_na_list_podle_rady(self):
+        p = subprocess.run([sys.executable, "-I", "-X", "utf8", "-c", """
+import sys; sys.path.insert(0, 'tools'); import cuzk_archiv
+for n in ("D6-1_Trhove_Sviny_9-1_1953", "B2_a_6C_570-1_1", "BUD286018270A01A"):
+    print(cuzk_archiv.odkaz_listu(n))
+"""], cwd=self.root, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(p.stdout.split(), [
+            "https://ags.cuzk.gov.cz/archiv/openmap.html?typ=sm5&idrastru=D6-1_Trhove_Sviny_9-1_1953",
+            "https://ags.cuzk.gov.cz/archiv/openmap.html?typ=cioc&idrastru=B2_a_6C_570-1_1",
+            "https://ags.cuzk.gov.cz/archiv/"])
+
 
 class TestOrtofota(Projekt):
     """ortofota.py serie bez sítě: služby ČÚZK a krajů, RÚIAN i volání vyrez.py a zapis.py jsou nahrazené.
@@ -1204,6 +1424,33 @@ class TestNovyProjekt(Projekt):
         zalohy = [d for d in os.listdir(self.path("pracovni")) if d.startswith("zaloha_web_")]
         self.assertTrue(os.path.isfile(self.path("pracovni", zalohy[0], "package.json")))
         self.assertEqual(self.text("web", "package.json"), open(sablona, encoding="utf-8", newline="").read())
+
+    def test_aktualizace_neprepise_vlastni_stranku_doplnek_ani_menu(self):
+        vlastni = {("web", "src", "pages", "sousede.astro"): "---\nimport Base from '../layouts/Base.astro';\n---\n<Base title=\"Sousedé\"><h1>Sousedé</h1></Base>\n",
+                   ("web", "src", "doplnky", "tlacitko.astro"): "{Astro.props.misto === 'paticka' && <> · <a href=\"/sousede/\">Sousedé</a></>}\n",
+                   ("web", "src", "doplnky", "sousede.json"): '[{"cp": "12", "rok": 1850}]\n'}
+        for cesta, obsah in vlastni.items():
+            os.makedirs(self.path(*cesta[:-1]), exist_ok=True)
+            with open(self.path(*cesta), "w", encoding="utf-8", newline="") as f:
+                f.write(obsah)
+        p = self.nastroj("zapis.py", "web", "menu", "-", vstup='{"navic": [{"url": "/sousede/", "nazev": "Sousedé", "skupina": 1}]}')
+        self.assertEqual(p.returncode, 0, p.stderr)
+        web = self.text("data", "web.json")
+        with open(self.path("web", "src", "layouts", "Base.astro"), "a", encoding="utf-8") as f:
+            f.write("<!-- starší verze -->\n")   # starší projekt: šablona se od skillu liší
+        p = self.aktualizuj()
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("Web aktualizován na novou šablonu (1 souborů)", p.stdout)
+        for cesta, obsah in vlastni.items():
+            self.assertEqual(self.text(*cesta), obsah)
+        self.assertEqual(self.text("data", "web.json"), web)
+        sablona = os.path.join(SKILL, "template", "web", "src", "layouts", "Base.astro")
+        with open(sablona, encoding="utf-8", newline="") as f:
+            self.assertEqual(self.text("web", "src", "layouts", "Base.astro"), f.read())
+        zaloha = [d for d in os.listdir(self.path("pracovni")) if d.startswith("zaloha_web_")]
+        zalohovano = [os.path.relpath(os.path.join(k, f), self.path("pracovni", zaloha[0]))
+                      for k, _, soubory in os.walk(self.path("pracovni", zaloha[0])) for f in soubory]
+        self.assertEqual(zalohovano, [os.path.join("src", "layouts", "Base.astro")])
 
     def test_aktualizace_beze_zmen_nezalohuje(self):
         p = self.aktualizuj()

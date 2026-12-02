@@ -20,6 +20,18 @@ def norm_answer(text):
     return re.sub(r"[^a-z0-9]", "", t)
 
 
+def bez_brany(prihlaseni):
+    """Web bez přihlašovací brány: výslovně otevřený, nebo bez odpovědi (export pak bránu vypne)."""
+    p = prihlaseni if isinstance(prihlaseni, dict) else {}
+    return bool(p.get("otevreny")) or not norm_answer(p.get("odpoved", ""))
+
+
+def neverejne_fotky(dokumenty):
+    """Klíče fotek (dokumenty.json), které na web bez brány nesmí: verejne uvedené a jiné než true.
+    Chybějící verejne = fotka je vidět (výchozí)."""
+    return {str(d.get("img")) for d in dokumenty if "verejne" in d and d["verejne"] is not True}
+
+
 def chyba_odpovedi(login):
     """Odpověď, ze které normalizace nic nenechá („漢字“, „???“): přihlásit by se nešlo a web by vypadal otevřený."""
     odpoved = (login or {}).get("odpoved")
@@ -49,8 +61,9 @@ def chyby_vyhrad(x):
 
 def chyba_odkazu(url):
     """Odkaz na webu smí vést jen na http(s) nebo na stránku webu. javascript:, data: ap. by se po kliknutí spustily."""
-    if url and not BEZPECNY_ODKAZ.match(str(url).strip()):
-        return f"odkaz {str(url)[:60]!r} nevede na http(s):// ani na stránku webu (/…)"
+    url = str(url or "").strip()   # prázdný odkaz (i jen mezery) web nevykreslí
+    if url and not BEZPECNY_ODKAZ.match(url):
+        return f"odkaz {url[:60]!r} nevede na http(s):// ani na stránku webu (/…)"
     return None
 
 
