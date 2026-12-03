@@ -128,16 +128,22 @@ Bez přihlášení vidíš jen úryvky ve vyhledávání.
 - **Matriky v roce přečíslování:** farář někdy chvíli psal u domu obě čísla („starý 12 / nový 31“), pak už jen nová
   (Zruč nad Sázavou 1813, narození únor–říjen). To je doklad o domu, ne o osobě: projdi knihy v roce přečíslování
   a vypiš všechny dvojice, vznikne převodní tabulka.
+- **Mapa a matrika v jiné řadě** (zkušenost ze Slezska): číslo domu na mapě stabilního katastru může být z jiné řady
+  než čísla v matrikách a ve sčítání až do 20. století. Sčítací arch 1921 tam má v hlavičce dvě řady
+  („Konskriptions- (alte) Nr.“ a „Orientierungs- (neue) Nr.“) – než v něm dům hledáš, zjisti, kterou z nich jsou
+  domy seřazené. Vytesané číslo v nadpraží může být z kterékoli řady; kámen pak datuje doba, kdy to číslo platilo.
 - **Jak přečíslování poznat** (od nejlevnějšího):
   - **Hromadná změna v matrikách:** v jednom roce „se přestěhuje“ víc rodin naráz a pořadí sousedů zůstane =
     přečíslování; mění-li číslo jen jedna rodina, je to spíš stěhování. Dvě nezávislé rodiny posunuté podle
     stejného pravidla (o konstantu, jeden konec vsi) přečíslování potvrdí.
-  - **Počet domů proti nejvyššímu čp.:** počty domů ze sčítání (ČSÚ od 1869, Sommer 1833–49, Schaller 1785–91)
-    proti nejvyššímu čp. v matrice; skok bez výstavby nebo čp. vysoko nad počtem domů = podezření. Jen vodítko.
+  - **Počet domů proti nejvyššímu čp.:** počty domů ze sčítání (ČSÚ od 1869, Sommer 1833–49, Schaller 1785–91;
+    Slezsko: Kneifl, *Topographie des k. k. Antheils von Schlesien* 1804–05, a Ens, *Das Oppaland* 1835–37, u Ense
+    i počet kamenných a dřevěných domů – obojí v MDZ/BSB) proti nejvyššímu čp. v matrice; skok bez výstavby nebo čp. vysoko nad počtem domů = podezření. Jen vodítko.
     Topografie jsou řazené po panstvích: ves rozdělená mezi dvě vrchnosti bývá pod jedním panstvím s poznámkou
     „davon N nach …“, nebo pod každým jen se svým dílem. Než počet použiješ, projdi celý svazek (OCR v BSB).
   - **Kotva na mapě:** čp. z indikační skicy (držitel jménem nebo „N° X“) → stavební parcela → dnešní parcela
-    (`mapa pk`, RÚIAN). Dvě kotvy se stejným posunem převod potvrdí.
+    (`mapa pk`, RÚIAN). Dvě kotvy se stejným posunem převod potvrdí. Jména na skice bývají psaná šikmo podél
+    parcel: výřez nejdřív otoč vodorovně (`magick vyrez.jpg -rotate -47 -trim otoceny.jpg`), teprve pak čti.
   - **Sčítání po domech** (1869 × 1880 …): posun celé řady čp.; pražské sčítání 1869 má čp. i orientační číslo.
   - **Převodní seznamy** (staré → nové čp.) bývají jen v SOkA (archiv obce, MNV, ONV) a u katastrálního úřadu:
     dotaz e-mailem, online zřídka.
