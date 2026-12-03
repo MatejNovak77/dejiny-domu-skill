@@ -208,7 +208,8 @@ popisem a odkazem na zajímavost (`reference/data.md`). Kde stála, napoví kron
 ## Fáze 5 – Zajímavosti a Příběh domu
 Podrobně `reference/pribehy.md`. Všechny texty pro web piš podle `reference/texty.md`. Zajímavosti piš **průběžně** do `data/zajimavosti.md` a říkej je uživateli.
 Příběh domu nabídni, jakmile je ~4 doložených držitelů nebo ~150 let historie. Koncept dej **do chatu** ke schválení,
-pak `data/pribeh.md` a `web.json` (`pribeh`, `uvod`).
+pak `data/pribeh.md` a `web.json` (`pribeh`, `uvod`). Bez webu (rodině, do mobilu, k tisku): `pribeh_stranka.py`
+(`reference/pribehy.md` → Příběh bez webu).
 
 ## Fáze 6 – Web
 Podrobně `reference/web.md`. `cd web && npm ci` (jednou), `npm run nahled` → http://localhost:4321.
@@ -266,6 +267,7 @@ Odeslané body v poznámkách označ číslem issue. Odmítnutou nabídku neopak
 | `vyrezy/`, `zdroje/` | výřezy zápisů, map a dokumentů (web / plné rozlišení), název = klíč + `.jpg` |
 | `data/ocr_zameny.json` | záměny písmen v OCR textech projektu (`ocr_hledej.py`, zapisuje jen `pridej` po souhlasu) |
 | `dokumenty/`, `pracovni/` | originály od uživatele; pracovní soubory (nejdou na web) |
+| `vystup/` | soukromé výstupy (stránka příběhu z `pribeh_stranka.py`), nejdou do gitu |
 | `tools/`, `web/` | nástroje (kopie ze skillu), web (Astro; data do něj jen přes `npm run data`) |
 
 ## Nástroje (`tools/`, spouštět z kořene projektu `python3 -I tools/<nástroj>`)
@@ -324,6 +326,7 @@ Vždy **projektovou kopii** `tools/`, nikdy `SKILL_DIR/tools/` (zapisovala by do
 | `zapis.py <soubor> <klíč> <vstup.json> [--sloucit \| --prepsat]` | přidá / změní položku v `zaznamy`, `svazky`, `prepisy`, `mapy`, `web` (pole nastavení webu)… beze změny formátu; náhradu, která by smazala pole, odmítne |
 | `zapis.py denik "<zdroj>" "<rozsah>" "<hledáno>" "<výsledek>" "<citace>"` | řádek deníku `research_log.md` s číslem a datem (pod zámkem, souběžné session) |
 | `kontrola.py` | kontrola dat, soukromí, kdy psát příběh |
+| `pribeh_stranka.py [slug] [--slozka]` | příběh jako jedna čtivá stránka bez webu do `vystup/` (obrázky se zvětšením, poznámky pod čarou jako Zdroje, tisk); `--slozka` lehčí stránka s obrázky zvlášť |
 | `slusne.py <skript.py> …` / `curl …` / `stav` | společný limit rychlosti k archivům a kontrola podmínek; vlastní skripty a curl jen přes něj (hook `hlidac.py` hlídá) |
 | `verze.py <projekt>` | nová verze skillu na GitHubu, aktualizace projektu (začátek konverzace) |
 | `cache.py stav` | sdílená mezipaměť snímků (`~/.cache/dejiny-domu/snimky`, 5 GB): snímek stažený přes `slusne.py` se příště vezme z disku, i v dalším domě |
