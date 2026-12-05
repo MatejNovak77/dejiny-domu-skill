@@ -226,7 +226,8 @@ vlastním nákladem, v malých nákladech; české knihovny je mají zřídka, D
   sestavená 1960–64, s ní Gemeindevermisstenliste; Bundesarchiv, fond B 530 Kirchlicher Suchdienst): popisy
   po obcích na Archivportal-D (archivportal-d.de, hledej „Gemeindeseelenliste <německý název okresu>“, jeden
   záznam pokrývá víc vsí abecedně, např. „Altenbuch–Bernsdorf“). Jen popis, bez skenu: kopii objednat v Bundesarchivu.
-  Ochrana Anubis: hledá uživatel, Claude poradí německý název obce a okresu.
+  Ochrana Anubis: nástroje ne, hledej v prohlížeči uživatele (Claude in Chrome, projde bez klikání), jinak hledá
+  uživatel a Claude poradí německý název obce a okresu.
 
 ## Bundesarchiv, Digitales Bildarchiv (bild.bundesarchiv.de) – jen ručně
 Fotky, letecké snímky a plakáty německých archivů; z Česka hlavně města v Sudetech 1938–1945 (propagandistické
