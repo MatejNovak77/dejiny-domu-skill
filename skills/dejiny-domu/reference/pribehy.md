@@ -18,7 +18,7 @@ Co najdeš při čtení, hned zapiš do `data/zajimavosti.md` (nadpis `##` + 2�
 | Přečíslování | „dům měl tři různá čísla“ |
 | 20. století | odsun Němců, kolektivizace, chalupáři. Jen fakta, citlivé věci se souhlasem (`soukromi.md`) |
 | Mapy | co ukazuje stabilní katastr (1824–1843) a co zmizelo (stodola, rybník, cesta) |
-| Ústní podání vs. prameny | co vypráví sousedé a co potvrdil (nebo vyvrátil) archiv; lidový výraz nejdřív porovnej se stavbou („obecní mlátička“ ve stodole s kamennou podlahou bývá mlat, ne stroj) |
+| Ústní podání vs. prameny | co vypráví sousedé a co potvrdil (nebo vyvrátil) archiv |
 
 Nejlepší 2–4 dej na úvod webu (`web.json` → `zajimavosti_na_uvodu`).
 
@@ -68,12 +68,9 @@ Poslední kapitola „Dnes“: jen to, co majitel na web pustí.
 
 **Obrázky v příběhu:** `![popisek](/img/<klic>.jpg)` na samostatném řádku; víc takových řádků hned pod sebou je
 galerie. Klíč musí být v `dokumenty.json`, `mapy.json` nebo výřez zápisu, jinak ho export webu nezveřejní (a obrázek
-pak nemá zapsaný původ). Víc atmosféry než skenů: dobové pohlednice obce, staré mapy a letecké snímky se stejným
-výřezem po letech, fotky domu a jeho detailů (nadpraží, trámy). Ze snímků zápisů jen pár opravdu klíčových (koupě
-gruntu, svatba, sčítání) – řádky rukopisu majitelé jinak přeskakují. Obrázek bez známého původu jen do soukromé verze.
+pak nemá zapsaný původ).
 
-**Vypravěčský styl** (na přání majitele: „čtivě, jako od Klostermanna“, „jako kronika pro vnuky“): krajina, roční
-doby, práce na poli a v dílně, slova doby (grunt, výměnek, robota), věty, které se dobře čtou nahlas. Fakta se nemění:
+**Vypravěčský styl** (na přání majitele): fakta se nemění.
 - Jména, roky, ceny a místa jen z pramenů, poznámky pod čarou zůstávají. Dobová atmosféra smí být obecná (jak se
   v kraji žilo), ale nesmí domu přidat událost, kterou nemá doloženou.
 - Domněnku pojmenuj („snad“, „nevíme, zda“). Ústní podání bez opory v prameni (oběšenec, poklad, požár) nepiš jako
@@ -83,10 +80,5 @@ doby, práce na poli a v dílně, slova doby (grunt, výměnek, robota), věty, 
   odkud kdo přišel nebo kolik lidí odešlo.
 
 ## Příběh bez webu – jedna stránka
-Ne každý majitel chce web. Příběh se dá dát rodině i jako jedna čtivá stránka:
-`python3 -I tools/pribeh_stranka.py [slug]` → `vystup/pribeh[_slug].html`, jeden soubor s vloženými obrázky (pošle se
-mailem, otevře v mobilu, vytiskne). S `--slozka` vznikne `vystup/pribeh[_slug]/` se stránkou a obrázky zvlášť –
-lehčí, k nahrání na hosting; v aplikaci Claude ji můžeš zveřejnit jako soukromý Artifact a majitel pošle odkaz
-rodině sám. Na stránce se obrázky kliknutím zvětší, poznámky pod čarou jsou na konci jako „Zdroje“ a odkazy na
-stránky webu (`/zdroj/…`) zůstanou jen jako text. `vystup/` nejde do gitu. Stránka je soukromá kopie: kdo ji
-dostane, může ji poslat dál – před sdílením mimo rodinu projdi `soukromi.md` (žijící lidé, dnešní majitelé).
+Kdo nechce web, dá příběh rodině jako jednu stránku: `pribeh_stranka.py` (volby v `--help`). Kdo ji dostane, může ji
+poslat dál: před sdílením mimo rodinu projdi `soukromi.md` (žijící lidé, dnešní majitelé) a varování nástroje k obrázkům.
