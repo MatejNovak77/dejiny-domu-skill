@@ -861,6 +861,14 @@ jména; obec + příjmení ale najde i je (Dějiny obce níže).
 - Kramerius jiné knihovny (VKOL, MZK, UK…): `kramerius.py '<dotaz>' 30 --knihovna vkol` (kód knihovny ukáže
   `--knihovna vse`) jde přes Českou digitální knihovnu – přímo na kramerius.vkol.cz nástroje nesmí (403 po 4 dotazech).
   Úryvky ČDK nevrací: okolí slova na veřejné stránce `kramerius.py text <pid> 'Herren.?gasse'`.
+  ČDK nemá všechny knihovny: KVK Liberec se ptá přímo `--knihovna kvkli` (`vse` = ČDK i ona). Když nástroj hlásí,
+  že knihovny zůstaly neprohledané, nález tam není vyloučený: zopakuj později, nebo hledej ručně.
+- **Regionální noviny obce** (okresní a krajské týdeníky, nejbližší město): NK často nemá všechny ročníky, krajská
+  knihovna může mít víc a veřejně (Reichenberger Zeitung: NK 40 ročníků, Kramerius KVK Liberec 79). Než v titulu
+  začneš hledat, zjisti v **Souborném katalogu ČR** (aleph.nkp.cz, báze SKC; periodikum `wtl=<název> and wtp=se`),
+  které knihovny ho mají a v části „Digitalizace“, kdo ho digitalizoval. Jen jednotlivé dotazy (robots.txt katalog
+  robotům nedoporučuje), knihovny.cz nástroje odmítá. Panel NDK tomu nevěř: šedé roky v přehledu ročníků jsou jen
+  dopočtené z let vydávání, ne fond knihovny, a „Místo uložení“ se signaturou nemusí odpovídat skutečnosti.
 - **Obrázek z Krameria do výstupu** (plán města, veduta): `kramerius.py autori <uuid>` vypíše autory z katalogu s daty
   a konec ochrany (rok úmrtí posledního + 71). Licence „public“ znamená jen „čitelné“ (plán Olomouce 1946: public,
   autor † 1974 → chráněný do 2044).
