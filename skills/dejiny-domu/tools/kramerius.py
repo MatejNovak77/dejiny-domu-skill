@@ -5,7 +5,9 @@ Použití:
       např. kramerius.py 'text_ocr:"Jan Novák" AND datum_begin:[1860 TO 1920]'
       Sloupec přístupu: public = volně; private+DNNT = čitelné po přihlášení na ndk.cz (reference/portaly.md → DNNT);
       private+onsite = jen na terminálu v knihovně (nečíst, nejde ani po přihlášení);
-      private = jen v knihovně. Filtr datum_begin vyřadí část čísel periodik – při malém počtu nálezů hledej i bez něj.
+      private = jen v knihovně. Filtr datum_begin bere i čísla periodik (v NK mají rok jen v poli rok, nástroj ho přidá).
+      Zkomoleniny z OCR (fraktura: B→V, n→u, f→s): slovo~1 = jedno písmeno jinak (~2 nepřidá nic, ve frázi nejde),
+      jen u delších slov, nálezy projít a podobné jiné slovo vyloučit NOT (reference/portaly.md → Zkomoleniny).
   kramerius.py 'SOLR_QUERY' [rows] --knihovna vkol|mzk|cuni|…|vse
       totéž v Krameriu jiné knihovny přes Českou digitální knihovnu (ČDK; pole jako u NK, nástroj je přeloží).
       Přímo na kramerius.vkol.cz, kramerius.cuni.cz… nástroje nesmí (podminky.json) – VKOL dal 403 po 4 dotazech.
@@ -31,6 +33,9 @@ CDK = "https://api.ceskadigitalniknihovna.cz/search/api/client/v7.0/"   # Kramer
 CDK_POLE = {"fedora.model": "model", "root_title": "root.title", "datum_begin": "date_range_start.year",
             "datum_str": "date.str", "dostupnost": "accessibility", "PID": "pid"}   # pole NK (K5) → ČDK (K7)
 PID = re.compile(r"uuid:[0-9a-f-]{36}")   # pid jde do adresy API: žádná lomítka ani tečky
+# Stránky periodik mají v NK datum_begin 0 a rok jen v poli „rok“: filtr datum_begin by je vyřadil všechny
+# (Reichenberger Zeitung: 31 stránek → 0, 5. 12. 2026). ČDK má rok i u periodik v date_range_start.year.
+DATUM_BEGIN = re.compile(r"\bdatum_begin:(\[[^\]]*\]|\d+)")
 MODS = {"m": "http://www.loc.gov/mods/v3"}
 OCHRANA_LET = 70   # § 27 autorského zákona: 70 let po smrti posledního autora, počítá se od 1. 1. dalšího roku
 
@@ -45,8 +50,13 @@ def cdk_dotaz(q):
     return re.sub(r"\b(" + "|".join(map(re.escape, CDK_POLE)) + r"):", lambda m: CDK_POLE[m.group(1)] + ":", q)
 
 
+def nk_dotaz(q):
+    """Dotaz pro NK: filtr datum_begin doplní polem rok, aby nevyřadil stránky periodik."""
+    return DATUM_BEGIN.sub(lambda m: f"(datum_begin:{m[1]} OR rok:{m[1]})", q)
+
+
 def hledej_nk(q, rows):
-    p = {'q': q + ' AND fedora.model:page', 'fl': 'PID,root_title,root_pid,datum_str,details,dostupnost,dnnt,dnnt-labels',
+    p = {'q': nk_dotaz(q) + ' AND fedora.model:page', 'fl': 'PID,root_title,root_pid,datum_str,details,dostupnost,dnnt,dnnt-labels',
          'rows': rows, 'wt': 'json', 'hl': 'true', 'hl.fl': 'text_ocr', 'hl.fragsize': '250'}
     d = json.loads(get(NK + '?' + urllib.parse.urlencode(p)))
     print('found', d['response']['numFound'])

@@ -957,6 +957,17 @@ dnnt.hledej(['text_ocr:"Dlouhá 14"', "--ulozit", "dl14"])
         self.assertNotIn("dnnt-shoda", lst)   # veřejnou kopii přečte nástroj, uživatel ji číst nemusí
         self.assertIn("&lt;script&gt;", lst)
 
+    def test_hledej_od_do_bere_v_nk_i_rok_periodik(self):
+        out = self.py("""
+def solr(params, api=dnnt.API):
+    print(api == dnnt.CDK, params["q"])
+    return {"response": {"numFound": 0, "docs": []}}
+dnnt.solr = solr
+dnnt.hledej(["text_ocr:Saubernitz", "--od", "1920", "--do", "1945"])
+""")
+        self.assertIn("False (text_ocr:Saubernitz) AND fedora.model:page AND (datum_begin:[1920 TO 1945] OR rok:[1920 TO 1945])", out)
+        self.assertIn("True (text_ocr:Saubernitz) AND model:page AND date_range_start.year:[1920 TO 1945]", out)   # ČDK rok má
+
     def test_bez_neverejnych_stranek_smaze_stary_cteci_list(self):
         os.makedirs(self.path("pracovni", "dnnt"), exist_ok=True)
         with open(self.path("pracovni", "dnnt", "dl14.html"), "w", encoding="utf-8") as f:
