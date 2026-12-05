@@ -1340,6 +1340,21 @@ class TestMista(Projekt):
             ("Štítina 7, 53825 Miřetice", 50.5, 15.5),                   # část bez ulic pod jinou obcí
             ("Hlavní 1, Štítina, 12345 Velkov", 50.7, 15.7)]             # část obce s ulicemi
 
+    def test_evidencni_cislo_jen_mezi_ev_cisly(self):
+        """„Osada ev. 5“ najde „č.ev. 5, PSČ Osada“, ne čp. 5; dotaz bez značky dál jen čp."""
+        kod = ("import mista\n"
+               "for d in ('Kružberk ev. 8', 'Strachaly č. ev. 12', 'Petrov ev. č. 5', 'Petrov č.ev.5', 'Petrov 5'):\n"
+               "    print(mista.vzory_adresy(d))\n")
+        p = self.spust(kod)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        kruzberk, strachaly, ev_c, bez_mezery, cp = p.stdout.splitlines()
+        self.assertIn("'č.ev. 8, % Kružberk'", kruzberk)
+        self.assertIn("'Strachaly č.ev. 12,%'", strachaly)
+        self.assertEqual(ev_c, bez_mezery)
+        self.assertNotIn("č.p.", ev_c)
+        self.assertNotIn("č.ev.", cp)
+        self.assertIn("'č.p. 5, % Petrov'", cp)
+
     def test_stred_obce_podle_adresnich_bodu(self):
         p = self.stred(self.OBCE[:4], "Štítina")
         self.assertEqual(p.returncode, 0, p.stderr)
