@@ -292,6 +292,13 @@ class TestKontrola(Projekt):
         self.assertIn("1 zápisů", out)
         self.assertNotIn(f"zápis {ZAZNAM['klic']}:", out)   # zápis má všechno (výřez, rámeček, přepis, citaci)
 
+    def test_zapis_se_svazkem_bez_cisla_snimku(self):
+        self.napln()
+        p = self.zapis("zaznamy", ZAZNAM["klic"], {k: v for k, v in ZAZNAM.items() if k != "snimek"}, "--prepsat")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        _, out = self.kontrola()
+        self.assertIn(f"zápis {ZAZNAM['klic']}: chybí číslo snímku", out)
+
     def test_menu_navic_skupina_a_adresa(self):
         navic = [{"url": "/sousede/", "nazev": "Sousedé", "skupina": 1}, {"url": "/kaple/", "nazev": "Kaple", "skupina": 3},
                  {"url": "/mlyn/", "nazev": "Mlýn", "skupina": 0}, {"url": "/pole/", "nazev": "Pole", "skupina": 4},
