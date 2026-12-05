@@ -838,7 +838,8 @@ Adresáře, ročenky, odborné časopisy a noviny zhruba 1900–2000 jsou v Kram
 **Kdy se vyplatí:** státní a vrchnostenští úředníci, soudci, učitelé, faráři, důstojníci, vojenští lékaři, notáři,
 poštmistři, starostové, podnikatelé – noviny otiskovaly jmenování, přeložení, vyznamenání, penze, konkurzy, oznámení
 sňatků a parte (zhruba od 1860). Z toho plyne, **kde člověk kdy žil** → kde hledat křty dětí, sňatek, úmrtí.
-A když osoba „chybí“ v očekávaných matrikách (stěhovala se se službou). **Spíš ne:** sedláci a řemeslníci na vsi.
+A když osoba „chybí“ v očekávaných matrikách (stěhovala se se službou). **Spíš ne:** sedláci a řemeslníci na vsi podle samotného
+jména; obec + příjmení ale najde i je (Dějiny obce níže).
 - ANNO (rakouské noviny 1700–1950, i Prager Zeitung, Wiener Zeitung): `python3 -I tools/anno.py '"Johann Nowak"' 1860 1915 [stran] [--snip]`
   – jména **německy** („Johann Nowak“, „Wenzel Dworschak“). Výřez místa: `tools/anno_snap.py <docId> "<dotaz>" pracovni/x.jpg`.
   ALEX a annoshow jsou za Cloudflare – neobcházet.
@@ -889,6 +890,16 @@ se liší (Lniště: mapa 1827 „Ellnischen“, Sommer „Elnischt“; našel s
 `AND root_title:"Das Königreich Böhmen"`. Šum: obecná slova („lniště“ = lněné pole) a stejnojmenné vsi jinde –
 kontroluj okres a sousední obce v úryvku. **OCR v edicích plete římské číslice** (roky, výměry, peníze): čísla ověř
 na obrázku stránky. Zápis do `OBEC_UDALOSTI` se `zdroj` a stranou.
+
+**Nula u úzkého dotazu neznamená, že nic není.** Tisk dům označuje jménem majitele, číslo domu píše málokdy
+(obec + čp. dalo 0 nálezů u 3 domů ze 3, obec + příjmení u všech nové stopy). Až znáš držitele a obyvatele, hledej:
+- obec ve všech podobách + jejich příjmení, víc jmen přes OR:
+  `dnnt.py hledej 'text_ocr:(Obec OR Obci OR Ortsname) AND text_ocr:(Novák OR Nováková OR Nowak)'`;
+  příjmení zúží obec z tisíců stran na desítky (legionáři, adresáře, školní zprávy, schematismy, místní monografie);
+- obec + spolek, řemeslo nebo živnost (mlýn, hostinec, hasiči) a obec + událost (požár, Brand).
+U běžného názvu obce nebo příjmení, které je zároveň obecným slovem (Pavlov, Svoboda, masopust), přidej
+`AND text_ocr:(<sousední obec> OR <fara> OR <okres>)`, jinak výsledky zahltí jmenovci. Nález „jen knihovna“
+nezahazuj: prozradí místní monografii, kterou uživatel přečte v knihovně. Do deníku zapiš i dotazy bez nálezu.
 
 ## Ostatní portály – obecný postup
 Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`, ať to příště víš:
