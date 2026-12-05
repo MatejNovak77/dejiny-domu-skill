@@ -65,7 +65,7 @@ Cíl: vytěžit všechno, co uživatel má, než sáhneš do archivů.
   ~10 stran) → nabídni OCR Tesseractem (`reference/ocr.md` → Kdy nabídnout).
   Odkazy z poznámek otevři a vytěž. Odkazy na snímky z archivů jsou zlato – rovnou podle nich stahuj (kde to `reference/podminky.md` dovoluje).
 - **Ptej se postupně:** kdo dům vlastní a od kdy, od koho ho koupil, co vyprávěli předchozí majitelé a sousedé, staré
-  fotky, kupní smlouvy, stavební plány, kdy byly přestavby, jestli dům někdy vyhořel, jaké má jméno po domácku („U Nováků“).
+  fotky, kupní smlouvy, stavební plány, u chalupy rozhodnutí o změně užívání (`reference/prameny.md` → Konfiskace), kdy byly přestavby, jestli dům někdy vyhořel, jaké má jméno po domácku („U Nováků“).
 - Zapiš: `data/pametnici.md` (kdo co řekl), události do `domy.py` se stavem `fam`, literaturu se stavem `lit` a `zdroj`.
 - **Dnešní stav:** parcela a k. ú. (`tools/mista.py ruian "Osada čp"`, nahlizenidokn.cuzk.cz), poloha domu
   (`ruian` dá i lat/lon; `mista.py hledej` přes OSM malé osady často nezná).

@@ -189,6 +189,9 @@ majetek zkonfiskovaly a stát ho přidělil novým obyvatelům. Úřady se děli
   majitele → `archivni_dotazy.md`. Příděl bývá zapsaný i v pozemkové knize (vklad pro přídělce).
 - Jméno posledního německého majitele často dá Heimatbuch obce: seznam domů s čp. a majiteli k 1945
   (`heimatbuch.py "Německý název"`, řádky s ⌂).
+- **Dům přestavěný na chalupu:** národní výbor (MNV nebo ONV) vydal rozhodnutí o změně užívání stavby na rekreační
+  podle stavebního zákona (1958, od 1976 zákon 50/1976 Sb.). Bývá v něm staré čp., stáří a popis domu. Zeptej se na ně
+  majitele, nejen na kupní smlouvu; když ho nemá, je ve stavebním spisu (stavební úřad) nebo ve fondu ONV či MNV v SOkA.
 - **Citlivé:** odsun a konfiskace se týkají rodin, které možná dosud žijí ve vsi nebo v Německu → `soukromi.md`.
 
 ## Gruntovní knihy – jak na ně
