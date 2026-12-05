@@ -126,6 +126,14 @@ class TestProjekt(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(self.root, "vystup", "pribeh", "index.html")))
         self.assertTrue(os.path.isfile(os.path.join(self.root, "vystup", "pribeh", "img", "foto_cp12_1935.jpg")))
 
+    def test_obrazek_bez_souhlasu_archivu_varuje(self):
+        with open(os.path.join(self.root, "data", "zaznamy.json"), "w", encoding="utf-8") as f:
+            f.write('[{"klic": "foto_cp12_1935", "odkaz": "https://digi.ceskearchivy.cz/1/2"}]')
+        p = self.spust("--slozka")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("obrázek foto_cp12_1935 – SOA Třeboň", p.stdout)
+        self.assertIn("jen rodině, ne na veřejný web", p.stdout)
+
     def test_chybejici_pribeh(self):
         p = self.spust("statek")
         self.assertNotEqual(p.returncode, 0)

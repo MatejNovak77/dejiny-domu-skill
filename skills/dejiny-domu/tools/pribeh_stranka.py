@@ -23,6 +23,8 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8
         _s.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import podminky  # noqa: E402
 MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".gif": "image/gif", ".webp": "image/webp"}
 
 PISMO = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
@@ -334,6 +336,7 @@ class Obrazky:
         self.slozka, self.sirka, self.vlozit = slozka, sirka, vlozit
         self.mg = magick()
         self.hotove, self.jmena, self.chybi = {}, set(), []
+        self.podminky = []   # (klíč, zpráva) obrázků, které archiv bez souhlasu nedovoluje zveřejnit, nebo s nejistým zdrojem
 
     def __call__(self, cesta):
         if re.match(r"https?://", cesta, re.I):
@@ -344,6 +347,10 @@ class Obrazky:
             return None
         if plna in self.hotove:
             return self.hotove[plna]
+        klic = os.path.splitext(os.path.basename(plna))[0]
+        stav, zprava = podminky.posoud_obrazek(ROOT, klic)
+        if stav != "ok":
+            self.podminky.append((klic, zprava))
         zaklad = re.sub(r"[^\w.-]", "_", os.path.splitext(os.path.basename(plna))[0])
         jmeno, n = zaklad + ".jpg", 1
         while jmeno in self.jmena:
@@ -424,6 +431,10 @@ def main(argv):
         print("Pozor: chybí ImageMagick (magick), obrázky jsou vložené v původní velikosti.")
     for c in obr.chybi:
         print(f"Pozor: obrázek {c} v projektu není – na stránce chybí.")
+    for klic, zprava in obr.podminky:
+        print(f"Pozor: obrázek {klic} – {zprava}")
+    if obr.podminky:
+        print("Stránku s těmito obrázky dej jen rodině, ne na veřejný web (reference/podminky.md).")
     for x in st.nepouzite:
         print(f"Pozor: poznámka [^{x}] má text, ale v příběhu na ni nic neodkazuje.")
     for x in st.poradi:
