@@ -6,7 +6,7 @@ import contextlib, email.utils, http.server, io, json, os, shutil, subprocess, s
 
 TOOLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "dejiny-domu", "tools")
 sys.path.insert(0, TOOLS)
-import slusne  # noqa: E402
+import novy_projekt, slusne  # noqa: E402
 
 
 class Server(http.server.BaseHTTPRequestHandler):
@@ -488,6 +488,34 @@ class NovyProjektHookTest(unittest.TestCase):
         self.assertEqual(len(hooky), 1)
         self.assertTrue(os.path.exists(os.path.join(self.tmp, "tools", "hlidac.py")))
         self.assertTrue(os.path.exists(os.path.join(self.tmp, "tools", "slusne.py")))
+
+    def test_stary_hook_nahradi(self):
+        os.makedirs(os.path.join(self.tmp, ".claude"))
+        stary = novy_projekt.STARE_HOOKY[0]
+        with open(os.path.join(self.tmp, ".claude", "settings.json"), "w") as f:
+            json.dump({"hooks": {"PreToolUse": [{"matcher": "Bash|WebFetch",
+                                                  "hooks": [{"type": "command", "command": stary}]}]}}, f)
+        cfg = self.zaloz()
+        prikazy = [h["command"] for m in cfg["hooks"]["PreToolUse"] for h in m["hooks"]]
+        self.assertEqual(prikazy, [novy_projekt.HOOK])
+
+    def hook(self, projekt, cwd):
+        """Spustí příkaz hooku shellem jako Claude Code (síťový curl → má zamítnout)."""
+        vstup = {"tool_name": "Bash", "cwd": cwd, "tool_input": {"command": "curl -s https://www.mza.cz/"}}
+        return subprocess.run(["sh", "-c", novy_projekt.HOOK], input=json.dumps(vstup), capture_output=True,
+                              text=True, cwd=cwd, env=dict(os.environ, CLAUDE_PROJECT_DIR=projekt, SLUSNE_DIR=self.tmp))
+
+    @unittest.skipUnless(shutil.which("sh"), "bez sh")
+    def test_hook_po_presunu_session(self):
+        self.zaloz()
+        jinde = os.path.join(self.tmp, "pracovni")   # session začala jinde, proměnná tam zůstala
+        for projekt, cwd in ((self.tmp, jinde), (jinde, self.tmp)):
+            p = self.hook(projekt, cwd)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertEqual(json.loads(p.stdout)["hookSpecificOutput"]["permissionDecision"], "deny")
+        p = self.hook(jinde, jinde)   # hlídač nikde: zamítnout s vysvětlením
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("spusť ho znovu ze složky projektu", p.stderr)
 
 
 if __name__ == "__main__":

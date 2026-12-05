@@ -71,13 +71,20 @@ def copy_tree(src, dst, backup=None):
     return changed
 
 
-HOOK = ('python3 -I "$CLAUDE_PROJECT_DIR/tools/hlidac.py" 2>/dev/null || '
-        'python -I -X utf8 "$CLAUDE_PROJECT_DIR/tools/hlidac.py"')   # Windows: python3 bývá nefunkční alias
+# $CLAUDE_PROJECT_DIR zůstává na složce, kde session začala, i když se pak přesune do projektu: proto záloha
+# tools/ v aktuální složce. Chybějící soubor zamítne srozumitelně (Python by skončil kódem 2 = zamítnutí bez vysvětlení,
+# a kde chybí `python`, kódem 127 = hook tiše vypnutý).
+HOOK = ('f="$CLAUDE_PROJECT_DIR/tools/hlidac.py"; [ -f "$f" ] || f=tools/hlidac.py; '
+        '[ -f "$f" ] || { echo "Hlídač archivů (tools/hlidac.py) není ve složce projektu ani v aktuální složce. '
+        'Ukonči Claude Code a spusť ho znovu ze složky projektu." >&2; exit 2; }; '
+        'python3 -I "$f" 2>/dev/null || python -I -X utf8 "$f"')   # Windows: python3 bývá nefunkční alias
+STARE_HOOKY = ('python3 -I "$CLAUDE_PROJECT_DIR/tools/hlidac.py" 2>/dev/null || '
+               'python -I -X utf8 "$CLAUDE_PROJECT_DIR/tools/hlidac.py"',)
 
 
 def pridej_hook(dst):
     """Hook tools/hlidac.py do .claude/settings.json projektu (síť k archivům jen přes slusne.py).
-    Existující nastavení zůstane, hook se přidá jen jednou."""
+    Existující nastavení zůstane, hook se přidá jen jednou; starý příkaz z dřívější verze nahradí."""
     path = os.path.join(dst, ".claude", "settings.json")
     if os.path.islink(path):   # sdílené nastavení jinde – nepřepisovat
         print(f"POZOR: {path} je odkaz jinam – hook hlidac.py nepřidán (přidej ho tam ručně)")
@@ -88,9 +95,14 @@ def pridej_hook(dst):
         print(f"POZOR: {path} není platný JSON – hook hlidac.py nepřidán (oprav soubor a spusť znovu)")
         return
     pre = cfg.setdefault("hooks", {}).setdefault("PreToolUse", [])
-    if any("hlidac.py" in h.get("command", "") for m in pre for h in m.get("hooks", [])):
+    hooky = [h for m in pre for h in m.get("hooks", []) if "hlidac.py" in h.get("command", "")]
+    stare = [h for h in hooky if h["command"] in STARE_HOOKY]
+    for h in stare:
+        h["command"] = HOOK
+    if hooky and not stare:
         return
-    pre.append({"matcher": "Bash|WebFetch", "hooks": [{"type": "command", "command": HOOK, "timeout": 60}]})
+    if not hooky:
+        pre.append({"matcher": "Bash|WebFetch", "hooks": [{"type": "command", "command": HOOK, "timeout": 60}]})
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(cfg, f, ensure_ascii=False, indent=2)
         f.write("\n")
