@@ -89,7 +89,8 @@ class JinaKnihovnaTest(unittest.TestCase):
         self.assertIn("--knihovna kvkli", err)
 
     def test_vse_hleda_i_mimo_cdk_pri_vypadku(self):
-        self.nahrad([(kramerius.CDK, 500), (KVK, {"response": {"numFound": 1, "docs": [STRANKA]}})])
+        self.nahrad([(kramerius.CDK, 500)] + [(api, {"response": {"numFound": 1, "docs": [STRANKA]}})
+                                              for api, _ in kramerius.MIMO_CDK.values()])
         ok, out, err = self.spust(kramerius.hledej_jinde, "text_ocr:Gablonz", "5", "vse")
         self.assertFalse(ok)
         self.assertIn(STRANKA["pid"], out)

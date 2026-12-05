@@ -861,7 +861,8 @@ jména; obec + příjmení ale najde i je (Dějiny obce níže).
 - Kramerius jiné knihovny (VKOL, MZK, UK…): `kramerius.py '<dotaz>' 30 --knihovna vkol` (kód knihovny ukáže
   `--knihovna vse`) jde přes Českou digitální knihovnu – přímo na kramerius.vkol.cz nástroje nesmí (403 po 4 dotazech).
   Úryvky ČDK nevrací: okolí slova na veřejné stránce `kramerius.py text <pid> 'Herren.?gasse'`.
-  ČDK nemá všechny knihovny: KVK Liberec se ptá přímo `--knihovna kvkli` (`vse` = ČDK i ona). Když nástroj hlásí,
+  ČDK nemá všechny knihovny (krajské noviny a okresní věstníky bývají jen v krajském Krameriu). Přímo se ptá
+  KVK Liberec `--knihovna kvkli`, KK Vysočiny `kkvhb` a JVK České Budějovice `cbvk` (`vse` = ČDK i ony). Když nástroj hlásí,
   že knihovny zůstaly neprohledané, nález tam není vyloučený: zopakuj později, nebo hledej ručně.
 - **Regionální noviny obce** (okresní a krajské týdeníky, nejbližší město): NK často nemá všechny ročníky, krajská
   knihovna může mít víc a veřejně (Reichenberger Zeitung: NK 40 ročníků, Kramerius KVK Liberec 79). Než v titulu

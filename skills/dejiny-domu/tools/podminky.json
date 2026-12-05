@@ -257,6 +257,24 @@
         {"obsahuje": "kramerius, volné dílo", "vyrez": "ano", "proc": "veřejné dílo s ověřenými autory (70 let po smrti posledního)"}
       ]
     },
+    "kramerius.cbvk.cz": {
+      "nazev": "Kramerius Jihočeské vědecké knihovny v Českých Budějovicích", "dotazy": true, "obrazky": false, "vyrez": "souhlas",
+      "proc": "v ČDK není; podmínky digitální knihovny ani robots.txt nemá, knihovní řád (účinný od 12. 2. 2025) chce u on-line služeb jen dodržet autorská práva; web www.cbvk.cz chrání před roboty Anubis (viz www.cbvk.cz), API Krameria ne – nástroj hledá a čte text veřejných stránek pomalu; licence „public“ ještě neznamená volné dílo (5. 12. 2026)",
+      "jinak": "Uživatel volné dílo uloží v prohlížeči, ty ho přečteš. Hledej kramerius.py … --knihovna cbvk, autory ověř kramerius.py autori <uuid>.",
+      "vyjimky": [
+        {"obsahuje": "kramerius, volné dílo", "vyrez": "ano", "proc": "veřejné dílo s ověřenými autory (70 let po smrti posledního)"}
+      ]
+    },
+    "www.cbvk.cz": {
+      "nazev": "Web Jihočeské vědecké knihovny (katalog, dokumenty)", "dotazy": false, "obrazky": false, "vyrez": "souhlas",
+      "proc": "web chrání ochrana proti robotům (Anubis): nástroje ne, prohlížeč uživatele projde jako u člověka (5. 12. 2026)",
+      "jinak": "Stránky čti v prohlížeči uživatele (Claude in Chrome). PDF z webu (knihovní řád) uloží uživatel do pracovni/, ty ho přečteš. Digitální knihovnu hledej kramerius.py … --knihovna cbvk."
+    },
+    "kramerius.kkvysociny.cz": {
+      "nazev": "Kramerius Krajské knihovny Vysočiny", "dotazy": true, "obrazky": false, "vyrez": "souhlas",
+      "proc": "v ČDK není; podmínky digitální knihovny ani robots.txt nemá; knihovní řád čl. 4.5 u elektronických zdrojů zakazuje soustavné (robotické) stahování celého obsahu nebo podstatných částí a dovoluje jen nekomerční užití – nástroj proto jen hledá a čte text jednotlivých nalezených stránek, obrázky jen se souhlasem knihovny (knihovna@kkvysociny.cz) (5. 12. 2026)",
+      "jinak": "Hledej kramerius.py … --knihovna kkvhb, text nalezené stránky kramerius.py text <pid>. Obrázek do výstupu jen se souhlasem knihovny; uživatel si stránku prohlédne v prohlížeči."
+    },
     "anno.onb.ac.at": {
       "nazev": "ANNO (ÖNB)", "dotazy": true, "obrazky": true, "vyrez": "ano",
       "proc": "ÖNB s dalším užitím souhlasí (kromě skenů od Googlu)", "jinak": ""
