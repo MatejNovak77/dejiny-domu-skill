@@ -223,7 +223,10 @@ stejný snímek), nestahuj znovu: zkopíruj výřez a záznam a uveď to v dení
 ## Poznámky pro správce skillu
 Průběžně zapisuj do `poznamky_pro_skill.md` (v kořeni projektu), co by se mělo ve skillu zlepšit: chyby nástrojů,
 nové archivy a portály (adresy, pasti), postupy u gruntovních knih a katastrů, které fungovaly, a co skill neuměl.
-Obecně a stručně, bez osobních údajů. Nic sám neposílej.
+Obecně a stručně, bez osobních údajů. Při předání hotové zprávy nebo webu, je-li v poznámkách něco nového, jednou
+nabídni návrh issue pro správce skillu: bez názvu obce, čísel domů, jmen a signatur (`CONTRIBUTING.md`), jedno issue =
+jedno téma, ulož do `issue_pro_skill.md` a ukaž. Založí ho uživatel sám, ty jen na jeho výslovný pokyn přes `gh`.
+Odeslané body v poznámkách označ číslem issue. Odmítnutou nabídku neopakuj.
 
 ## Co nikdy
 - Nestahuj hromadně z placených služeb a neobcházej jejich ochranu. Neřeš CAPTCHA, nezadávej hesla, nic nekupuj.
