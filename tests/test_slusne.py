@@ -2,7 +2,7 @@
 
 Bez internetu: odpovědi 200/403/429/503 dává lokální HTTP server. Stav limitu je v dočasné složce (SLUSNE_DIR).
 """
-import email.utils, http.server, json, os, shutil, subprocess, sys, tempfile, threading, time, unittest, urllib.error, urllib.request
+import contextlib, email.utils, http.server, io, json, os, shutil, subprocess, sys, tempfile, ssl, threading, time, unittest, urllib.error, urllib.request
 
 TOOLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "dejiny-domu", "tools")
 sys.path.insert(0, TOOLS)
@@ -372,6 +372,23 @@ class SlusneTest(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertEqual(p.stdout.strip(), "True")   # `import slusne` ve skriptu = stejný modul (žádné dvojí čekání)
         self.assertGreaterEqual(time.time() - t, 3.9)   # výchozí 2 s mezi dotazy (LIMITY z testu do skriptu nejdou)
+
+    @unittest.skipUnless(shutil.which("openssl"), "bez openssl nejde vyrobit certifikát")
+    def test_neovereny_certifikat_poradi_truststore(self):
+        """Web s certifikátem, kterému Python nevěří (firemní SSL inspekce): chyba zůstane, k ní rada, jak dál."""
+        cert = os.path.join(self.tmp, "cert.pem")
+        subprocess.run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes",
+                        "-keyout", cert, "-out", cert, "-days", "1", "-subj", "/CN=127.0.0.1"], check=True, capture_output=True)
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Server)
+        kontext = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        kontext.load_cert_chain(cert)
+        srv.socket = kontext.wrap_socket(srv.socket, server_side=True)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.shutdown)
+        chyba = io.StringIO()
+        with contextlib.redirect_stderr(chyba), self.assertRaises(urllib.error.URLError):
+            urllib.request.urlopen(f"https://127.0.0.1:{srv.server_port}/ok", timeout=10)
+        self.assertIn("truststore", chyba.getvalue())
 
 
 class HlidacTest(unittest.TestCase):

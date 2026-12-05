@@ -24,7 +24,7 @@ Zákaz pro roboty na trénink a vyhledávání (ClaudeBot, Claude-SearchBot, GPT
 obecné `User-agent: *` taky ne (reference/podminky.md). robots.txt se stahuje 1× za den do stejné složky.
 Stav je ve ~/.cache/dejiny-domu/slusne/ (jinde: proměnná SLUSNE_DIR).
 """
-import email.utils, http.client, io, json, os, re, subprocess, sys, threading, time, urllib.parse, urllib.robotparser
+import email.utils, http.client, io, json, os, re, ssl, subprocess, sys, threading, time, urllib.parse, urllib.robotparser
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import podminky   # co smí nástroje stahovat (tools/podminky.json)
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8
@@ -373,6 +373,9 @@ def posoudit_text(host, telo):
 
 _lokalni = threading.local()
 _instalovano = False
+RADA_CERTIFIKAT = ("slusne.py: certifikát webu nejde ověřit. Jde-li web v prohlížeči (firemní síť, Windows), nainstaluj "
+                   "`python -m pip install truststore` (bez --user, s -I se balíčky uživatele nenačítají): nástroje pak "
+                   "ověří certifikát systémem jako prohlížeč. Ověřování certifikátu nikdy nevypínej.")
 
 
 def _napoveda():
@@ -394,6 +397,11 @@ def instaluj():
         return
     _instalovano = True
     _napoveda()
+    try:   # nepovinné: certifikáty ověří systém jako prohlížeč (firemní SSL inspekce, kořeny, které si Windows stahují až při potřebě)
+        import truststore
+        truststore.inject_into_ssl()
+    except ImportError:
+        pass
     C = http.client.HTTPConnection
     put, get, hlavicka = C.putrequest, C.getresponse, C.putheader
     endheaders, send = C.endheaders, C.send   # spojení otevírá až send – bez něj se z disku na archiv nepřipojí
@@ -457,8 +465,16 @@ def instaluj():
                 _mezipamet.zapocti(len(data), z_disku=False)
         return r
 
+    def send_s_radou(self, *a, **k):   # spojení (i TLS) otevírá send: chybu certifikátu doplnit radou, jak dál
+        try:
+            return send(self, *a, **k)
+        except ssl.SSLCertVerificationError:
+            if "truststore" not in sys.modules:
+                print(RADA_CERTIFIKAT, file=sys.stderr)
+            raise
+
     C.putrequest, C.putheader, C.getresponse = putrequest, putheader, getresponse
-    C.endheaders, C.send = bez_site(endheaders), bez_site(send)
+    C.endheaders, C.send = bez_site(endheaders), bez_site(send_s_radou)
 
 
 try:   # sdílená mezipaměť obrázků (tools/cache.py); bez ní brzda funguje dál, jen bez úspory
