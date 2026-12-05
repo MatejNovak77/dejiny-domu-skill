@@ -2,7 +2,7 @@
 
 Bez internetu: odpovědi 200/403/429/503 dává lokální HTTP server. Stav limitu je v dočasné složce (SLUSNE_DIR).
 """
-import contextlib, email.utils, http.server, io, json, os, shutil, subprocess, sys, tempfile, ssl, threading, time, unittest, urllib.error, urllib.request
+import contextlib, email.utils, http.server, io, json, os, shutil, ssl, subprocess, sys, tempfile, threading, time, unittest, urllib.error, urllib.request
 
 TOOLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "dejiny-domu", "tools")
 sys.path.insert(0, TOOLS)
@@ -384,6 +384,7 @@ class SlusneTest(unittest.TestCase):
         kontext.load_cert_chain(cert)
         srv.socket = kontext.wrap_socket(srv.socket, server_side=True)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
         self.addCleanup(srv.shutdown)
         chyba = io.StringIO()
         with contextlib.redirect_stderr(chyba), self.assertRaises(urllib.error.URLError):
