@@ -270,6 +270,22 @@
       "proc": "web chrání ochrana proti robotům (Anubis): nástroje ne, prohlížeč uživatele projde jako u člověka (5. 12. 2026)",
       "jinak": "Stránky čti v prohlížeči uživatele (Claude in Chrome). PDF z webu (knihovní řád) uloží uživatel do pracovni/, ty ho přečteš. Digitální knihovnu hledej kramerius.py … --knihovna cbvk."
     },
+    "kramerius.svkpk.cz": {
+      "nazev": "Kramerius Studijní a vědecké knihovny Plzeňského kraje",
+      "dotazy": true,
+      "obrazky": false,
+      "vyrez": "souhlas",
+      "proc": "v ČDK není; podmínky digitální knihovny ani robots.txt nemá; knihovní řád (čl. 13, od 1. 10. 2026) zakazuje systematicky stahovat celý obsah elektronických zdrojů nebo jeho podstatné části a získané dokumenty dovoluje jen nekomerčně – nástroj proto jen hledá a čte text jednotlivých nalezených stránek, obrázky jen se souhlasem knihovny (5. 12. 2026)",
+      "jinak": "Hledej kramerius.py … --knihovna svkpk, text nalezené stránky kramerius.py text <pid>. Obrázek do výstupu jen se souhlasem knihovny; uživatel si stránku prohlédne v prohlížeči."
+    },
+    "kramerius.msvk.cz": {
+      "nazev": "Kramerius Moravskoslezské vědecké knihovny v Ostravě",
+      "dotazy": true,
+      "obrazky": false,
+      "vyrez": "souhlas",
+      "proc": "v ČDK není; podmínky digitální knihovny ani robots.txt nemá; knihovní řád (čl. 5.5.5, od 7. 9. 2026) dovoluje elektronické zdroje jen nekomerčně a pro osobní potřebu, zakazuje stahovat celá čísla a systematicky kopírovat – nástroj proto jen hledá a čte text jednotlivých nalezených stránek, obrázky jen se souhlasem knihovny (5. 12. 2026)",
+      "jinak": "Hledej kramerius.py … --knihovna svkos, text nalezené stránky kramerius.py text <pid>. Obrázek do výstupu jen se souhlasem knihovny; uživatel si stránku prohlédne v prohlížeči."
+    },
     "kramerius.kkvysociny.cz": {
       "nazev": "Kramerius Krajské knihovny Vysočiny", "dotazy": true, "obrazky": false, "vyrez": "souhlas",
       "proc": "v ČDK není; podmínky digitální knihovny ani robots.txt nemá; knihovní řád čl. 4.5 u elektronických zdrojů zakazuje soustavné (robotické) stahování celého obsahu nebo podstatných částí a dovoluje jen nekomerční užití – nástroj proto jen hledá a čte text jednotlivých nalezených stránek, obrázky jen se souhlasem knihovny (knihovna@kkvysociny.cz) (5. 12. 2026)",

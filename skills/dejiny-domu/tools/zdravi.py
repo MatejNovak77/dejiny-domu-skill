@@ -56,6 +56,8 @@ KONTROLY = [
     ("kramerius", "fulltext", ["kramerius.py", 'text_ocr:"Chyšky"', "1"], r"^found [1-9]", None),
     ("kramerius", "JVK Č. Budějovice (mimo ČDK)", ["kramerius.py", "text_ocr:Malsching", "1", "--knihovna", "cbvk"], r"^found [1-9]", None),
     ("kramerius", "KK Vysočiny (mimo ČDK)", ["kramerius.py", "text_ocr:Velkomeziříčsko", "1", "--knihovna", "kkvhb"], r"^found [1-9]", None),
+    ("kramerius", "MSVK Ostrava (mimo ČDK)", ["kramerius.py", "text_ocr:Kravařsko", "1", "--knihovna", "svkos"], r"^found [1-9]", None),
+    ("kramerius", "SVK Plzeň (mimo ČDK)", ["kramerius.py", "text_ocr:Pilsen", "1", "--knihovna", "svkpk"], r"^found [1-9]", None),
     ("kramerius", "KVK Liberec (mimo ČDK)", ["kramerius.py", "text_ocr:Gablonz", "1", "--knihovna", "kvkli"], r"^found [1-9]", None),
     ("dnnt", "hledání v tisku", ["dnnt.py", "hledej", 'text_ocr:"Chyšky"', "--max", "1"], r"nalezeno [1-9]", None),
     ("anno", "rakouské noviny", ["anno.py", "Chischka", "1880", "1890", "1"], r"ANNOP_", None),

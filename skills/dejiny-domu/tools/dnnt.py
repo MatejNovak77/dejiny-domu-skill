@@ -83,7 +83,7 @@ def verejne_jinde(q, mx):
     except (urllib.error.URLError, TimeoutError) as e:   # dotaz, který NK zvládne, CDK někdy odmítne – výsledky NK nezahazovat
         print(f"POZOR: Česká digitální knihovna neodpověděla ({duvod(e)}) – ostatní knihovny zůstaly NEPROHLEDANÉ: "
               "veřejné kopie neveřejných stránek NK ani nálezy jinde nejsou vyloučené. Zkus to později; "
-              "knihovny mimo ČDK (KVK Liberec) hledá kramerius.py … --knihovna kvkli.", file=sys.stderr)
+              "krajské knihovny mimo ČDK hledá kramerius.py … --knihovna vse.", file=sys.stderr)
     return out
 
 

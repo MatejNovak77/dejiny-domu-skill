@@ -43,6 +43,8 @@ LIMITY = {
     "api.ceskadigitalniknihovna.cz": (3.0, 0.25),   # ČDK: proxy na Krameria knihoven, šetřit (13. 11. 2026)
     "kramerius.cbvk.cz": (3.0, 0.25),   # Kramerius JVK mimo ČDK; web knihovny chrání Anubis, API ne – šetřit (5. 12. 2026)
     "kramerius.kkvysociny.cz": (3.0, 0.25),   # Kramerius KK Vysočiny mimo ČDK, jako KVK (5. 12. 2026)
+    "kramerius.msvk.cz": (3.0, 0.25),   # Kramerius MSVK Ostrava mimo ČDK, jako KVK (5. 12. 2026)
+    "kramerius.svkpk.cz": (3.0, 0.25),   # Kramerius SVK Plzeň mimo ČDK, jako KVK (5. 12. 2026)
     "kramerius.kvkli.cz": (3.0, 0.25),   # Kramerius KVK Liberec mimo ČDK: krajská knihovna, šetřit jako ČDK (5. 12. 2026)
     "images.soalitomerice.cz": (2.0, 0.5),   # SOA Litoměřice: 28. 11. 2026 HTTP 429 při výchozích 20/s, hranice je odhad
 }

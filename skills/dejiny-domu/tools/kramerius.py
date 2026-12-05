@@ -8,12 +8,12 @@ Použití:
       private = jen v knihovně. Filtr datum_begin bere i čísla periodik (v NK mají rok jen v poli rok, nástroj ho přidá).
       Zkomoleniny z OCR (fraktura: B→V, n→u, f→s): slovo~1 = jedno písmeno jinak (~2 nepřidá nic, ve frázi nejde),
       jen u delších slov, nálezy projít a podobné jiné slovo vyloučit NOT (reference/portaly.md → Zkomoleniny).
-  kramerius.py 'SOLR_QUERY' [rows] --knihovna vkol|mzk|cuni|…|kvkli|kkvhb|cbvk|vse
+  kramerius.py 'SOLR_QUERY' [rows] --knihovna vkol|mzk|cuni|…|kvkli|kkvhb|cbvk|svkpk|svkos|vse
       totéž v Krameriu jiné knihovny přes Českou digitální knihovnu (ČDK; pole jako u NK, nástroj je přeloží).
       Přímo na kramerius.vkol.cz, kramerius.cuni.cz… nástroje nesmí (podminky.json) – VKOL dal 403 po 4 dotazech.
       Kód knihovny je ve sloupci „knihovna“ výpisu s --knihovna vse.
-      ČDK nemá všechny knihovny: kvkli (KVK Liberec), kkvhb (KK Vysočiny) a cbvk (JVK
-      České Budějovice) se ptají přímo; vse = ČDK i ony.
+      ČDK nemá všechny knihovny: kvkli (KVK Liberec), kkvhb (KK Vysočiny), cbvk (JVK České Budějovice),
+      svkpk (SVK Plzeň) a svkos (MSVK Ostrava) se ptají přímo; vse = ČDK i ony.
   kramerius.py text <pid> ['regulární výraz']
       OCR text veřejné stránky (z kterékoli knihovny; má-li ji NK, z NK přímo); s výrazem jen okolí nálezů (±300 znaků).
   kramerius.py autori <uuid>
@@ -35,10 +35,13 @@ CDK = "https://api.ceskadigitalniknihovna.cz/search/api/client/v7.0/"   # Kramer
 CDK_ODKAZ = "https://www.ceskadigitalniknihovna.cz/uuid/"
 MIMO_CDK = {"kvkli": ("https://kramerius.kvkli.cz/search/api/client/v7.0/", "https://kramerius.kvkli.cz/uuid/"),
             "kkvhb": ("https://kramerius.kkvysociny.cz/search/api/client/v7.0/", "https://kramerius.kkvysociny.cz/uuid/"),
-            "cbvk": ("https://kramerius.cbvk.cz/search/api/client/v7.0/", "https://kramerius.cbvk.cz/uuid/")}
+            "cbvk": ("https://kramerius.cbvk.cz/search/api/client/v7.0/", "https://kramerius.cbvk.cz/uuid/"),
+            "svkpk": ("https://kramerius.svkpk.cz/search/api/client/v7.0/", "https://kramerius.svkpk.cz/uuid/"),
+            "svkos": ("https://kramerius.msvk.cz/search/api/client/v7.0/", "https://kramerius.msvk.cz/uuid/")}
 # Krameria, která v ČDK nejsou (Reichenberger Zeitung: NK 40 ročníků, KVK 79; okresní noviny Velkomeziříčska jen v KK
-# Vysočiny, Budweiser Zeitung jen v JVK; 5. 12. 2026), (API, odkaz). Seznam všech: registr.digitalniknihovna.cz. Další knihovnu
-# přidat jen s ověřenými podmínkami a záznamem v podminky.json – přímé dotazy některé knihovny blokují (VKOL).
+# Vysočiny, Budweiser Zeitung jen v JVK, Pilsner Zeitung jen v SVK Plzeň; 5. 12. 2026), (API, odkaz).
+# Seznam všech: registr.digitalniknihovna.cz. Další knihovnu přidat jen s ověřenými podmínkami a záznamem
+# v podminky.json – přímé dotazy některé knihovny blokují (VKOL).
 CDK_POLE = {"fedora.model": "model", "root_title": "root.title", "datum_begin": "date_range_start.year",
             "datum_str": "date.str", "dostupnost": "accessibility", "PID": "pid"}   # pole NK (K5) → ČDK (K7)
 PID = re.compile(r"uuid:[0-9a-f-]{36}")   # pid jde do adresy API: žádná lomítka ani tečky
