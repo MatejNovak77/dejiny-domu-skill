@@ -80,6 +80,10 @@ Než začneš číst, zjisti a zapiš do `OBEC` a `STAV.md`:
    v době katastru, originální mapa i změny do ~1880. Pozemkový katastr (`cuzk_archiv.py mapa pk`) sedí na dnešní
    mapu a spojí starou parcelu s dnešním domem. Přečíslování hlídej celou dobu (`reference/prameny.md` → Čísla domů).
 4. **Staré názvy** obce (německý, starší český). Hledej podle všech.
+5. **Plán pramenů** do `STAV.md`: z Mapy pramenů (`reference/prameny.md`) prameny, které k domu a době připadají
+   v úvahu, s místem (portál, nástroj, archiv) a stavem `čeká` / `výsledek` / `nic` / `jen badatelna`. Stav měň po
+   každém hledání, před „hotovo“ projdi, co ještě čeká. Proč: bez seznamu se celý typ pramenů (noviny, adresáře)
+   snadno přehlédne a nikdo to nepozná.
 
 ## Fáze 3 – Prameny, od dneška zpátky
 Podrobně `reference/prameny.md`. **Městský dům z 20. století (činžák) má vlastní pořadí** – `prameny.md` → Městský dům
@@ -189,7 +193,8 @@ práci nezrychlí. Rozděl je raději po portálech nebo po čtení snímků, kt
 ### Kdy přestat
 U domu: když se dostaneš před založení gruntu nebo před nejstarší gruntovní knihu (obvykle 16.–17. století).
 U obce: první písemná zmínka. Co je jen v archivu (gruntovní knihy, které nejsou online, písemný operát katastru),
-zapiš do `archivni_dotazy.md` s fondem a signaturou a nabídni návštěvu badatelny. Průběžně aktualizuj `data/STAV.md`.
+zapiš do `archivni_dotazy.md` s fondem a signaturou a nabídni návštěvu badatelny. Průběžně aktualizuj `data/STAV.md`
+(i Plán pramenů). Než skončíš, projdi v plánu prameny ve stavu `čeká`.
 
 ## Fáze 4 – Obec
 Paralelně s domem sbírej dějiny obce do `OBEC_UDALOSTI`: první zmínka, vrchnosti, války, požáry, počty domů

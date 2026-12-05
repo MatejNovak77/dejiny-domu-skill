@@ -35,5 +35,9 @@ pak konec `research_log.md` a sekci „Rozpracováno“.
 5. Ke každému novému zápisu: výřez (`tools/vyrez.py`), rámeček (`tools/ramecek.py`) a přepis s překladem.
 6. Po změně dat spustím `python3 -I tools/kontrola.py`.
 
+## Plán pramenů (stav: čeká / výsledek / nic / jen badatelna)
+| Pramen | Kde | Stav |
+|---|---|---|
+
 ## Rozpracováno (aktualizovat průběžně)
 - (zatím nic)
