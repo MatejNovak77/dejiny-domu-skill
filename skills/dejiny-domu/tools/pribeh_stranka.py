@@ -30,7 +30,7 @@ MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".gif"
 CSS = """
 /* Jeden úzký sloupec jako kniha, obrázky přesahují sloupec, galerie po dvou. Barvy papíru a tmavomodrého inkoustu. */
 :root{--bg:#ecebe6;--fg:#23262b;--muted:#5f656b;--line:#cdccc4;--accent:#2c4a6b;--card:#f6f5f1;
- --serif:Georgia,"Palatino Linotype","Book Antiqua",serif;--caps:var(--serif)}
+ --serif:Georgia,"Palatino Linotype","Book Antiqua",serif}
 .nad,h1,h2,h3,th{font-variant:small-caps}
 @media (prefers-color-scheme:dark){:root{--bg:#15181c;--fg:#e3e1da;--muted:#9aa0a6;--line:#2d3238;
  --accent:#93b3d6;--card:#1c2025;color-scheme:dark}}
@@ -39,15 +39,15 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--serif);font
  -webkit-font-smoothing:antialiased;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 main{max-width:38em;margin:0 auto;padding-block:3.5em 5em}
 header{text-align:center;margin-bottom:3em}
-.nad{font-family:var(--caps);letter-spacing:.14em;color:var(--accent);font-size:.9em}
-h1{font-family:var(--caps);font-weight:500;font-size:2.6em;line-height:1.1;margin:.25em 0 .4em;letter-spacing:.02em;text-wrap:balance}
+.nad{letter-spacing:.14em;color:var(--accent);font-size:.9em}
+h1{font-weight:500;font-size:2.6em;line-height:1.1;margin:.25em 0 .4em;letter-spacing:.02em;text-wrap:balance}
 .lead{font-style:italic;color:var(--muted);font-size:1.08em;margin:0 auto;max-width:32em;text-wrap:balance}
-h2{font-family:var(--caps);font-weight:500;font-size:1.5em;margin:2.6em 0 .9em;text-align:center;line-height:1.25;
+h2{font-weight:500;font-size:1.5em;margin:2.6em 0 .9em;text-align:center;line-height:1.25;
  letter-spacing:.03em;text-wrap:balance}
 h2::before{content:"";display:block;width:3.2em;height:1px;background:var(--accent);margin:0 auto .9em;opacity:.7}
-h3{font-family:var(--caps);font-weight:500;font-size:1.15em;margin:1.8em 0 .6em;letter-spacing:.03em}
+h3{font-weight:500;font-size:1.15em;margin:1.8em 0 .6em;letter-spacing:.03em}
 p{margin:0 0 1.05em;text-align:justify;hyphens:auto}
-h2+p::first-letter{float:left;font-family:var(--caps);font-size:3.3em;line-height:.85;padding:.07em .08em 0 0;color:var(--accent)}
+h2+p::first-letter{float:left;font-size:3.3em;line-height:.85;padding:.07em .08em 0 0;color:var(--accent)}
 a{color:var(--accent)}
 blockquote{margin:1.4em 0;padding:.1em 0 .1em 1.2em;border-left:2px solid var(--accent);font-style:italic;color:var(--muted)}
 blockquote p{text-align:left}
@@ -65,7 +65,7 @@ code{font-size:.85em}
 .tabulka{overflow-x:auto;margin:1.6em 0}
 table{border-collapse:collapse;font-size:.88em;width:100%}
 th,td{border-bottom:1px solid var(--line);padding:.35em .6em;text-align:left;vertical-align:top}
-th{font-family:var(--caps);font-weight:500;color:var(--accent)}
+th{font-weight:500;color:var(--accent)}
 sup.pozn{font-size:.62em;line-height:0;margin-left:.08em}
 sup.pozn a{text-decoration:none;padding:0 .12em}
 .zdroje{margin-top:4em;padding-top:1.5em;border-top:1px solid var(--line);font-size:.86em;color:var(--muted)}
@@ -192,10 +192,14 @@ def bez_znacek(s):
 class Stranka:
     """Markdown příběhu → HTML. `obrazek(cesta)` vrátí src obrázku, nebo None (obrázek chybí)."""
 
-    def __init__(self, obrazek):
-        self.obrazek = obrazek
+    def __init__(self, obrazek, defs):
+        self.obrazek, self.defs = obrazek, defs
         self.poradi, self.cisla, self.odkazu = [], {}, {}
-        self.defs, self.nepouzite = {}, []   # text poznámek; poznámky, na které text neodkazuje (plní zdroje())
+
+    @property
+    def nepouzite(self):
+        """Poznámky s textem, na které příběh neodkazuje (platí po telo())."""
+        return [x for x in self.defs if x not in self.cisla]
 
     # --- řádek textu ---
     def _pozn(self, m):
@@ -283,15 +287,13 @@ class Stranka:
             out.extend(self.blok(blok))
         return "\n".join(out)
 
-    def zdroje(self, defs):
-        self.defs = defs
-        self.nepouzite = [x for x in defs if x not in self.cisla]
+    def zdroje(self):
         if not self.poradi:
             return ""
         polozky = []
         for x in self.poradi:
             n = self.cisla[x]
-            text = self.inline(defs[x], poznamky=False) if x in defs else "(text poznámky chybí)"
+            text = self.inline(self.defs[x], poznamky=False) if x in self.defs else "(text poznámky chybí)"
             polozky.append(f'<li id="pozn-{n}">{text} <a class="zpet" href="#ref-{n}-1" aria-label="Zpět do textu">↩</a></li>')
         return '<section class="zdroje"><h2>Zdroje</h2><ol>' + "".join(polozky) + "</ol></section>"
 
@@ -300,9 +302,9 @@ def stranka(md, obrazek, nad=""):
     """Celý dokument: (html, Stranka) – Stranka nese poznámky, na které text odkazuje."""
     meta, body = frontmatter(bez_poznamek_pro_clauda(md))
     body, defs = vyber_poznamky(body)
-    st = Stranka(obrazek)
+    st = Stranka(obrazek, defs)
     obsah = st.telo(body)
-    zdroje = st.zdroje(defs)
+    zdroje = st.zdroje()
     titulek = meta.get("title") or "Příběh domu"
     nad = " · ".join(x for x in (nad, meta.get("obdobi", "")) if x)
     hlavicka = ("<header>" + (f'<div class="nad">{html.escape(nad)}</div>' if nad else "")
@@ -333,7 +335,7 @@ class Obrazky:
         self.slozka, self.sirka, self.vlozit = slozka, sirka, vlozit
         self.mg = magick()
         self.hotove, self.jmena, self.chybi = {}, set(), []
-        self.podminky = []   # (klíč, zpráva) obrázků, které archiv bez souhlasu nedovoluje zveřejnit, nebo s nejistým zdrojem
+        self.nejiste_podminky = []   # (klíč, zpráva): bez souhlasu archivu, nebo zdroj neznámý
 
     def __call__(self, cesta):
         if re.match(r"https?://", cesta, re.I):
@@ -347,8 +349,8 @@ class Obrazky:
         klic = os.path.splitext(os.path.basename(plna))[0]
         stav, zprava = podminky.posoud_obrazek(ROOT, klic)
         if stav != "ok":
-            self.podminky.append((klic, zprava))
-        zaklad = re.sub(r"[^\w.-]", "_", os.path.splitext(os.path.basename(plna))[0])
+            self.nejiste_podminky.append((klic, zprava))
+        zaklad = re.sub(r"[^\w.-]", "_", klic)
         jmeno, n = zaklad + ".jpg", 1
         while jmeno in self.jmena:
             n += 1
@@ -428,9 +430,9 @@ def main(argv):
         print("Pozor: chybí ImageMagick (magick), obrázky jsou vložené v původní velikosti.")
     for c in obr.chybi:
         print(f"Pozor: obrázek {c} v projektu není – na stránce chybí.")
-    for klic, zprava in obr.podminky:
+    for klic, zprava in obr.nejiste_podminky:
         print(f"Pozor: obrázek {klic} – {zprava}")
-    if obr.podminky:
+    if obr.nejiste_podminky:
         print("Stránku s těmito obrázky dej jen rodině, ne na veřejný web (reference/podminky.md).")
     for x in st.nepouzite:
         print(f"Pozor: poznámka [^{x}] má text, ale v příběhu na ni nic neodkazuje.")
