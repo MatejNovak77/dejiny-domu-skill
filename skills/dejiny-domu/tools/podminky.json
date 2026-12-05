@@ -249,6 +249,14 @@
         {"obsahuje": "kramerius, volné dílo", "vyrez": "ano", "proc": "veřejné dílo s ověřenými autory (70 let po smrti posledního)"}
       ]
     },
+    "kramerius.kvkli.cz": {
+      "nazev": "Kramerius Krajské vědecké knihovny v Liberci", "dotazy": true, "obrazky": false, "vyrez": "souhlas",
+      "proc": "v ČDK není; podmínky digitální knihovny ani robots.txt nemá, volná díla „přístupné všem bez omezení“ (kvkli.cz), knihovní řád čl. 8 a 23 omezuje jen fond a kopie v knihovně – nástroj hledá a čte text veřejných stránek pomalu; licence „public“ ještě neznamená volné dílo (5. 12. 2026)",
+      "jinak": "Uživatel volné dílo uloží v prohlížeči, ty ho přečteš. Hledej kramerius.py … --knihovna kvkli, autory ověř kramerius.py autori <uuid>.",
+      "vyjimky": [
+        {"obsahuje": "kramerius, volné dílo", "vyrez": "ano", "proc": "veřejné dílo s ověřenými autory (70 let po smrti posledního)"}
+      ]
+    },
     "anno.onb.ac.at": {
       "nazev": "ANNO (ÖNB)", "dotazy": true, "obrazky": true, "vyrez": "ano",
       "proc": "ÖNB s dalším užitím souhlasí (kromě skenů od Googlu)", "jinak": ""

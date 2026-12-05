@@ -41,6 +41,7 @@ LIMITY = {
     "commons.wikimedia.org": (0.5, 0.05), "www.wikidata.org": (0.5, 0.05),   # API pro roboty, sériové dotazy povoleny
     "kramerius.vkol.cz": (5.0, 0.5),     # Kramerius VKOL: 10. 11. 2026 HTTP 403 po 4 rychlých dotazech na OCR (nástroje jdou přes ČDK)
     "api.ceskadigitalniknihovna.cz": (3.0, 0.25),   # ČDK: proxy na Krameria knihoven, šetřit (13. 11. 2026)
+    "kramerius.kvkli.cz": (3.0, 0.25),   # Kramerius KVK Liberec mimo ČDK: krajská knihovna, šetřit jako ČDK (5. 12. 2026)
     "images.soalitomerice.cz": (2.0, 0.5),   # SOA Litoměřice: 28. 11. 2026 HTTP 429 při výchozích 20/s, hranice je odhad
 }
 # Obrázkové servery, které počítají požadavky za delší okno: nejvýš N obrázků za S sekund, pak nástroj počká (nespadne).

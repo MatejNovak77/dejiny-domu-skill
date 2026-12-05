@@ -28,7 +28,7 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
         _s.reconfigure(encoding="utf-8", errors="replace")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # -I nepřidá složku skriptu sama
 import slusne; slusne.instaluj()   # společný limit rychlosti k webům archivů (slusne.py)
-from kramerius import nk_dotaz
+from kramerius import duvod, nk_dotaz
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if not os.path.exists(os.path.join(ROOT, "data", "STAV.md")):   # spuštěno ze složky skillu: data projektu tam nejsou, zápis by šel do skillu
@@ -80,8 +80,10 @@ def verejne_jinde(q, mx):
                     continue
                 out.setdefault(stranka_id(x.get("root.title"), x.get("date.str"), x.get("page.number")),
                                (x["pid"], ",".join(x.get("cdk.collection") or []), str(x.get("root.title"))[:80]))
-    except urllib.error.HTTPError as e:   # dotaz, který NK zvládne, CDK někdy odmítne – výsledky NK nezahazovat
-        print(f"POZOR: ostatní knihovny (CDK) dotaz odmítly (HTTP {e.code}), veřejné kopie jinde neověřeny", file=sys.stderr)
+    except (urllib.error.URLError, TimeoutError) as e:   # dotaz, který NK zvládne, CDK někdy odmítne – výsledky NK nezahazovat
+        print(f"POZOR: Česká digitální knihovna neodpověděla ({duvod(e)}) – ostatní knihovny zůstaly NEPROHLEDANÉ: "
+              "veřejné kopie neveřejných stránek NK ani nálezy jinde nejsou vyloučené. Zkus to později; "
+              "knihovny mimo ČDK (KVK Liberec) hledá kramerius.py … --knihovna kvkli.", file=sys.stderr)
     return out
 
 

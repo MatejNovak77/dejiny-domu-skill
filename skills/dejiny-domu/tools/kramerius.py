@@ -8,10 +8,11 @@ Použití:
       private = jen v knihovně. Filtr datum_begin bere i čísla periodik (v NK mají rok jen v poli rok, nástroj ho přidá).
       Zkomoleniny z OCR (fraktura: B→V, n→u, f→s): slovo~1 = jedno písmeno jinak (~2 nepřidá nic, ve frázi nejde),
       jen u delších slov, nálezy projít a podobné jiné slovo vyloučit NOT (reference/portaly.md → Zkomoleniny).
-  kramerius.py 'SOLR_QUERY' [rows] --knihovna vkol|mzk|cuni|…|vse
+  kramerius.py 'SOLR_QUERY' [rows] --knihovna vkol|mzk|cuni|…|kvkli|vse
       totéž v Krameriu jiné knihovny přes Českou digitální knihovnu (ČDK; pole jako u NK, nástroj je přeloží).
       Přímo na kramerius.vkol.cz, kramerius.cuni.cz… nástroje nesmí (podminky.json) – VKOL dal 403 po 4 dotazech.
       Kód knihovny je ve sloupci „knihovna“ výpisu s --knihovna vse.
+      ČDK nemá všechny knihovny: kvkli (KVK Liberec) se ptá přímo; vse = ČDK i knihovny mimo ni.
   kramerius.py text <pid> ['regulární výraz']
       OCR text veřejné stránky (z kterékoli knihovny; má-li ji NK, z NK přímo); s výrazem jen okolí nálezů (±300 znaků).
   kramerius.py autori <uuid>
@@ -19,7 +20,7 @@ Použití:
       posledního autora + 71. Licence „public“ v ČDK NEZNAMENÁ volné dílo (plán Olomouce 1946: „public“,
       autor † 1974) – obrázek do výstupu až podle tohohle výpisu (reference/podminky.md, „Kramerius, volné dílo“).
 """
-import os, re, sys, json, time, urllib.parse, urllib.request
+import os, re, sys, json, time, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (cp1250 neumí třeba „→“)
     if hasattr(_s, "reconfigure"):
@@ -29,7 +30,11 @@ import slusne; slusne.instaluj()   # společný limit rychlosti k webům archiv�
 
 NK_API = "https://kramerius5.nkp.cz/search/api/v5.0/"
 NK = NK_API + "search"
-CDK = "https://api.ceskadigitalniknihovna.cz/search/api/client/v7.0/"   # Krameria všech knihoven
+CDK = "https://api.ceskadigitalniknihovna.cz/search/api/client/v7.0/"   # Krameria většiny knihoven
+CDK_ODKAZ = "https://www.ceskadigitalniknihovna.cz/uuid/"
+MIMO_CDK = {"kvkli": ("https://kramerius.kvkli.cz/search/api/client/v7.0/", "https://kramerius.kvkli.cz/uuid/")}
+# Krameria, která v ČDK nejsou (Reichenberger Zeitung: NK 40 ročníků, KVK 79; 5. 12. 2026), (API, odkaz). Další knihovnu
+# přidat jen s ověřenými podmínkami a záznamem v podminky.json – přímé dotazy některé knihovny blokují (VKOL).
 CDK_POLE = {"fedora.model": "model", "root_title": "root.title", "datum_begin": "date_range_start.year",
             "datum_str": "date.str", "dostupnost": "accessibility", "PID": "pid"}   # pole NK (K5) → ČDK (K7)
 PID = re.compile(r"uuid:[0-9a-f-]{36}")   # pid jde do adresy API: žádná lomítka ani tečky
@@ -73,13 +78,24 @@ def hledej_nk(q, rows):
             print('   ', h)
 
 
-def hledej_cdk(q, rows, knihovna):
+def duvod(e):
+    return f"HTTP {e.code}" if isinstance(e, urllib.error.HTTPError) else str(getattr(e, "reason", e))
+
+
+def neprohledano(kde, e):
+    """Varování místo tracebacku: uživatel i Claude musí vědět, které knihovny zůstaly neprohledané."""
+    print(f"POZOR: {kde} neodpověděla ({duvod(e)}) – její knihovny zůstaly NEPROHLEDANÉ, nález tam nevyloučen. "
+          "Zkus to později.", file=sys.stderr)
+
+
+def hledej_k7(api, odkaz, q, rows, knihovna=None):
+    """Hledání v Krameriu 7 (ČDK nebo knihovna mimo ni). Úryvky ČDK nevrací (HTTP 400), KVK prázdné –
+    okolí nálezu ukáže `text <pid> 'výraz'`."""
     q = f"({cdk_dotaz(q)}) AND model:page"
-    if knihovna != "vse":
+    if knihovna:
         q += f" AND cdk.collection:{re.sub(r'[^a-z0-9_-]', '', knihovna.lower())}"
-    p = {"q": q, "fl": "pid,root.title,root.pid,date.str,page.number,licenses.facet,cdk.collection",
-         "rows": rows}   # úryvky (hl) ČDK nevrací (HTTP 400) – okolí nálezu ukáže `text <pid> 'výraz'`
-    d = json.loads(get(CDK + "search?" + urllib.parse.urlencode(p)))
+    p = {"q": q, "fl": "pid,root.title,root.pid,date.str,page.number,licenses.facet,cdk.collection", "rows": rows}
+    d = json.loads(get(api + "search?" + urllib.parse.urlencode(p)))
     print("found", d["response"]["numFound"])
     for x in d["response"]["docs"]:
         # pole accessibility v ČDK neplatí (VKOL „onsite“ hlásí public, 13. 11. 2026) – přístup podle licencí
@@ -87,22 +103,71 @@ def hledej_cdk(q, rows, knihovna):
         pristup = "public" if "public" in lic else ("private+" + "+".join(lic) if lic else "private")
         print("-", x.get("date.str"), "|", str(x.get("root.title"))[:60], "| s.", x.get("page.number", ""), "|", x["pid"],
               "|", pristup, "|", ",".join(x.get("cdk.collection") or []))
-    print("Odkaz: https://www.ceskadigitalniknihovna.cz/uuid/<pid>. „public“ = čitelné, ne volné dílo: "
-          "před použitím obrázku kramerius.py autori <pid>.")
+    print(f"Odkaz: {odkaz}<pid>. „public“ = čitelné, ne volné dílo: před použitím obrázku kramerius.py autori <pid>.")
 
 
-def adresa_textu(pid, knihovny):
+def hledej_jinde(q, rows, knihovna):
+    """Jiná knihovna: přes ČDK, knihovny mimo ni přímo; vse = obojí. Výpadek jedné nezastaví ostatní."""
+    knihovna = knihovna.lower()
+    mimo = [(f"Kramerius {k} (mimo ČDK)", *MIMO_CDK[k], None) for k in MIMO_CDK if knihovna in (k, "vse")]
+    cdk = [] if knihovna in MIMO_CDK else [("Česká digitální knihovna (ČDK)", CDK, CDK_ODKAZ,
+                                             None if knihovna == "vse" else knihovna)]
+    chyba = False
+    for nazev, api, odkaz, sbirka in cdk + mimo:
+        if knihovna == "vse":
+            print(f"== {nazev}", flush=True)   # před případné varování na stderr
+        try:
+            hledej_k7(api, odkaz, q, rows, sbirka)
+        except (urllib.error.URLError, TimeoutError) as e:
+            neprohledano(nazev, e)
+            chyba = True
+    if chyba and knihovna not in MIMO_CDK:
+        print(f"ČDK navíc nemá všechny knihovny; mimo ni: --knihovna {' / '.join(MIMO_CDK)}.", file=sys.stderr)
+    return not chyba
+
+
+def adresa_textu(pid, knihovny, api=CDK):
     """Odkud číst OCR stránky. Má-li ji NK, tak přímo z NK: ČDK u díla ve víc knihovnách řídí přístup přísnější kopií
     (Chytilův adresář 1915: NK public, MZK jen po přihlášení → ČDK 403, NK text vydá; 26. 11. 2026)."""
     if "nkp" in knihovny:
         return f"{NK_API}item/{pid}/streams/TEXT_OCR"
-    return f"{CDK}items/{pid}/ocr/text"
+    return f"{api}items/{pid}/ocr/text"
+
+
+def zaznam(api, pid, fl):
+    return next(iter(json.loads(get(api + "search?" + urllib.parse.urlencode({"q": f'pid:"{pid}"', "fl": fl})))
+                     ["response"]["docs"]), None)
+
+
+def najdi_pid(pid, fl):
+    """(api, záznam) z ČDK, jinak z Krameria mimo ni; (None, None), když ho nemá nikdo."""
+    try:
+        if x := zaznam(CDK, pid, fl):
+            return CDK, x
+    except (urllib.error.URLError, TimeoutError) as e:
+        neprohledano("Česká digitální knihovna (ČDK)", e)
+    for kod, (api, _) in MIMO_CDK.items():
+        if x := zaznam(api, pid, fl):
+            return api, {**x, "cdk.collection": [kod]}
+    return None, None
 
 
 def text(pid, vzor=None):
-    d = json.loads(get(CDK + "search?" + urllib.parse.urlencode({"q": f'pid:"{pid}"', "fl": "cdk.collection"})))
-    knihovny = next(iter(d["response"]["docs"]), {}).get("cdk.collection") or []
-    t = re.sub(r"\s+", " ", get(adresa_textu(pid, knihovny)).decode("utf-8", "replace"))
+    api, x = najdi_pid(pid, "pid,cdk.collection")
+    if not api:
+        sys.exit(f"{pid}: stránku nemá ČDK ani {', '.join(MIMO_CDK)} (nebo ČDK neodpovídá)")
+    # stejný pid mívá víc knihoven s různým přístupem (Reichenberger Zeitung: NK jen DNNT, KVK veřejně)
+    adresy = [adresa_textu(pid, x.get("cdk.collection") or [], api)] + [f"{a}items/{pid}/ocr/text"
+                                                                          for a, _ in MIMO_CDK.values() if a != api]
+    for adresa in adresy:
+        try:
+            t = re.sub(r"\s+", " ", get(adresa).decode("utf-8", "replace"))
+            break
+        except urllib.error.HTTPError as e:
+            if e.code not in (403, 404):
+                raise
+    else:
+        sys.exit(f"{pid}: text stránky není veřejný v žádné knihovně (neveřejné čte uživatel sám, reference/portaly.md → DNNT)")
     if not vzor:
         print(t)
         return
@@ -152,18 +217,15 @@ def konec_ochrany(autori, vydano):
 
 
 def autori(pid):
-    d = json.loads(get(CDK + "search?" + urllib.parse.urlencode({
-        "q": f'pid:"{pid}"', "fl": "pid,root.pid,root.title,model,date.str,licenses,accessibility,cdk.collection"})))
-    docs = d["response"]["docs"]
-    if not docs:
-        sys.exit(f"{pid} v České digitální knihovně není")
-    x = docs[0]
+    api, x = najdi_pid(pid, "pid,root.pid,root.title,model,date.str,licenses,accessibility,cdk.collection")
+    if not api:
+        sys.exit(f"{pid} v České digitální knihovně ani v {', '.join(MIMO_CDK)} není")
     koren = x.get("root.pid") or pid
     print(f"{x.get('root.title')} ({x.get('date.str') or '?'}), {koren}, knihovna {','.join(x.get('cdk.collection') or [])}, "
           f"přístup {x.get('accessibility')}, licence {','.join(x.get('licenses') or []) or '–'}")
-    seznam, vydano = autori_z_mods(get(f"{CDK}items/{koren}/metadata/mods"))
+    seznam, vydano = autori_z_mods(get(f"{api}items/{koren}/metadata/mods"))
     if not seznam and koren != pid:   # příloha nebo svazek s vlastními autory
-        seznam, vydano2 = autori_z_mods(get(f"{CDK}items/{pid}/metadata/mods"))
+        seznam, vydano2 = autori_z_mods(get(f"{api}items/{pid}/metadata/mods"))
         vydano = vydano or vydano2
     for jmeno, datum, role in seznam:
         print(f"  {jmeno}{f' ({datum})' if datum else ' (data v katalogu nejsou)'}{f' – {role}' if role else ''}")
@@ -172,10 +234,14 @@ def autori(pid):
         print(f"Volné dílo: NEOVĚŘENO – {proc}.")
     elif rok <= time.localtime().tm_year:
         print(f"Volné dílo od 1. 1. {rok} ({proc}). Do zdroje „Kramerius, volné dílo“ a citace: název, rok, autor, "
-              "knihovna, trvalý odkaz https://www.ceskadigitalniknihovna.cz/uuid/" + koren)
+              "knihovna, trvalý odkaz " + trvaly_odkaz(api, koren))
     else:
         print(f"CHRÁNĚNÉ do 31. 12. {rok - 1} ({proc}): obrázek do výstupu ne, jen fakta s citací.")
     print("Katalog bývá neúplný (kreslič, spoluautor mapy): projdi i titulní list nebo tiráž.")
+
+
+def trvaly_odkaz(api, pid):
+    return next((odkaz for a, odkaz in MIMO_CDK.values() if a == api), CDK_ODKAZ) + pid
 
 
 def main(a):
@@ -198,7 +264,8 @@ def main(a):
         a = a[:i] + a[i + 2:]
     q, rows = a[0], a[1] if len(a) > 1 else '30'
     if knihovna:
-        hledej_cdk(q, rows, knihovna)
+        if not hledej_jinde(q, rows, knihovna):
+            sys.exit(1)
     else:
         hledej_nk(q, rows)
 

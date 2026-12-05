@@ -54,6 +54,7 @@ KONTROLY = [
     ("geolab", "výřez listu", ["geolab.py", "export", "2vm-mo", "O_10_I", "{out}", "0.185,0.80,0.32,0.885", "--redukce", "2"],
      r"Citace: II\. vojenské mapování, Morava, list O_10_I", "gl.jpg"),
     ("kramerius", "fulltext", ["kramerius.py", 'text_ocr:"Chyšky"', "1"], r"^found [1-9]", None),
+    ("kramerius", "KVK Liberec (mimo ČDK)", ["kramerius.py", "text_ocr:Gablonz", "1", "--knihovna", "kvkli"], r"^found [1-9]", None),
     ("dnnt", "hledání v tisku", ["dnnt.py", "hledej", 'text_ocr:"Chyšky"', "--max", "1"], r"nalezeno [1-9]", None),
     ("anno", "rakouské noviny", ["anno.py", "Chischka", "1880", "1890", "1"], r"ANNOP_", None),
     ("pamatky", "památky obce", ["pamatky.py", "Lniště"], r"^  680990 \| boží muka", None),
