@@ -13,8 +13,8 @@ seznamy, jednoduché tabulky, obrázky ![popisek](/img/klic.jpg) (i vyrezy/…, 
 pod sebou = mřížka po dvou) a poznámky pod čarou [^1] → oddíl „Zdroje“ na konci. Odkazy na stránky webu
 (/zdroj/<klic>/ ap.) zůstanou jen jako text, web k nim není. Poznámky <!-- … --> vynechá.
 Na stránce: obrázek se kliknutím zvětší (šipky, Esc, na mobilu tažení prstem, druhým klikem plná velikost),
-tmavý režim podle systému, tisk bez ovládání. Bez sítě; stránka si stáhne jen písmo Alegreya z Google Fonts
-(bez internetu použije Georgii). Obrázky zmenší ImageMagick (bez něj vloží originály).
+tmavý režim podle systému, tisk bez ovládání. Bez sítě, systémové patkové písmo (adresa čtenáře nejde nikomu).
+Obrázky zmenší ImageMagick (bez něj vloží originály).
 Výstup je soukromá kopie (vystup/ nejde do gitu). Než ji dáš veřejně na web, platí reference/soukromi.md a podminky.md.
 """
 import base64, glob, html, json, os, re, shutil, subprocess, sys, tempfile
@@ -27,17 +27,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import podminky  # noqa: E402
 MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".gif": "image/gif", ".webp": "image/webp"}
 
-PISMO = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;1,400&'
-         'family=Alegreya+SC:wght@400;500;700&display=swap">')
-
 CSS = """
 /* Jeden úzký sloupec jako kniha, obrázky přesahují sloupec, galerie po dvou. Barvy papíru a tmavomodrého inkoustu. */
 :root{--bg:#ecebe6;--fg:#23262b;--muted:#5f656b;--line:#cdccc4;--accent:#2c4a6b;--card:#f6f5f1;
- --serif:"Alegreya",Georgia,"Palatino Linotype",serif;--caps:"Alegreya SC","Alegreya",Georgia,serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181c;--fg:#e3e1da;--muted:#9aa0a6;--line:#2d3238;
+ --serif:Georgia,"Palatino Linotype","Book Antiqua",serif;--caps:var(--serif)}
+.nad,h1,h2,h3,th{font-variant:small-caps}
+@media (prefers-color-scheme:dark){:root{--bg:#15181c;--fg:#e3e1da;--muted:#9aa0a6;--line:#2d3238;
  --accent:#93b3d6;--card:#1c2025;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#15181c;--fg:#e3e1da;--muted:#9aa0a6;--line:#2d3238;--accent:#93b3d6;--card:#1c2025;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--serif);font-size:19px;line-height:1.68;
  -webkit-font-smoothing:antialiased;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -313,7 +309,7 @@ def stranka(md, obrazek, nad=""):
                 + (f'<p class="lead">{st.inline(meta["lead"], poznamky=False)}</p>' if meta.get("lead") else "") + "</header>")
     doc = ('<!doctype html><html lang="cs"><head><meta charset="utf-8">'
            '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-           f"<title>{html.escape(bez_znacek(titulek))}</title>{PISMO}<style>{CSS}</style></head>"
+           f"<title>{html.escape(bez_znacek(titulek))}</title><style>{CSS}</style></head>"
            f"<body><main>{hlavicka}\n{obsah}\n{zdroje}</main><script>{JS}</script></body></html>")
     return doc, st
 
