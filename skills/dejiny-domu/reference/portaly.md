@@ -843,8 +843,20 @@ A když osoba „chybí“ v očekávaných matrikách (stěhovala se se službo
   – jména **německy** („Johann Nowak“, „Wenzel Dworschak“). Výřez místa: `tools/anno_snap.py <docId> "<dotaz>" pracovni/x.jpg`.
   ALEX a annoshow jsou za Cloudflare – neobcházet.
 - Kramerius NK ČR (české noviny, ročenky, adresáře): `python3 -I tools/kramerius.py 'text_ocr:"Jan Novák" AND datum_begin:[1900 TO 1910]'`.
-  Pozor: filtr `datum_begin` vyřadí část čísel periodik (u některých chybí) – při malém počtu nálezů hledej i bez něj.
+  Filtr `datum_begin` bere i čísla periodik (nástroj přidá pole `rok`, které v NK mají jen ona).
   Neveřejné stránky 20. století čti přes DNNT (výše).
+- **Zkomoleniny z OCR** (`kramerius.py`, `dnnt.py hledej`, i `--knihovna`): server hledá slovo doslova, diakritiku
+  ignoruje (Radoškov = Radoskov), neskloňuje. OCR fraktury plete písmena (B→V/N, f→s, n→u, e→c) a v německém tisku
+  minulo zkomolené jméno 6–13 % stránek, v jednom hlášeném případě skoro polovinu.
+  - Navíc hledej `text_ocr:Slovo~1 AND NOT text_ocr:Slovo` (jedno písmeno jinak; `~2` nepřidá nic) u slov od ~7 písmen
+    v tisku před ~1945, hlavně frakturou. U krátkých slov a české latinky přidá skoro jen jiná slova (Hlína~1 → Halina),
+    nepoužívej.
+  - Projdi úryvky. Když převládá jiné skutečné slovo (sousední obec: Malsching~1 → Kalsching, 5 600 stránek),
+    vylouč ho `NOT text_ocr:(Slovo OR Kalsching)` a úryvky projdi znovu. Zkomoleniny jiného slova (Aalsching) zůstanou,
+    rozhoduje úryvek.
+  - `~1` uvnitř uvozovek nefunguje (fráze vrátí 0): `text_ocr:(Johann AND Krombholz~1)`.
+  - České tvary `Slovo*` (Radoškova), německé jako samostatné slovo (`Saubernitzer`).
+  - Stažené texty pak prohledej `ocr_hledej.py` (`reference/ocr.md`): najde i víc záměn v jednom slově.
 - Kramerius jiné knihovny (VKOL, MZK, UK…): `kramerius.py '<dotaz>' 30 --knihovna vkol` (kód knihovny ukáže
   `--knihovna vse`) jde přes Českou digitální knihovnu – přímo na kramerius.vkol.cz nástroje nesmí (403 po 4 dotazech).
   Úryvky ČDK nevrací: okolí slova na veřejné stránce `kramerius.py text <pid> 'Herren.?gasse'`.
