@@ -24,7 +24,14 @@ for (const d of [...items].sort((a, b) => (a.order ?? 99) - (b.order ?? 99))) {
 const poradi = skupiny.map((s) => s.id);
 groups.sort((a, b) => (poradi.indexOf(a.key) + 1 || 99) - (poradi.indexOf(b.key) + 1 || 99));
 const full = (d) => `/${d.full ? 'zdroje' : 'img'}/${d.img}.jpg`;   // proklik na plné rozlišení, když je
+// Prohlížeč fotografií: jeden snímek na každý odkaz galerie ve stejném pořadí (fotka z dvojice je samostatný snímek
+// se štítkem tehdy/dnes). Odkaz nese data-i = index snímku. Bez JS se dialog neotevře a odkaz otevře obrázek.
+const snimky = [];
+for (const g of groups) g.items = g.items.map((d) => d.pairDoc
+  ? { ...d, i: snimky.push({ d, stitek: 'tehdy' }) - 1, pi: snimky.push({ d: d.pairDoc, stitek: 'dnes' }) - 1 }
+  : { ...d, i: snimky.push({ d }) - 1 });
 ---
+<div class="galerie">
 {groups.map((g) => {
   const s = skupiny.find((x) => x.id === g.key);
   const title = s?.nazev || (g.key === 'dalsi' ? (groups.length > 1 ? 'Další fotografie' : 'Fotografie a dokumenty') : g.key);
@@ -39,7 +46,7 @@ const full = (d) => `/${d.full ? 'zdroje' : 'img'}/${d.img}.jpg`;   // proklik n
             <figure class:list={["pair", { wide: d.wide }]}>
               <div class="pair-imgs">
                 {[d, d.pairDoc].filter(Boolean).map((x, i) => (
-                  <a href={full(x)} target="_blank" rel="noopener" class:list={["ph", { contain: i === 0 }]}>
+                  <a href={full(x)} target="_blank" rel="noopener" class:list={["ph", { contain: i === 0 }]} data-i={i === 0 ? d.i : d.pi}>
                     <img src={`/img/${x.img}.jpg`} alt={x.caption} loading="lazy" />
                     <span class="tag">{i === 0 ? 'tehdy' : 'dnes'}</span>
                   </a>
@@ -53,7 +60,7 @@ const full = (d) => `/${d.full ? 'zdroje' : 'img'}/${d.img}.jpg`;   // proklik n
         <div class="gal-grid">
           {g.items.map((d) => (
             <figure>
-              <a href={full(d)} target="_blank" rel="noopener" class="ph"><img src={`/img/${d.img}.jpg`} alt={d.caption} loading="lazy" /></a>
+              <a href={full(d)} target="_blank" rel="noopener" class="ph" data-i={d.i}><img src={`/img/${d.img}.jpg`} alt={d.caption} loading="lazy" /></a>
               <figcaption>{d.caption}<UdajeSnimku d={d} /></figcaption>
             </figure>
           ))}
@@ -62,6 +69,87 @@ const full = (d) => `/${d.full ? 'zdroje' : 'img'}/${d.img}.jpg`;   // proklik n
     </section>
   );
 })}
+<dialog class="prohl" data-pagefind-ignore="all" aria-label="Prohlížeč fotografií">
+  <div class="prohl-lista">
+    <button type="button" class="prohl-zavrit">Zavřít</button>
+  </div>
+  {snimky.map(({ d, stitek }) => (
+    <figure class="snimek">
+      <div class="snimek-obr">
+        <img src={`/img/${d.img}.jpg`} alt={d.caption} loading="lazy" />
+      </div>
+      <figcaption>{stitek && <span class="prohl-stitek">{stitek}</span>}{d.caption}<UdajeSnimku d={d} />{d.full && <a class="prohl-plne" href={`/zdroje/${d.img}.jpg`} target="_blank" rel="noopener">Plné rozlišení</a>}</figcaption>
+    </figure>
+  ))}
+  <button type="button" class="prohl-sipka prohl-pred" aria-label="Předchozí fotografie"><span aria-hidden="true">‹</span></button>
+  <button type="button" class="prohl-sipka prohl-dal" aria-label="Další fotografie"><span aria-hidden="true">›</span></button>
+</dialog>
+</div>
+
+<script>
+  // Prohlížeč: klik na fotku otevře dialog na ní; počítač ←/→ a šipky, Esc zavře; mobil = svislý seznam od vybrané.
+  // Otevření přidá záznam do historie, takže Zpět (hlavně na mobilu) zavře prohlížeč místo odchodu ze stránky;
+  // Vpřed nebo obnovení stránky na tom záznamu prohlížeč zase otevře na téže fotce.
+  // Odkaz se zruší až po úspěšném otevření: když dialog nejde otevřít, odkaz otevře obrázek jako bez prohlížeče.
+  const mobil = matchMedia('(max-width: 640px)');
+  document.querySelectorAll('.galerie').forEach((gal, g) => {
+    const dlg = gal.querySelector('dialog.prohl');
+    const snimky = [...dlg.querySelectorAll('.snimek')];
+    const pred = dlg.querySelector('.prohl-pred'), dal = dlg.querySelector('.prohl-dal');
+    let i = 0, zdroj = null, vHistorii = false, posunPriOtevreni = 0;
+    const ukaz = (n) => {
+      i = Math.max(0, Math.min(snimky.length - 1, n));
+      snimky.forEach((s, k) => s.classList.toggle('vybrany', k === i));
+      pred.disabled = i === 0; dal.disabled = i === snimky.length - 1;
+    };
+    const otevri = (n) => {   // vrátí false, když dialog nejde otevřít
+      try { dlg.showModal(); } catch { return false; }
+      zdroj = gal.querySelector(`a.ph[data-i="${n}"]`);
+      ukaz(n);
+      if (mobil.matches) snimky[i].scrollIntoView({ block: 'start' });
+      posunPriOtevreni = dlg.scrollTop;
+      return true;
+    };
+    for (const a of gal.querySelectorAll('a.ph[data-i]')) a.addEventListener('click', (e) => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;   // nová záložka zůstává
+      if (!otevri(Number(a.dataset.i))) return;
+      e.preventDefault();
+      history.pushState({ prohlizec: g, i }, '');
+      vHistorii = true;
+    });
+    dlg.querySelector('.prohl-zavrit').addEventListener('click', () => dlg.close());
+    pred.addEventListener('click', () => ukaz(i - 1));
+    dal.addEventListener('click', () => ukaz(i + 1));
+    // na dokumentu, ne na dialogu: fokus může z dialogu spadnout na body (zakázaná šipka, skrytý odkaz v popisku)
+    document.addEventListener('keydown', (e) => {
+      if (!dlg.open || e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      e.preventDefault(); ukaz(i + (e.key === 'ArrowLeft' ? -1 : 1));
+    });
+    dlg.addEventListener('close', () => {
+      if (vHistorii) { vHistorii = false; history.back(); }   // zavření tlačítkem nebo Esc ubere záznam prohlížeče
+      zdroj?.focus();
+    });
+    const zaznam = (st) => st?.prohlizec === g && Number.isInteger(st.i);
+    addEventListener('popstate', (e) => {
+      if (dlg.open) { vHistorii = false; dlg.close(); }
+      else if (zaznam(e.state) && otevri(e.state.i)) vHistorii = true;   // Vpřed na záznam prohlížeče: znovu otevřít
+    });
+    // obnovená stránka (nebo návrat Zpět z jiné stránky) na záznamu prohlížeče: otevřít na téže fotce
+    if (zaznam(history.state) && otevri(history.state.i)) vHistorii = true;
+    // mobil: vybraná je fotka, ke které se návštěvník posunul (první pod lištou); dokud nehne, platí ta otevřená
+    dlg.addEventListener('scroll', () => {
+      if (!mobil.matches || Math.abs(dlg.scrollTop - posunPriOtevreni) < 10) return;
+      const lista = dlg.querySelector('.prohl-lista').getBoundingClientRect().bottom;
+      i = Math.max(0, snimky.findIndex((s) => s.getBoundingClientRect().bottom > lista + 1));
+    }, { passive: true });
+    // otočení telefonu přepne rozložení: na šířku ukázat tu fotku, na výšku na ni posunout
+    mobil.addEventListener('change', () => {
+      if (!dlg.open) return;
+      ukaz(i);
+      if (mobil.matches) { snimky[i].scrollIntoView({ block: 'start' }); posunPriOtevreni = dlg.scrollTop; }
+    });
+  });
+</script>
 
 <style>
   .gal { margin-top: 2.5rem; }
@@ -82,4 +170,39 @@ const full = (d) => `/${d.full ? 'zdroje' : 'img'}/${d.img}.jpg`;   // proklik n
     letter-spacing: .05em; text-transform: uppercase; padding: .15rem .45rem; border-radius: 4px; }
   figcaption { font-size: .85rem; color: var(--muted, #6b5d4d); margin-top: .55rem; line-height: 1.45; }
   @media (max-width: 640px) { .gal-pairs { grid-template-columns: 1fr; } }
+
+  /* prohlížeč fotografií */
+  .prohl { --prohl-lista: 3.25rem; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0;
+    border: 0; background: var(--bg, #fbf8f2); color: var(--ink, #2b2620); }
+  .prohl-lista { display: flex; justify-content: flex-end; align-items: center; height: var(--prohl-lista); padding: 0 .75rem; box-sizing: border-box; }
+  .prohl button { font: inherit; cursor: pointer; border: 1px solid var(--line, #e3dccf); background: var(--paper, #fff); color: var(--ink, #2b2620); border-radius: 8px; }
+  .prohl-zavrit { padding: .4rem .9rem; }
+  .prohl button:focus-visible { outline: 3px solid var(--accent, #8a5a2b); outline-offset: 2px; }
+  .prohl .snimek { background: none; border: 0; box-shadow: none; padding: 0; }
+  .snimek-obr { display: flex; justify-content: center; align-items: center; }
+  .snimek-obr img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+  .prohl figcaption { font-size: .95rem; color: var(--ink, #2b2620); }
+  .prohl-plne { display: block; width: fit-content; margin-top: .3rem; }
+  .prohl-stitek { display: inline-block; margin-right: .5rem; background: rgba(40, 28, 18, .72); color: #fff;
+    font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; padding: .1rem .45rem; border-radius: 4px; vertical-align: .1em; }
+  @media (min-width: 641px) {
+    .prohl[open] { display: flex; flex-direction: column; overflow: hidden; }
+    .prohl .snimek { display: none; }
+    .prohl .snimek.vybrany { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; padding: 0 4.5rem 1rem; }
+    .prohl .snimek.vybrany .snimek-obr { flex: 1 1 auto; min-height: 0; }
+    .prohl .snimek.vybrany img { height: 100%; }
+    .prohl .snimek.vybrany figcaption { flex: 0 0 auto; max-height: 40%; overflow-y: auto; }   /* dlouhý popisek se posouvá */
+    .prohl-sipka { position: absolute; top: 50%; transform: translateY(-50%); width: 3rem; height: 3rem; font-size: 1.8rem; line-height: 1; }
+    .prohl-pred { left: .75rem; }
+    .prohl-dal { right: .75rem; }
+    .prohl-sipka:disabled { opacity: .35; cursor: default; }
+  }
+  @media (max-width: 640px) {
+    .prohl[open] { display: block; overflow-y: auto; overscroll-behavior: contain; }
+    .prohl-lista { position: sticky; top: 0; z-index: 1; background: var(--bg, #fbf8f2); border-bottom: 1px solid var(--line, #e3dccf); }
+    .prohl .snimek { scroll-margin-top: var(--prohl-lista); padding: .75rem .75rem 1.5rem; }
+    .snimek-obr { aspect-ratio: 4 / 3; min-height: 0; overflow: hidden; }   /* výška známá před načtením: poloha vybrané fotky se nepohne */
+    .snimek-obr img { width: 100%; height: 100%; }
+    .prohl-sipka { display: none; }
+  }
 </style>
