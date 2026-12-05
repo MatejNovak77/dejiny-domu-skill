@@ -127,6 +127,9 @@ Pravidla kvality:
   ani skript, který přepíše celý soubor.
 - **`doc` jen to, co jsi četl přímo na snímku.** Literatura je `lit` (i dobrá vlastivěda se plete). Shoda bez dokladu je `prob`.
 - **Číslo domu není totožnost domu.** Před ztotožněním čísla přes přečíslování je údaj `prob` s poznámkou.
+- **Jméno obce není totožnost obce.** Nález podle jména (archivní položka, fond, kniha, článek, fotka, i z cizího
+  portálu) přiřaď k obci jen podle souvislostí: okres, panství, fara, fond, sousední obce. Neověřený je jen stopa,
+  do dat ani do doporučení nepatří.
 - **Adresa není totožnost domu (města).** Ulice a č. orientační se přečíslovávaly a rohový dům má dvě adresy. Nejdřív
   tabulka adres domu v čase (`reference/prameny.md` → Čísla domů), každý nález s adresou převeď podle data. Shoda
   „ulice + číslo“ s nálezem z jiného roku je jen stopa, ne doklad.
