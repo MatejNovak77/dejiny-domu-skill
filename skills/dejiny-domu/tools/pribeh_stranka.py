@@ -195,6 +195,7 @@ class Stranka:
     def __init__(self, obrazek):
         self.obrazek = obrazek
         self.poradi, self.cisla, self.odkazu = [], {}, {}
+        self.defs, self.nepouzite = {}, []   # text poznámek; poznámky, na které text neodkazuje (plní zdroje())
 
     # --- řádek textu ---
     def _pozn(self, m):
@@ -283,6 +284,8 @@ class Stranka:
         return "\n".join(out)
 
     def zdroje(self, defs):
+        self.defs = defs
+        self.nepouzite = [x for x in defs if x not in self.cisla]
         if not self.poradi:
             return ""
         polozky = []
@@ -300,8 +303,6 @@ def stranka(md, obrazek, nad=""):
     st = Stranka(obrazek)
     obsah = st.telo(body)
     zdroje = st.zdroje(defs)
-    st.defs = defs
-    st.nepouzite = [x for x in defs if x not in st.cisla]
     titulek = meta.get("title") or "Příběh domu"
     nad = " · ".join(x for x in (nad, meta.get("obdobi", "")) if x)
     hlavicka = ("<header>" + (f'<div class="nad">{html.escape(nad)}</div>' if nad else "")
