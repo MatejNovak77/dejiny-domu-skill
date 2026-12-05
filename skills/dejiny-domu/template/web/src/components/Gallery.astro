@@ -75,7 +75,7 @@ for (const g of groups) g.items = g.items.map((d) => d.pairDoc
   </div>
   {snimky.map(({ d, stitek }) => (
     <figure class="snimek">
-      <div class="snimek-obr">
+      <div class="snimek-obr" style={d.w && d.h ? `--pomer: ${d.w} / ${d.h}` : undefined}>
         <img src={`/img/${d.img}.jpg`} alt={d.caption} loading="lazy" />
       </div>
       <figcaption>{stitek && <span class="prohl-stitek">{stitek}</span>}{d.caption}<UdajeSnimku d={d} />{d.full && <a class="prohl-plne" href={`/zdroje/${d.img}.jpg`} target="_blank" rel="noopener">Plné rozlišení</a>}</figcaption>
@@ -201,7 +201,8 @@ for (const g of groups) g.items = g.items.map((d) => d.pairDoc
     .prohl[open] { display: block; overflow-y: auto; overscroll-behavior: contain; }
     .prohl-lista { position: sticky; top: 0; z-index: 1; background: var(--bg, #fbf8f2); border-bottom: 1px solid var(--line, #e3dccf); }
     .prohl .snimek { scroll-margin-top: var(--prohl-lista); padding: .75rem .75rem 1.5rem; }
-    .snimek-obr { aspect-ratio: 4 / 3; min-height: 0; overflow: hidden; }   /* výška známá před načtením: poloha vybrané fotky se nepohne */
+    /* výška známá před načtením (poměr stran z exportu, bez něj 4:3): poloha vybrané fotky se nepohne */
+    .snimek-obr { aspect-ratio: var(--pomer, 4 / 3); min-height: 0; overflow: hidden; }
     .snimek-obr img { width: 100%; height: 100%; }
     .prohl-sipka { display: none; }
   }

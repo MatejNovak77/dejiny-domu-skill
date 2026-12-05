@@ -14,7 +14,7 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS)
-from platnost import bez_brany, chyba_odkazu, chyba_odpovedi, chyba_polohy, chyba_vyrezu, chyby_adres_domu, cislo_domu, neverejne_fotky, norm_answer, proc_neprolinat, skupiny_map, slugify, vyhrady  # noqa: E402
+from platnost import bez_brany, chyba_odkazu, chyba_odpovedi, chyba_polohy, chyba_vyrezu, chyby_adres_domu, cislo_domu, neverejne_fotky, rozmery_obrazku, norm_answer, proc_neprolinat, skupiny_map, slugify, vyhrady  # noqa: E402
 ROOT = os.path.dirname(TOOLS)
 if not os.path.exists(os.path.join(ROOT, "data", "STAV.md")):   # spuštěno ze složky skillu: data projektu tam nejsou, zápis by šel do skillu
     sys.exit(f"{os.path.basename(__file__)}: {ROOT} není složka projektu (chybí data/STAV.md). "
@@ -220,6 +220,12 @@ def udaje_snimku(d):
     return udaje
 
 
+def rozmery_snimku(img):
+    """Šířka a výška výřezu pro prohlížeč fotografií (poměr rámečku na mobilu); prázdné, když to JPEG není."""
+    r = rozmery_obrazku(os.path.join(VYREZY, img + ".jpg"))
+    return dict(w=r[0], h=r[1]) if r else {}
+
+
 def owner_year(o):
     """Rok držitele pro řazení: „od“, a když je neznámé („?“), aspoň „do“."""
     return o["since"] if re.search(r"\d", o["since"]) else o["until"]
@@ -358,7 +364,7 @@ def main():
                 issues=[dict(title=i, text="") if isinstance(i, str) else dict(title=i[0], text=i[1]) for i in ISSUES],
                 docs=[dict(img=d["img"], caption=d["popis"], houses=[slugify(c) for c in d.get("domy", []) if slugify(c) in houses],
                            group=d.get("skupina", ""), order=d.get("poradi", 99), pair=d.get("par", ""), wide=d.get("format") == "sirka",
-                           full=os.path.exists(os.path.join(ZDROJE, d["img"] + ".jpg")), **udaje_snimku(d))
+                           full=os.path.exists(os.path.join(ZDROJE, d["img"] + ".jpg")), **udaje_snimku(d), **rozmery_snimku(d["img"]))
                       for d in docs_cfg if os.path.exists(os.path.join(VYREZY, d["img"] + ".jpg"))])
 
     write(os.path.join(WEB, "src", "data", "site.json"), json.dumps(site, ensure_ascii=False, indent=1))

@@ -7,7 +7,7 @@ složce a pracuje se smyšlenými daty (Horní Lhota).
 import json, os, re, shutil, subprocess, sys, tempfile, time, unittest
 
 SKILL = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "dejiny-domu")
-# nejmenší platný JPEG (1×1 px) – export ho jen kopíruje, rozměry nezjišťuje
+# nejmenší platný JPEG (1×1 px) – export ho kopíruje a u fotek čte jeho rozměry
 JPEG = bytes.fromhex(
     "ffd8ffe000104a46494600010100000100010000ffdb004300080606070605080707070909080a0c140d0c0b0b0c1912130f141d1a1f1e1d1a1c1c"
     "20242e2720222c231c1c2837292c30313434341f27393d38323c2e333432ffc0000b080001000101011100ffc4001f00000105010101010101000000"
@@ -730,7 +730,8 @@ class TestExport(Projekt):
         self.assertEqual({k: docs["lhota_foto"].get(k) for k in ("author", "year", "source", "url", "licence", "licenceUrl")},
                          dict(author="Jan Smyšlený", year="1935", source="Rodinné album", url="https://example.org/foto/1",
                               licence="CC BY 4.0", licenceUrl="https://creativecommons.org/licenses/by/4.0/"))
-        zaklad = {"img", "caption", "houses", "group", "order", "pair", "wide", "full"}
+        zaklad = {"img", "caption", "houses", "group", "order", "pair", "wide", "full", "w", "h"}
+        self.assertEqual((docs["lhota_bez"]["w"], docs["lhota_bez"]["h"]), (1, 1))   # poměr rámečku v prohlížeči
         self.assertEqual(set(docs["lhota_bez"]), zaklad)
         self.assertEqual(set(docs["lhota_prazdne"]), zaklad)
         self.assertNotIn("dokument lhota_prazdne", self.nastroj("kontrola.py").stdout)   # prázdný odkaz není chyba
