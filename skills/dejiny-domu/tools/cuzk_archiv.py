@@ -8,8 +8,8 @@ Použití (z kořene projektu):
   cuzk_archiv.py listy "Horní Lhota 12" | "Ulice čp, Obec" | "Obec" | lat,lon
       které listy stabilního katastru pokrývají místo: katastrální obec stabilního katastru (často jiná než dnes – malá ves
       bývala součástí sousední), originální mapa (om_SIGN_INV, rok reambulace, listy om_SOUB), císařský otisk
-      (cio_SIGN_INV), evidenční mapa (změny 1883–1956, je-li naskenovaná) a indikační skica (S0X = předpona
-      rastrů ve službě skici).
+      (cio_SIGN_INV), evidenční mapa (změny 1883–1956, je-li naskenovaná), indikační skica (S0X = předpona
+      rastrů ve službě skici) a výkaz ploch (souhrn kultur celého katastru 1845 a 1948, ne po parcelách).
   cuzk_archiv.py rastry <sluzba> "vzor"
       rastry (listy) ve službě: stable = originální mapy a císařské otisky (vzor např. B2_a_4C_518),
       skici = indikační skici (vzor = S0X bez „c|“, např. BUD286018270), nonstable = ostatní
@@ -37,8 +37,10 @@ Použití (z kořene projektu):
   cuzk_archiv.py rady "Horní Lhota 12" | lat,lon
       všechny mapové řady Archivu ČÚZK k místu (jako panel „Archivní mapy“ v aplikaci), nejen stabilní katastr:
       otisky katastrálních map (města často 1 : 1000, stav 1. pol. 20. stol.), mapa evidence nemovitostí, mapa
-      kultur, Státní mapa 1 : 5000 (víc vydání), Základní a vojenské mapy. U podrobných map najde id rastrů
-      ve službě nonstable pro export (rastry se jmenují jinak než klad, proto hledání podle části názvu).
+      kultur, Státní mapa 1 : 5000 (víc vydání), III. vojenské mapování, topografická mapa S-1952 1 : 5000 až
+      1 : 25 000 (50.–60. léta, budovy vidět), Základní mapa 1 : 10 000. Najde id rastrů ve službě nonstable pro
+      export (rastry se jmenují jinak než klad, proto hledání podle části názvu). Menší měřítka (generální mapa,
+      topografické mapy od 1 : 50 000, Základní mapy od 1 : 25 000) jen jmenuje: dům na nich není vidět.
   cuzk_archiv.py lms "Horní Lhota 12" | lat,lon [--nahled]
       které ročníky leteckých měřických snímků z 30.–60. let (armáda, © MO ČR) místo pokrývají. S --nahled uloží
       z každého ročníku výřez ±400 m (800 px) do pracovni/lms/ ke čtení: snímek s místem nejblíž středu, okraj filmu
@@ -148,6 +150,9 @@ def listy(m):
             print(f"  indikační skica: {s0x} – ve službě skici Morava není, najít ručně v aplikaci Archiv ČÚZK")
         else:
             print(f"  indikační skica: → rastry skici \"{s0x}\"")
+        if a.get("vp_SIGN_NOMEN"):
+            print(f"  výkaz ploch (souhrn kultur celého katastru 1845 a 1948, ne po parcelách) → rastry nonstable "
+                  f"\"{a['vp_SIGN_NOMEN']}\"")
 
 
 def najdi_rastry(sluzba, vzor):
@@ -169,10 +174,10 @@ def rastry(sluzba, vzor):
         print("nic – zkus kratší vzor")
 
 
-# typ prohlížeče openmap.html podle začátku názvu rastru; ověřeno v aplikaci 25. 11. 2026 (Lniště, Beroun)
+# typ prohlížeče openmap.html podle začátku názvu rastru; ověřeno v aplikaci 25. 11. a 6. 12. 2026 (Lniště, Beroun)
 TYPY_PROHLIZECE = [("B2_a_4C_", "orm"), ("B2_a_6C_", "cioc"), ("B2_a_14C_", "kmevidc"), ("B3_3", "otiskyKM"),
                    ("B5_1_", "menkyc"), ("B2_c_", "mapy_kult"), ("D6-1_", "sm5"), ("D1_21__", "3voj_sekce"),
-                   ("D1_22__", "3voj_spec")]
+                   ("D1_22__", "3voj_spec"), ("B2_d_1", "vykazyPloch"), ("D7_", "topo1952"), ("D8_", "zm")]
 
 
 def odkaz_listu(nazev):
@@ -403,6 +408,7 @@ def lms(m, nahled=False):
           "(snímky jen prohlížet a popsat, výřez do výstupu ne)")
 
 
+S1952_S_BUDOVAMI = ("1:5000", "1:10000", "1:25000")   # topografické mapy, na kterých jsou vidět jednotlivé stavby
 # vrstva kladu → (popis, jak z atributů poskládat části názvů rastrů ve službě nonstable)
 RADY = {
     16: ("otisk katastrální mapy",   # klad „c0131-1“, rastr „B3_3C_131-1__2_25“
@@ -415,26 +421,33 @@ RADY = {
     5: ("III. vojenské mapování",
         lambda a: [f"D1_21__{a['KLD75']}-{n}" for n in a["KLD25no"].split("|")]),
     6: ("III. vojenské mapování", lambda a: [a["SIGN_NOMEN"]]),   # rastry „D1_22__4453_01“ … = vydání
+    # None = menší měřítko, jen jmenovat: dům na něm není vidět
+    4: ("topografická mapa S-1952",   # rastr = SIGN_NOMEN („D7_2__M-33-114-C-a-2“)
+        lambda a: [a["SIGN_NOMEN"]] if a.get("MERITKO", "").replace(" ", "") in S1952_S_BUDOVAMI else None),
+    15: ("Základní mapa",   # rastr „D8_1_1_32-24-05_2018“
+         lambda a: [f"{a['SIGNATURA']}_{a['SKENY']}_"] if a.get("VRSTVA") == "ZM10" else None),
 }
 BEZ_RASTRU = {0, 3, 11}   # letecké snímky (lms), stabilní katastr (listy), sbírka map celých zemí
 
 
 def rady(m):
     d = klady(*mista.stred(m))
-    drobne = set()   # malá měřítka (ZM, vojenské, generální) – k domu nic, jen zmínit
+    drobne = set()   # menší měřítka (generální mapa, topografické a Základní mapy) – jen zmínit
     for r in d.get("results", []):
         lid, a = r["layerId"], {k: v for k, v in r["attributes"].items() if v and str(v).strip() not in ("", "Null")}
         if lid in BEZ_RASTRU:
             continue
-        if lid not in RADY:
-            drobne.add(r["layerName"].replace("archiv_nespojene_", "").replace("_klady", ""))
+        try:
+            vzory = RADY[lid][1](a) if lid in RADY else None
+        except KeyError:   # prázdné pole (list bez skenu) výš vypadlo z atributů
+            vzory = []
+        if vzory is None:
+            drobne.add((a.get("NAZEV_JEDNOTKY") or r["layerName"]).strip())
             continue
-        nazev = (a.get("NAZEV_JEDNOTKY") or a.get("NML") or a.get("MAPNAME") or "").strip()
+        nazev = (a.get("NAZEV_JEDNOTKY") or a.get("NML") or a.get("MAPNAME") or a.get("MERITKO") or "").strip()
         roky = a.get("ROKY") or a.get("ROZP_DAT") or a.get("DAT_OD") or a.get("meritko") or ""
         print(f"{RADY[lid][0]}: {nazev} {roky}".rstrip())
-        try:
-            vzory = RADY[lid][1](a)
-        except KeyError:   # prázdné pole (list bez skenu) výš vypadlo z atributů
+        if not vzory:
             print("   → list není naskenovaný (prohlédni v aplikaci)")
             continue
         nalez = [f"{f['attributes']['OBJECTID']} {f['attributes']['Name']}" for vzor in vzory for f in archiv(
@@ -444,7 +457,7 @@ def rady(m):
         print("   → export nonstable " + (" | ".join(nalez[:8]) + (f" | … ({len(nalez)})" if len(nalez) > 8 else "")
                                          if nalez else f"rastr „{' | '.join(vzory)}“ nenalezen"))
     if drobne:
-        print("malá měřítka (rastry hledej v aplikaci): " + ", ".join(sorted(drobne)))
+        print("menší měřítka (dům na nich není vidět, jen v aplikaci): " + "; ".join(sorted(drobne)))
     print("Stabilní katastr: listy; letecké snímky: lms.")
 
 

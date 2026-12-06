@@ -236,14 +236,16 @@ majetek zkonfiskovaly a stát ho přidělil novým obyvatelům. Úřady se děli
 ## Stabilní katastr (Archiv ČÚZK, `cuzk_archiv.py`)
 Archiv ČÚZK je na https://ags.cuzk.gov.cz/archiv/ (staré archivnimapy.cuzk.cz už neexistuje). Nástroj ho čte bez prohlížeče.
 1. `python3 -I tools/cuzk_archiv.py listy "Osada čp"` → katastrální obec v době stabilního katastru (**malá ves bývá součástí
-   katastru sousední obce**) a předpony rastrů originální mapy, otisku, evidenční mapy a skici.
+   katastru sousední obce**) a předpony rastrů originální mapy, otisku, evidenční mapy, skici a výkazu ploch
+   (souhrn kultur celého katastru 1845 a 1948, ne po parcelách: jen kontext obce).
 2. `cuzk_archiv.py prehled stable <om_SIGN_INV> pracovni/katastr/prehled.jpg` → všechny listy v jednom náhledu
    (pod každým id) → najdi ves, pak výřez ve velkém (`export stable <id> … x0,y0,x1,y1 5000`, podíly 0–1 jako u
    `vyrez.py`). Jednotlivé listy: `rastry stable <om_SIGN_INV>` a `export stable <id> list.jpg 0,0,1,1 1500`.
 3. Mladší mapy k místu: `cuzk_archiv.py rady "Osada čp"` – otisky katastrálních map (města 1 : 1000, 1. pol.
    20. stol.: dům i číslo parcely v době, kdy stál), mapa evidence nemovitostí, Státní mapa 1 : 5000 ve více vydáních,
    **III. vojenské mapování**: topografická sekce 1 : 25 000 (`D1_21__…`, originál 1876–80 i pozdější vydání do 1953)
-   a speciální mapa 1 : 75 000 (`D1_22__…`, ~20 vydání 1875–1952). Vypíše id rastrů pro `export nonstable <id>`.
+   a speciální mapa 1 : 75 000 (`D1_22__…`, ~20 vydání 1875–1952); **topografická mapa S-1952** 1 : 10 000 a 1 : 25 000
+   (`D7_…`, 50.–60. léta, budovy vidět). Vypíše id rastrů pro `export nonstable <id>`.
    Čísla popisná v nich zpravidla nejsou, jen parcely. Listy vojenských map nejsou georeferencované: okolní názvy
    ukáže `cuzk_archiv.py mapa vm3 "Osada čp" vm3.jpg 1000 1000` (speciální mapa CENIA, jen ke čtení), ves na listu
    najdi `prehled`/`export` po částech (podíly 0–1). Sekce je mapa celé vsi s budovami, cestami a mlýny kolem 1880,
