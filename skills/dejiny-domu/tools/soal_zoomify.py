@@ -16,10 +16,11 @@ Použití (z kořene projektu):
     --oblast x0,y0,x1,y1  (za výstupem) jen dlaždice výřezu v podílech stránky (0–1): šetří server při plném rozlišení
     --rozmer ŠxV  (za výstupem) když ImageProperties.xml vrací 404: rozměr z HTML stránky
                 /<badatelna>/showZoomify/<svazek>/<snímek>, atribut zImageProperties WIDTH a HEIGHT
-    zmenseni  = 0 plné rozlišení (na čtení a výřez), 1 poloviční (na orientaci), 2 čtvrtinové
+    zmenseni  = 0 plné rozlišení (na čtení a výřez), 1 poloviční (na orientaci), 2 čtvrtinové, každé další půlí;
+                3–5 (1–6 dlaždic) jen rozvržení stránky, větší než nejmenší úroveň = nejmenší náhled (1 dlaždice)
 ŠETŘIT SERVER: celá stránka v plném rozlišení = ~140 dlaždic. Oddíl a rok najdi zmenšením 2 (~12), zápisy procházej
 zmenšením 1 (~42, čísla domů a jména jsou čitelná), přepis jen výřezem --oblast v plném rozlišení (~20–50).
-POZOR: aplikace digi.soalitomerice.cz po ~100 rychlých požadavcích zablokuje přístup na 30 minut. Prohlížečem jen
+POZOR: aplikace digi.soalitomerice.cz po rychlých požadavcích blokuje (jiný skill hlásí 25–100 kroků). Prohlížečem jen
 najdi knihu a cestu k obrázkům, snímky pak stahuj tímto nástrojem po jednom.
 """
 import glob, math, os, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
@@ -63,6 +64,22 @@ def get(url):
     raise err
 
 
+def urovne(W, H, T):
+    """Rozměry úrovní Zoomify od nejmenší (jedna dlaždice) po plné rozlišení."""
+    dims, w, h = [], W, H
+    while True:
+        dims.append((w, h))
+        if w <= T and h <= T:
+            return dims[::-1]
+        w, h = (w + 1) // 2, (h + 1) // 2
+
+
+def uroven(dims, red):
+    """Index úrovně pro zmenšení red; větší zmenšení, než kniha má, dá nejmenší náhled.
+    Záporný index by vzal plné rozlišení se špatnými čísly dlaždic."""
+    return max(0, len(dims) - 1 - red)
+
+
 def main():
     volby = {}   # --rozmer ŠxV (ZAO pozemkové knihy: ImageProperties.xml chybí), --oblast x0,y0,x1,y1 (jen dlaždice výřezu)
     for k in ("--rozmer", "--oblast"):
@@ -83,15 +100,9 @@ def main():
     else:
         x = get(base + "/ImageProperties.xml").decode()
         W, H, T = (int(re.search(fr'{k}="(\d+)"', x).group(1)) for k in ("WIDTH", "HEIGHT", "TILESIZE"))
-    dims, w, h = [], W, H   # úrovně Zoomify od nejmenší po plné rozlišení
-    while True:
-        dims.append((w, h))
-        if w <= T and h <= T:
-            break
-        w, h = (w + 1) // 2, (h + 1) // 2
-    dims = dims[::-1]
+    dims = urovne(W, H, T)
     counts = [math.ceil(a / T) * math.ceil(b / T) for a, b in dims]
-    L = len(dims) - 1 - red
+    L = uroven(dims, red)
     w, h = dims[L]
     nx, ny = math.ceil(w / T), math.ceil(h / T)
     start = sum(counts[:L])
