@@ -158,7 +158,9 @@ nových OCR textech, před návrhem pravidel záměn a před sdělením počtu z
 ### Webové aplikace bez API – prohlížeč
 Když portál nemá nástroj ani čitelné API (mapové aplikace, prohlížeče snímků, nahlizenidokn, chartae-antiquae),
 **použij sám prohlížeč přes skill `agent-browser`**, nenechávej to na uživateli. **Neplatí** pro portály, které podle
-`reference/podminky.md` nástrojům stahování nedovolují nebo mají ochranu proti robotům: tam kliká uživatel.
+`reference/podminky.md` nástrojům stahování nedovolují nebo mají ochranu proti robotům: u „Prohlížeč“ procházíš
+stránky sám v prohlížeči uživatele (Claude in Chrome nebo vestavěný prohlížeč Claude desktop), ověření řeší on;
+u „Ručně“ kliká uživatel.
 Samotný robots.txt tě nezastaví: na dotaz uživatele bádáš jako on při klikání, ne jako plošný robot. Proto ber jen to,
 co hledáš, nic dvakrát a co nejméně požadavků. Nástroje se představují za agenta, který je spustil (Claude Code
 Claude-User, Codex ChatGPT-User), a `slusne.py` dodrží robots.txt, který toho agenta jmenuje. Zákaz pro roboty na
@@ -287,7 +289,7 @@ Vždy **projektovou kopii** `tools/`, nikdy `SKILL_DIR/tools/` (zapisovala by do
 | `seidel.py "Obec"`, `seidel.py detail <id>` | Fotoateliér Seidel (Krumlovsko, Šumava, Pošumaví 1880–1960): pohledy na obec a ateliérové portréty obyvatel se jménem a adresou s číslem domu |
 | `heimatbuch.py "Německý název" […]` | Heimatbücher, Ortschroniken a seznamy domů s majiteli k 1945 vysídlených obcí z katalogu DNB (⌂ = domy, majitelé); knihu půjčí uživatel: `reference/portaly.md` |
 | `kniha.py "Název" ["autor"]` | kniha, která není online: které knihovny ji mají, obsah z DNB; před úkolem „do knihovny“ (`portaly.md` → Kniha, která není online) |
-| (ručně) Bildarchiv Austria, Polona, Śląska Biblioteka Cyfrowa | Fotky a pohlednice obcí s vazbou na Rakousko, Kladsko, Těšínsko a Opavsko; hledá uživatel, obrázek podle licence: `reference/portaly.md` |
+| (ručně) Bildarchiv Austria, Polona, Śląska Biblioteka Cyfrowa | Fotky a pohlednice obcí s vazbou na Rakousko, Kladsko, Těšínsko a Opavsko; hledá uživatel (SBC ty v jeho prohlížeči), obrázek podle licence: `reference/portaly.md` |
 | (ručně) Bundesarchiv, Digitales Bildarchiv | Města v Sudetech 1938–45, vesnice skoro nikdy; do placeného výstupu jen s poplatkem: `reference/portaly.md` |
 | `ddb.py "Obec" "Německý název" [od-do]`, `ddb.py detail <id>` | Deutsche Digitale Bibliothek: fotky, pohlednice, diapozitivy, kresby a plány z německých muzeí, archivů a knihoven (Foto Marburg, Deutsche Fotothek, univerzitní sbírky), s licencí u každého předmětu |
 | `europeana.py "Obec" ["Německý název"] [od-do] [--volne] [--npu]`, `europeana.py detail <id>` | Europeana: obrázky z evropských sbírek v okolí obce (podle polohy) i podle názvu, hlavně rakouská a maďarská muzea a mapy PřF UK; licence u předmětu. Potřebuje osobní API klíč zdarma |

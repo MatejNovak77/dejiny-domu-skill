@@ -14,7 +14,7 @@ Matriky jsou online u osmi státních archivů – podle toho, **kde dům stojí
 | MZA Brno | jižní Morava, Vysočina z části | Acta Publica – www.mza.cz/actapublica | **částečně – `mza.py`** hledá knihy, snímek uloží uživatel (ALTCHA) |
 | MZA Brno – gruntovní a pozemkové knihy | totéž | ARON MZA – www.mza.cz/aron | **prohlížeč** – katalog v `agent-browser --headed` tempem člověka nebo uživatel ručně; skriptu API vrací 403 |
 | ZA Opava | severní Morava a Slezsko, Olomoucko a Litovelsko | Digitální badatelna – digi.archives.cz/da/ | **jen prohlížeč** – knihu a čísla snímků najdeš v prohlížeči (CAPTCHU řeší uživatel), snímek uloží uživatel; skripty archiv od 11/2026 odmítá |
-| Národní archiv | židovské matriky (HBMa), soupisy; pražské policejní přihlášky 1850–1914 | digitalnibadatelna.nacr.cz; digi.nacr.cz/prihlasky2 | badatelna **ručně** (ověření „jste člověk“); přihlášky `policie_prihlasky.py` |
+| Národní archiv | židovské matriky (HBMa), soupisy; pražské policejní přihlášky 1850–1914 | digitalnibadatelna.nacr.cz; digi.nacr.cz/prihlasky2 | badatelna **v prohlížeči uživatele** (ověření „jste člověk“ řeší uživatel); přihlášky `policie_prihlasky.py` |
 
 Pro **20. století** (městské domy, adresáře, stavební povolení) jsou hlavní **IPR Praha** (staré plány a letecké snímky
 Prahy) a **DNNT na ndk.cz** (neveřejný tisk čitelný po přihlášení) – sekce níže.
@@ -227,7 +227,8 @@ vlastním nákladem, v malých nákladech; české knihovny je mají zřídka, D
   sestavená 1960–64, s ní Gemeindevermisstenliste; Bundesarchiv, fond B 530 Kirchlicher Suchdienst): popisy
   po obcích na Archivportal-D (archivportal-d.de, hledej „Gemeindeseelenliste <německý název okresu>“, jeden
   záznam pokrývá víc vsí abecedně, např. „Altenbuch–Bernsdorf“). Jen popis, bez skenu: kopii objednat v Bundesarchivu.
-  Ochrana Anubis: nástroje ne, hledej v prohlížeči uživatele (Claude in Chrome, projde bez klikání), jinak hledá
+  Ochrana Anubis: nástroje ne, hledej v prohlížeči uživatele (Claude in Chrome nebo
+  vestavěný prohlížeč Claude desktop; Anubis projde bez klikání), jinak hledá
   uživatel a Claude poradí německý název obce a okresu.
 
 ## Bundesarchiv, Digitales Bildarchiv (bild.bundesarchiv.de) – jen ručně
@@ -238,15 +239,17 @@ roty wehrmachtu, ADN), vesnice skoro nikdy: Reichenberg 40, Eger 56, Rumburg 11,
   Foto: …“). Zdarma jen soukromě a na nekomerčním webu do 800 px. Fotky z daru Bundesarchivu na Commons
   (CC BY-SA 3.0 DE, „Bundesarchiv Bild …“) smí i do placeného výstupu; najde je `commons.py`.
 
-## Bildarchiv Austria (ÖNB), Polona, Śląska Biblioteka Cyfrowa – jen ručně
-Doplňky pro obce s vazbou na Rakousko a Polsko; hledá uživatel (**německý, polský i český název**), když nic, dál nehledej.
+## Bildarchiv Austria (ÖNB), Polona, Śląska Biblioteka Cyfrowa – ručně, SBC v prohlížeči
+Doplňky pro obce s vazbou na Rakousko a Polsko; hledá uživatel, SBC ty v jeho prohlížeči (**německý, polský i český název**), když nic, dál nehledej.
 - **Bildarchiv Austria** (bildarchivaustria.at, Rakouská národní knihovna): fotky a negativy monarchie, hlavně
   Vídeň a Rakousko; české obce sporadicky. Web picturemaxx bez API, do Europeany fotky českých obcí neposílá.
   Pohlednice ÖNB najde `akon.py`. Snímek do výstupu jen objednaný (ceník Tarifordnung ÖNB, bildarchiv@onb.ac.at).
 - **Polona** (polona.pl, Polská národní knihovna): pohlednice a grafika, u Česka nejspíš pohraničí s Polskem (neověřeno). Nástrojům
   spojení odmítá (reset při TLS), Claude ho neotevírá. Licence u každého objektu (volná díla smí do výstupu).
 - **Śląska Biblioteka Cyfrowa** (sbc.org.pl): slezské knihy, noviny a pohlednice, nejspíš i Těšínsko a Opavsko
-  (Teschen, Troppau; neověřeno). Výsledky hledání vykresluje JavaScript; robots.txt zakazuje jen stahování ZIP. Licence u objektu.
+  (Teschen, Troppau; neověřeno). Výsledky hledání vykresluje JavaScript, nástroj je nepřečte: hledej
+  v prohlížeči uživatele (Claude in Chrome nebo vestavěný prohlížeč Claude desktop). robots.txt zakazuje jen stahování
+  ZIP. Licence u objektu.
 
 ## Deutsche Digitale Bibliothek (DDB) a Bildindex / Foto Marburg – `tools/ddb.py`
 DDB sdružuje sbírky německých muzeí, archivů a knihoven. Pro české obce hlavně: **Bildarchiv Foto Marburg** (fotky
@@ -263,7 +266,8 @@ památek, kostelů a domů, místa jako „Schweinitz (Kreis Böhmisch Budweis)�
   co smí do výstupu: PDM a CC0 volně (s institucí a fotografem), CC BY a CC BY-SA s autorem a licencí, NC jen
   nevýdělečně, „práva vyhrazena“ jen se souhlasem instituce.
 - **Bildindex** (www.bildindex.de) má Foto Marburg celý, ale chrání ho ověření Proof-of-Work a robots.txt pouští jen
-  Google. Většinu najde `ddb.py`; Bildindex jen ručně, když něco chybí.
+  Google. Většinu najde `ddb.py`; Bildindex jen když něco chybí, v prohlížeči uživatele
+  (Claude in Chrome nebo vestavěný prohlížeč Claude desktop), ověření řeší uživatel.
 
 ## Europeana (www.europeana.eu) – `tools/europeana.py`
 Souhrnný katalog evropských muzeí, knihoven a archivů. Pro české obce přidá hlavně to, co jiné nástroje nemají:
@@ -450,10 +454,11 @@ Archeologické akce (výzkumy při stavbách), lokality a nálezy po katastrech,
 - Licence CC BY-NC 4.0: jen nekomerčně a s uvedením autora. API (api.aiscr.cz, OAI-PMH na hromadné stahování)
   komerčně jen s písemnou smlouvou – nástroj skill nemá. Citace: „AIS CR: Archeologická mapa České republiky [cit. datum]“.
 
-## Filmová místa – www.filmovamista.cz, ručně
+## Filmová místa – www.filmovamista.cz, v prohlížeči uživatele
 Databáze míst, kde se točily filmy a seriály, často až na adresu s číslem domu a se záběrem ze scény.
-- Hledá uživatel v prohlížeči (Cloudflare nástroje nepustí): zadá obec, pak i název čtvrti nebo ulice. Výsledky
-  a detail místa zkopíruje (Ctrl+A, Ctrl+C), mapu míst pošle jako screenshot. Adresu ověříš v RÚIAN.
+- Cloudflare nástroje nepustí: hledej v prohlížeči uživatele (Claude in Chrome nebo vestavěný prohlížeč
+  Claude desktop), ověření „nejsem robot“ řeší uživatel. Zadej obec, pak i název čtvrti nebo ulice; výsledky a detail místa čti jako text stránky. Bez připojeného
+  prohlížeče hledá uživatel a pošle text (Ctrl+A, Ctrl+C) a mapu jako screenshot. Adresu ověříš v RÚIAN.
 - Vyplatí se hlavně ve městech. Když není dům, hledej sousedy ze stejné doby: záběr ukáže, jak vypadala ulice nebo dvůr.
 - Do textu film, rok, díl, scénu a odkaz vlastními slovy. Záběry patří tvůrcům filmu, texty webu jsou CC BY-NC-SA 3.0 (`podminky.md`).
 
@@ -590,19 +595,26 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
 
 ## SOA Litoměřice (severní Čechy) – `tools/soal_zoomify.py`
 - Digitální badatelna digi.soalitomerice.cz má na vstupu automatické ověření (asi 15 s „počítání“) → knihu najdi
-  v prohlížeči (Matriky, obec do „Místo / Lokalita“, Enter; svazek otevři kliknutím ve výsledcích a ověř signaturu).
+  sám v prohlížeči uživatele (Claude in Chrome nebo vestavěný prohlížeč Claude desktop), ověření řeší uživatel:
+  Matriky, obec do „Místo / Lokalita“, Enter; svazek otevři kliknutím ve výsledcích a ověř signaturu.
 - **Adresy snímků** na záložce snímků téhož svazku (`actualDetailTab=attachmentsImg`) bez listování prohlížečem, jen pro
   snímky, které čteš, postupně s pauzou 3 s: entita `document.querySelector('[entityuuid]').getAttribute('entityuuid')`,
   id snímků z `select.getScanSelect option` (hodnota „<číslo>%20<id>“), pak `fetch('/digitalnibadatelna/showZoomify/<entita>/<id>')`
   a z odpovědi celá adresa `https://images.soalitomerice.cz/…/dao/images/<složka>/<uuid>.jpg` (složka se mění i v knize,
-  adresu neskládej). Odpověď bez adresy (HTTP 200, stránka bez obrázku) může být limit aplikace: přestaň, aspoň 35 minut nic neposílej.
+  adresu neskládej). `showZoomify` volej z otevřeného detailu téhož svazku. Odpověď bez adresy („Server Exception“,
+  HTTP 200, ~2,8 kB) je chyba aplikace, ne blok: v některých dnech u třetiny dotazů, jindy vůbec (11–12/2026). Zopakuj
+  po 5–10 s, nejvýš 4×, pak detail načti znovu. Adresy celého svazku nesbírej, každá je dotaz na aplikaci (limit níže).
 - Snímky stahuj nástrojem `python3 -I tools/soal_zoomify.py "<celá adresa>" <zmenšení> pracovni/x.jpg` (cookies nepotřebuje):
-  `2` (~12 dlaždic) jen na hledání oddílu a roku, `1` (~42) na procházení zápisů (čísla domů, jména a rodiče se přečtou),
-  `0` jen výřezem `--oblast` na přepis zápisu (celá stránka v plném rozlišení ~140 dlaždic, zbytečně).
-- **Obrázkový server omezuje** (28. 11. 2026): při rychlém stahování HTTP 429, jednou přešlo do ~20 min (hranice je odhad).
-  Brzda proto pouští 2 dlaždice za s a nejvýš 150 za 10 min, pak sama počká: dávku snímků pusť na pozadí, nespěchej.
-- **POZOR: po zhruba 100 rychlých požadavcích na stránky aplikace (prohlížení snímků, detail výsledku) archiv zablokuje
-  přístup na 30 minut.** V prohlížeči proto jen najdi knihu a cestu k obrázkům, pak už jen nástroj. Pomocníkům to napiš do zadání.
+  `3`–`5` (1–6 dlaždic; větší číslo = nejmenší náhled) jen rozvržení stránky (tabulka, prázdná strana, změna oddílu), text
+  nepřečteš; `2` (~12 dlaždic) na hledání oddílu a roku, `1` (~42) na procházení zápisů (čísla domů, jména a rodiče
+  se přečtou), `0` jen výřezem `--oblast` na přepis zápisu (celá stránka v plném rozlišení ~140 dlaždic, zbytečně).
+- **Obrázkový server omezuje:** při rychlém stahování HTTP 429 (27.–28. 11. 2026 čtyřikrát, odeznělo za 5–25 min).
+  Brzda proto pouští 2 dlaždice za s a nejvýš 150 za 10 min, pak sama počká; od té doby 429 nepřišlo. Dávku snímků
+  pusť na pozadí, nespěchej.
+- **POZOR: limit aplikace (detail výsledku, přepínání snímků) neznáme.** rodokmen-skill hlásí blok už po 25–100 rychlých
+  krocích: stránka „!“ (HTTP 200, ~116 B), pak 35 minut nic neposílej. Za 9 dní tempem člověka (11–12/2026) jsme ho
+  neviděli, jen ověření „jste člověk“ na začátku relace a po pauze delší než ~30 min (relace vyprší; projde jím
+  uživatel). V prohlížeči proto jen najdi knihu a cestu k obrázkům, pak už jen nástroj. Pomocníkům to napiš do zadání.
 
 ## ZA Opava (severní Morava, Slezsko, Olomoucko, Litovelsko) – jen v prohlížeči
 - Pozor na hranici: obce na Litovelsku a Olomoucku patří pod **ZA Opava**, ne pod MZA Brno.
@@ -610,7 +622,7 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
   má ochranu proti robotům (Radware) a **od listopadu 2026 nepouští nástroje ani k obrázkům**: skriptu vrátí obrázkový
   server HTTP 503 hned na první snímek, prohlížeč ze stejné adresy týž snímek načte (13. 11. 2026). `soal_zoomify.py`,
   curl ani WebFetch nepoužívej, brzda je zastaví (`podminky.json`). Potřebuješ připojený prohlížeč (Claude in Chrome –
-  uživatel ho připojí příkazem `/chrome`); jinak ať knihu najde a snímky uloží uživatel.
+  uživatel ho připojí příkazem `/chrome`, nebo vestavěný prohlížeč Claude desktop); jinak ať knihu najde a snímky uloží uživatel.
   Úvodní ověření projde samo, ale hledání často skončí **CAPTCHou: tu vyřeší uživatel** v okně prohlížeče, ty nikdy.
 - Hledej obec a vyfiltruj Matriky (ikona, potom znovu lupa). Hledání vrací i civilní matriky (u obce stovky svazků) –
   filtr „Datum od – do“ (podle začátku svazku, např. 1680–1873) nechá jen církevní. Knihy bývají řazené po obcích

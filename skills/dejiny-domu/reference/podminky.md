@@ -6,7 +6,7 @@
 **Čtení** říká, jak se AI dostane ke snímkům:
 - **Nástroj:** skript skillu stahuje sám, pomalu.
 - **Ručně:** snímky stáhnete nebo uložíte vy, AI je pak přečte. Ověření „nejsem robot“ řešíte vy.
-- **Prohlížeč:** AI čte stránky ve vašem prohlížeči (Claude in Chrome), soubory ukládáte vy.
+- **Prohlížeč:** AI prochází stránky sama ve vašem prohlížeči (Claude in Chrome nebo vestavěný prohlížeč aplikace Claude desktop) tempem člověka. Přihlášení a ověření „nejsem robot“ řešíte vy, soubory ukládáte vy, pokud řádek neříká jinak. Platí tam, kde portál chrání jen ověření proti robotům a podmínky ani robots.txt pro Claude-User AI nástroje nezakazují: ověření zastavuje skripty, ne člověka u jeho prohlížeče, a vy pak nemusíte AI posílat adresy stránek. Kde podmínky roboty nebo AI zakazují, nebo portál AI agenta odmítá, zůstává **Ručně**.
 - **Jen číst:** snímky se nesmí kopírovat. Čtete vy, AI poradí, co hledat a jak číst staré písmo.
 - **Objednat:** snímky jen přes archiv nebo e-shop.
 
@@ -23,7 +23,7 @@ Vždy uveďte archiv, fond, signaturu, číslo snímku a trvalý odkaz. Zjiště
 |---|---|---|---|---|---|---|
 | SOA Třeboň (DigiArchiv) | Jen číst | ano | jen prohlížet | souhlas | ano | Snímky jen k prohlížení online, kopírovat se nesmí. Nástroj skillu archiv blokuje |
 | SOA Plzeň (Porta fontium) | Ručně | ano | **ne** | souhlas | ano | Prohlížení i popisy z katalogu jen „vyjma výdělečných účelů“. Web blokuje skripty. Za peníze jen badatelna nebo objednané skeny (25 Kč) |
-| SOA Litoměřice | Ručně | ano | neřeší | souhlas | ano | Zveřejnit jen se souhlasem. Knihu najdete vy, snímky stáhne nástroj. Po ~100 rychlých kliknutích blok na 30 minut |
+| SOA Litoměřice | Prohlížeč | ano | neřeší | souhlas | ano | Zveřejnit jen se souhlasem. Knihu najde AI ve vašem prohlížeči (ověření řešíte vy), snímky stáhne nástroj. Po rychlých kliknutích hrozí blok (jiný skill hlásí 25–100 kroků) |
 | ZA Opava | Ručně | ano | neřeší | souhlas | ano | Od listopadu 2026 nepouští skripty ani k obrázkům, snímky ukládáte vy v prohlížeči. Ověření „nejsem robot“ řešíte vy |
 | MZA Brno (Acta publica) | Ručně | ano | neřeší | souhlas | ano | Snímky nezveřejňovat a dál nevyužívat bez písemného souhlasu. Ověření řešíte vy |
 | MZA Brno (ARON: pozemkové knihy, katastry, mapy a plány) | Nástroj | ano | neřeší | souhlas | ano | Podmínky použití aplikace ARON (www.mza.cz/aplikace/podminky-pouziti-aplikace-aron/, 20. 5. 2024): jen k prohlížení, digitalizáty nepublikovat jakýmkoli způsobem bez písemného souhlasu vlastníka archiválií, platí i pro volná díla (staré mapy). Souhlas přes badatelna@mza.cz. Přepis, zjištění a odkaz smí (13. 11. 2026) |
@@ -45,14 +45,14 @@ Vždy uveďte archiv, fond, signaturu, číslo snímku a trvalý odkaz. Zjiště
 | Volksbund Gräbersuche (hroby vojáků) | Ručně | ano | neřeší | neřeší | ano | Před výsledky chce osobní údaje hledajícího (jméno, adresa, datum narození, e-mail): hledá jen uživatel; do výstupu údaje s citací (25. 11. 2026) |
 | Archivportal-D (archivportal-d.de) | Prohlížeč | ano | neřeší | neřeší | ano | Ochrana Anubis pouští prohlížeč uživatele bez klikání, nástroje ne; jen popisy fondů, archiválie objednat v archivu (25. 11. 2026) |
 | Katalog SLUB Dresden | Ručně | ano | podle licence | podle licence | ano | robots.txt blokuje ClaudeBot, ne Claude-User; licence digitalizátu u titulu (25. 11. 2026) |
-| GenWiki (wiki-de.genealogy.net) | Ručně | ano | neřeší | neřeší | ano | Ochrana Anubis odmítá Claude-User, Claude neotevírá. Hledá uživatel (stránky `Bezirk …`, literatura, Heimatkreis a Ortsbetreuer) (10. 11. 2026) |
+| GenWiki (wiki-de.genealogy.net) | Ručně | ano | neřeší | neřeší | ano | Ochrana Anubis odmítá Claude-User (web AI agenta nechce), Claude neotevírá ani v prohlížeči. Hledá uživatel (stránky `Bezirk …`, literatura, Heimatkreis a Ortsbetreuer) (10. 11. 2026) |
 | Bundesarchiv, Digitales Bildarchiv | Ručně | ano | poplatek | poplatek | ano | Zdarma jen soukromě a na nekomerčním webu do 800 px, publikace s poplatkem (BKMBGebV); robots.txt nemá. Dar Bundesarchivu na Commons je CC BY-SA 3.0 DE (10. 11. 2026) |
 | Bildarchiv Austria (ÖNB, fotky) | Ručně | ano | poplatek | poplatek | ano | Web picturemaxx bez API; snímky objednat podle Tarifordnung ÖNB. Pohlednice ÖNB viz AKON (10. 11. 2026) |
 | Polona (Polská národní knihovna) | Ručně | ano | podle licence | podle licence | ano | Nástrojům odmítá spojení, Claude neotevírá; licence u objektu (10. 11. 2026) |
-| Śląska Biblioteka Cyfrowa | Ručně | ano | podle licence | podle licence | ano | robots.txt zakazuje jen stahování ZIP; hledání jen v prohlížeči; licence u objektu (10. 11. 2026) |
+| Śląska Biblioteka Cyfrowa | Prohlížeč | ano | podle licence | podle licence | ano | robots.txt zakazuje jen stahování ZIP; výsledky hledání jen v prohlížeči (vykresluje je JavaScript); licence u objektu (10. 11. 2026) |
 | Deutsche Digitale Bibliothek (API verze 2) | Nástroj | ano | podle licence | podle licence | ano | Veřejné API bez klíče, metadata CC0. Licence u předmětu (`ddb.py detail`): PDM, CC0, CC BY, CC BY-SA i do placeného výstupu; CC BY-NC jen nevýdělečně; „práva vyhrazena“ jen se souhlasem instituce (9. 11. 2026) |
 | Europeana (API) | Nástroj | ano | podle licence | podle licence | ano | Osobní API klíč zdarma (formulář pro.europeana.eu, Cloudflare vyplní uživatel). Metadata CC0, licence u předmětu (`europeana.py detail`): PDM, CC0, CC BY, CC BY-SA i do placeného výstupu; NC jen nevýdělečně; InC, InC-EDU jen se souhlasem instituce. Web robots.txt zakazuje * hledání a /api/ (9. 11. 2026) |
-| Bildindex der Kunst und Architektur (Foto Marburg) | Ručně | ano | neřeší | souhlas | ano | Ochrana Proof-of-Work, robots.txt pouští jen Google. Fotky Foto Marburg jsou s licencí i v DDB (`ddb.py`), Bildindex jen pro to, co tam chybí (9. 11. 2026) |
+| Bildindex der Kunst und Architektur (Foto Marburg) | Prohlížeč | ano | neřeší | souhlas | ano | Ochrana Proof-of-Work, robots.txt pouští jen Google. Fotky Foto Marburg jsou s licencí i v DDB (`ddb.py`), Bildindex jen pro to, co tam chybí (9. 11. 2026) |
 | Herder-Institut Marburg, Bildarchiv | Ručně | ano | neřeší | souhlas | ano | robots.txt jmenuje Claude-User a zakazuje celý Bildkatalog, ochrana Anubis: hledá jen uživatel. Reprodukce jen pro uvedený účel, předání a publikace jen s písemným souhlasem (od 30 €), uvádět „Herder-Institut, Marburg, Bildarchiv“ (9. 11. 2026) |
 | Obchody a katalogy pohlednic (akpool.de, delcampe.net, ansichtskarten-lexikon.de) | Ručně | ano | neřeší | ne | ano | akpool: robots.txt jmenuje Claude-User a zakazuje hledání i stránky předmětů; delcampe: robots.txt zakazuje všem hledání; lexikon: hledání za Cloudflare. Hledá uživatel; pohlednice jen vodítko (že existuje, rok, pohled), obrázky jsou skeny prodejců s vodoznakem → do výstupu jen zjištění (9. 11. 2026) |
 | Zaniklé obce a objekty (zanikleobce.cz) | Nástroj | ano | neřeší | souhlas | ano | Dobrovolnický portál, příspěvky patří přispěvatelům, licence žádná, web brání kopírování fotek. robots.txt zakazuje všem hledání a adresy s `?` (web přetěžovali roboti), Claude-User nejmenuje: nástroj čte jen mapu a stránky nalezených míst. Fotku nebo text se souhlasem autora přes správce (9. 11. 2026) |
@@ -65,7 +65,7 @@ Vždy uveďte archiv, fond, signaturu, číslo snímku a trvalý odkaz. Zjiště
 | Archeologická mapa ČR (AMČR, Digitální archiv) | Ručně | ano | prohlížet ano | nevýdělečně, s autorem | ano | Data CC BY-NC 4.0: za peníze jen prohlížet a zjištění s citací, data, plány a obrázky nepřebírat. API komerčně jen s předchozí písemnou smlouvou (api.aiscr.cz, 8. 11. 2026) |
 | Území s archeologickými nálezy (NPÚ, `pamatky.py uan`) | Nástroj | ano | ano | ano | ano | Data CC BY-SA 4.0, uveďte „NPÚ, Státní archeologický seznam ČR“ |
 | NPÚ MIS a Carmen (fotky, plány, průzkumy) | Ručně | ne | souhlas | souhlas | ano | robots.txt zakazuje Claude-User celý web (20. 11. 2026), Carmen navíc chrání ověření proti robotům. Fotky a plány jsou dílo NPÚ. Zveřejnit jen se smlouvou, na web nejvýš 200×300 px nebo s vodoznakem, v tisku licence od 1 500 Kč. Kopie k neveřejnému užití se objednává |
-| Národní archiv (Digitální badatelna) | Ručně | ano | neřeší | souhlas | ano | Ověření „nejsem robot“ řešíte vy. Zveřejnit jen se souhlasem |
+| Národní archiv (Digitální badatelna) | Prohlížeč | ano | neřeší | souhlas | ano | Ověření „nejsem robot“ řešíte vy, snímek k přečtení uložíte vy. Zveřejnit jen se souhlasem |
 | Vojenský ústřední archiv (Digitální badatelna, jmenné seznamy odsunu 1946) | Nástroj | ano | neřeší | souhlas | ano | robots.txt nic nezakazuje, badatelský řád VHA (2024) chce při využití citaci archivu, fondu a archiválie. Skeny mají vodoznak archivu, zveřejnění obrázků podmínky neřeší. Stav 6. 12. 2026 |
 | Archiv hl. m. Prahy | Ručně | ano | souhlas | souhlas | ano | Objednávka s účelem, užití zdarma. Na web nejvýš 500 px s vodoznakem. Od 30. 11. 2026 nový katalog s ověřením „jste člověk“: svazek a snímek najdete v prohlížeči, snímky stáhne nástroj |
 | FamilySearch | Ručně | ano | ano, pro klienta | souhlas | ano | Genealog smí bádat pro klienta a předat mu výsledek. Stahovat jen ručně, roboti zakázáni |
@@ -84,7 +84,7 @@ Vždy uveďte archiv, fond, signaturu, číslo snímku a trvalý odkaz. Zjiště
 | ANNO (staré noviny, ÖNB) | Nástroj | ano | ano | ano | ano | Kromě skenů od Googlu |
 | ARES a veřejný rejstřík (Ministerstvo financí, Ministerstvo spravedlnosti) | Nástroj | ano | ano | — | ano | Veřejné API, užívat smí každý, nejvýš 500 dotazů za minutu (8. 11. 2026). Údaje jen informativní. Jména podnikajících fyzických osob a statutárů jsou žijící lidé: do výstupu jen se souhlasem |
 | Kohoutí kříž (kohoutikriz.org) | Ručně | ano | číst ano, texty a mapy ne | nevýdělečně, beze změn | ano | Šumavská německá literatura a mapy Šumavy. Licence CC BY-NC-ND: fakta s citací ano, jejich texty a překlady nepřebírat |
-| Filmová místa (filmovamista.cz, místa natáčení filmů a seriálů) | Ručně | ano | prohlížet ano | ne | ano | Cloudflare pouští jen lidi, ověření „nejsem robot“ řešíte vy. Texty webu CC BY-NC-SA 3.0, záběry patří tvůrcům filmu: do výstupu fakta vlastními slovy (film, rok, scéna, adresa) a odkaz, záběry nepřebírat (8. 11. 2026) |
+| Filmová místa (filmovamista.cz, místa natáčení filmů a seriálů) | Prohlížeč | ano | prohlížet ano | ne | ano | Cloudflare pouští jen prohlížeč, ověření „nejsem robot“ řešíte vy. robots.txt zakazuje jen ClaudeBot a Claude-Web (trénink). Texty webu CC BY-NC-SA 3.0, záběry patří tvůrcům filmu: do výstupu fakta vlastními slovy (film, rok, scéna, adresa) a odkaz, záběry nepřebírat (8. 11. 2026) |
 
 ## Mapy
 | Zdroj | Čtení | Pro sebe | Za peníze | Obrázky | Výsledky | Poznámka |

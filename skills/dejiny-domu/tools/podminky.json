@@ -32,12 +32,12 @@
     "digitalnibadatelna.nacr.cz": {
       "nazev": "Národní archiv (Digitální badatelna)", "dotazy": false, "obrazky": false, "vyrez": "souhlas",
       "proc": "vstupní ověření „jste člověk“; zveřejnit jen se souhlasem",
-      "jinak": "Uživatel snímek uloží v prohlížeči do pracovni/, ty ho přečteš."
+      "jinak": "Stránky čti v prohlížeči uživatele (Claude in Chrome nebo vestavěný prohlížeč Claude desktop, ověření řeší uživatel). Snímek k přečtení uloží uživatel do pracovni/."
     },
     "digi.soalitomerice.cz": {
       "nazev": "SOA Litoměřice (Digitální badatelna)", "dotazy": false, "obrazky": false, "vyrez": "souhlas",
-      "proc": "vstupní ověření, po ~100 rychlých požadavcích blok; zveřejnit jen se souhlasem",
-      "jinak": "Knihu najde uživatel v prohlížeči, snímky pak stáhne soal_zoomify.py z obrázkového serveru (reference/portaly.md)."
+      "proc": "vstupní ověření, po rychlých požadavcích hrozí blok (jiný skill hlásí 25–100 kroků); zveřejnit jen se souhlasem",
+      "jinak": "Knihu najdeš v prohlížeči uživatele (Claude in Chrome nebo vestavěný prohlížeč Claude desktop, ověření řeší uživatel), snímky pak stáhne soal_zoomify.py z obrázkového serveru (reference/portaly.md)."
     },
     "images.soalitomerice.cz": {
       "nazev": "SOA Litoměřice (obrázkový server)", "dotazy": true, "obrazky": true, "vyrez": "souhlas",
@@ -303,7 +303,7 @@
     "www.bildindex.de": {
       "nazev": "Bildindex der Kunst und Architektur (Foto Marburg)", "dotazy": false, "obrazky": false, "vyrez": "souhlas",
       "proc": "ochrana Proof-of-Work proti robotům, robots.txt zakazuje všem kromě Googlu (Claude-User nejmenuje); obrázky Foto Marburg a partnerů s právy u instituce (9. 11. 2026)",
-      "jinak": "Fotky Foto Marburg najde ddb.py (Deutsche Digitale Bibliothek, s licencí, často CC0 nebo CC BY-SA). Bildindex jen když tam něco chybí: hledá uživatel v prohlížeči (nebo Claude in Chrome, ověření řeší uživatel), německý název obce. Obrázek z Bildindexu do výstupu se souhlasem Foto Marburg."
+      "jinak": "Fotky Foto Marburg najde ddb.py (Deutsche Digitale Bibliothek, s licencí, často CC0 nebo CC BY-SA). Bildindex jen když tam něco chybí: hledá uživatel v prohlížeči (nebo ty v prohlížeči uživatele (Claude in Chrome nebo vestavěný prohlížeč Claude desktop), ověření řeší uživatel), německý název obce. Obrázek z Bildindexu do výstupu se souhlasem Foto Marburg."
     },
     "services.dnb.de": {
       "nazev": "Deutsche Nationalbibliothek, katalog (SRU)", "dotazy": true, "obrazky": false, "vyrez": "ne",
@@ -346,7 +346,7 @@
     "sbc.org.pl": {
       "nazev": "Śląska Biblioteka Cyfrowa", "dotazy": false, "obrazky": false, "vyrez": "souhlas",
       "proc": "výsledky hledání vykresluje JavaScript, nástroj by je nepřečetl; robots.txt zakazuje jen stahování ZIP (10. 11. 2026)",
-      "jinak": "Hledá uživatel v prohlížeči (Teschen, Troppau, polský název). Obrázek do výstupu podle licence u objektu."
+      "jinak": "Hledej v prohlížeči uživatele (Claude in Chrome nebo vestavěný prohlížeč Claude desktop) (Teschen, Troppau, polský název). Obrázek do výstupu podle licence u objektu."
     },
     "api.deutsche-digitale-bibliothek.de": {
       "nazev": "Deutsche Digitale Bibliothek, API", "dotazy": true, "obrazky": true, "vyrez": "neresi",
@@ -450,7 +450,7 @@
     "www.filmovamista.cz": {
       "nazev": "Filmová místa (místa natáčení filmů a seriálů)", "dotazy": false, "obrazky": false, "vyrez": "souhlas",
       "proc": "Cloudflare nástrojům vrací 403 a u hledání chce ověření „nejsem robot“ (8. 11. 2026); texty webu CC BY-NC-SA 3.0, záběry patří tvůrcům filmu",
-      "jinak": "Uživatel hledá v prohlížeči (obec i název čtvrti), výsledky a detail místa zkopíruje (Ctrl+A, Ctrl+C), mapu pošle jako screenshot; ty adresu ověříš v RÚIAN. Do výstupu film, rok, scéna a odkaz vlastními slovy, záběr ne."
+      "jinak": "Hledej v prohlížeči uživatele (Claude in Chrome nebo vestavěný prohlížeč Claude desktop, ověření řeší uživatel): obec i název čtvrti, výsledky a detail místa čti jako text stránky; bez prohlížeče hledá uživatel a pošle text (Ctrl+A, Ctrl+C). Adresu ověř v RÚIAN. Do výstupu film, rok, scéna a odkaz vlastními slovy, záběr ne."
     },
     "www.kohoutikriz.org": {
       "nazev": "Kohoutí kříž (JVK)", "dotazy": false, "obrazky": false, "vyrez": "nekomercne",
