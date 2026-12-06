@@ -848,6 +848,16 @@ jména; obec + příjmení ale najde i je (Dějiny obce níže).
 - Kramerius NK ČR (české noviny, ročenky, adresáře): `python3 -I tools/kramerius.py 'text_ocr:"Jan Novák" AND datum_begin:[1900 TO 1910]'`.
   Filtr `datum_begin` bere i čísla periodik (nástroj přidá pole `rok`, které v NK mají jen ona).
   Neveřejné stránky 20. století čti přes DNNT (výše).
+- **Úřední listy**: soudní vyhlášky (dražba = Feilbietung, ve 20. století Zwangsversteigerung; pozůstalost =
+  Verlassenschaft; svolání věřitelů; prohlášení za mrtvého, po roce 1945 „řízení k důkazu smrti“ u obětí války)
+  a výzvy k odvodu uvádějí jméno, obec a **číslo domu** (u dražby i vložku), tedy i sedláky
+  a řemeslníky. V NK: Amtsblatt zur Prager Zeitung (Čechy, 1825–1869 veřejně), Úřední list Brněnských novin (Morava,
+  1897–1910 veřejně, 1920–1921 DNNT), Úřední list Republiky Československé (1923 veřejně), Úřední list Protektorátu
+  (1941–1945 DNNT) a Úřední list Československé republiky (1945–1961 DNNT). Fulltext obce v celém Krameriu ale dá
+  stovky titulů a úřední listy v šumu zapadnou. Proto nejdřív `kramerius.py 'text_ocr:<Obec>' --tituly` (počet stránek
+  po titulech, i německý název a zkomoleniny níže), pak čti jen úřední listy:
+  `kramerius.py 'root_title:"Amtsblatt zur Prager Zeitung" AND text_ocr:<Obec>'`, zúžit `AND text_ocr:Feilbietung`
+  (česky `dražba`). Ke každé zmínce zapiš čp., jméno, datum a druh vyhlášky.
 - **Zkomoleniny z OCR** (`kramerius.py`, `dnnt.py hledej`, i `--knihovna`): server hledá slovo doslova, diakritiku
   ignoruje (Radoškov = Radoskov), neskloňuje. OCR fraktury plete písmena (B→V/N, f→s, n→u, e→c) a v německém tisku
   minulo zkomolené jméno 6–13 % stránek, v jednom hlášeném případě skoro polovinu.
@@ -867,8 +877,9 @@ jména; obec + příjmení ale najde i je (Dějiny obce níže).
   KVK Liberec `--knihovna kvkli`, KK Vysočiny `kkvhb`, JVK České Budějovice `cbvk`, SVK Plzeň `svkpk`
   a MSVK Ostrava `svkos` (`vse` = ČDK i ony). Když nástroj hlásí,
   že knihovny zůstaly neprohledané, nález tam není vyloučený: zopakuj později, nebo hledej ručně.
-- **Regionální noviny obce** (okresní a krajské týdeníky, nejbližší město): NK často nemá všechny ročníky, krajská
-  knihovna může mít víc a veřejně (Reichenberger Zeitung: NK 40 ročníků, Kramerius KVK Liberec 79). Než v titulu
+- **Regionální noviny obce** (okresní a krajské týdeníky, nejbližší město; které obec zmiňují, ukáže `--tituly`):
+  NK často nemá všechny ročníky, krajská knihovna může mít víc a veřejně (Reichenberger Zeitung: NK 40 ročníků,
+  Kramerius KVK Liberec 79). Než v titulu
   začneš hledat, zjisti v **Souborném katalogu ČR** (aleph.nkp.cz, báze SKC; periodikum `wtl=<název> and wtp=se`),
   které knihovny ho mají a v části „Digitalizace“, kdo ho digitalizoval. Jen jednotlivé dotazy (robots.txt katalog
   robotům nedoporučuje), knihovny.cz nástroje odmítá. Panel NDK tomu nevěř: šedé roky v přehledu ročníků jsou jen
