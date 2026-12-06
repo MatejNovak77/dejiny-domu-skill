@@ -15,6 +15,7 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS)
 from platnost import bez_brany, chyba_odkazu, chyba_odpovedi, chyba_polohy, chyba_vyrezu, chyby_adres_domu, cislo_domu, neverejne_fotky, rozmery_obrazku, norm_answer, proc_neprolinat, skupiny_map, slugify, vyhrady  # noqa: E402
+from platnost import nacti_domy, nacti_json  # noqa: E402
 ROOT = os.path.dirname(TOOLS)
 if not os.path.exists(os.path.join(ROOT, "data", "STAV.md")):   # spuštěno ze složky skillu: data projektu tam nejsou, zápis by šel do skillu
     sys.exit(f"{os.path.basename(__file__)}: {ROOT} není složka projektu (chybí data/STAV.md). "
@@ -32,11 +33,10 @@ KINDS = {"N": "křest / narození", "O": "sňatek", "Z": "úmrtí", "I": "rejst�
 
 
 def jload(name, default):
-    path = os.path.join(DATA, name)
-    if not os.path.exists(path):
-        return default
-    with open(path, encoding="utf-8-sig") as f:
-        return json.load(f)
+    data, chyba = nacti_json(os.path.join(DATA, name), default)
+    if chyba:
+        sys.exit(chyba)
+    return data
 
 
 JMENO_OBRAZKU = re.compile(r"\w[\w.-]*")   # klíč = jméno souboru ve vyrezy/ a zdroje/; žádné lomítko ani ../
@@ -69,11 +69,12 @@ def over_data(OBEC, D, maps_cfg):
 
 
 def load_houses():
-    ns = {}
     try:
-        exec(open(os.path.join(DATA, "domy.py"), encoding="utf-8-sig").read(), ns)
+        ns, chyba = nacti_domy(os.path.join(DATA, "domy.py"))
     except OSError as e:
         sys.exit(f"CHYBA: data/domy.py nejde načíst ({e.strerror}) – spouštěj z kořene projektu: python3 -I tools/export_web.py")
+    if chyba:
+        sys.exit(chyba)
     for name, default in (("OBEC", {}), ("OBEC_UDALOSTI", []), ("D", {}), ("ISSUES", [])):
         ns.setdefault(name, default)
     return ns

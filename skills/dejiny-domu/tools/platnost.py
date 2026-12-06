@@ -1,8 +1,9 @@
 """Společná pravidla platnosti dat pro kontrola.py a export_web.py (ať obě řeknou totéž).
 
-Jen funkce, nic nespouští. Každá vrací text chyby, nebo None, když je hodnota v pořádku.
+Jen funkce, nic nespouští. Každá vrací text chyby, nebo None, když je hodnota v pořádku; načtení dat (nacti_*)
+vrací dvojici (data, text chyby).
 """
-import datetime, math, os, re, unicodedata
+import datetime, json, math, os, re, traceback, unicodedata
 
 BEZPECNY_ODKAZ = re.compile(r"(?i)https?://|/(?!/)|#")   # začátek: web, stránka vlastního webu, kotva
 
@@ -207,3 +208,108 @@ def obraceny_interval(od, do):
     """Obě meze jsou holé letopočty a začátek je po konci (1900 → 1800). Nejisté meze („?“, „asi 1800“) nechá být."""
     od, do = str(od or "").strip(), str(do or "").strip()
     return bool(re.fullmatch(r"\d{4}", od) and re.fullmatch(r"\d{4}", do) and int(od) > int(do))
+
+
+# Načtení datových souborů. Rozbitý soubor ohlásí místo (soubor, řádek, sloupec, ukázka řádku) česky,
+# ať chybu opraví i člověk bez programování. Vrací (data, None), nebo (None, text chyby); chybějící soubor JSON
+# vrátí default, chybějící domy.py vyhodí OSError (volající ví, jak radit).
+
+PREKLADY_CHYB = [   # (začátek anglické zprávy Pythonu nebo modulu json, česky)
+    ("Expecting ',' delimiter", "chybí čárka mezi položkami"),
+    ("Expecting ':' delimiter", "chybí dvojtečka za názvem klíče"),
+    ("Expecting property name enclosed in double quotes", "čekám název klíče v dvojitých uvozovkách (nebo je před } čárka navíc)"),
+    ("Expecting value", "chybí hodnota (nebo je před ] či } čárka navíc)"),
+    ("Unterminated string", "neuzavřené uvozovky"),
+    ("unterminated string", "neuzavřené uvozovky"),
+    ("unterminated triple-quoted string", "neuzavřené trojité uvozovky"),
+    ("Invalid control character", "v textu je zalomení řádku nebo tabulátor – v JSON ho zapiš jako \\n"),
+    ("Invalid \\escape", "neplatné zpětné lomítko – v textu ho zapiš jako \\\\"),
+    ("Extra data", "za koncem dat je ještě další text"),
+    ("Illegal trailing comma", "čárka navíc před ] nebo }"),
+    ("invalid syntax. Perhaps you forgot a comma?", "chybí čárka mezi položkami"),
+    ("unexpected indent", "odsazení navíc"),
+    ("unindent does not match", "odsazení nesedí s řádky nad ním"),
+    ("unmatched", "závorka navíc"),
+    ("closing parenthesis", "závorky k sobě nesedí"),
+    ("was never closed", "závorka se nikde nezavírá"),
+    ("invalid character", "neplatný znak (třeba typografické uvozovky „“ místo \"\")"),
+    ("name '", "neznámé jméno – nechybí kolem textu uvozovky?"),
+    ("not UTF-8", "soubor není v kódování UTF-8 – ulož ho jako UTF-8"),
+]
+
+
+def _cesky(zprava):
+    return next((cs for en, cs in PREKLADY_CHYB if en in zprava), "chyba zápisu")
+
+
+def _misto(cesta):
+    return "/".join(cesta.replace("\\", "/").split("/")[-2:])    # data/domy.py
+
+
+def hlaska_chyby_souboru(cesta, text, radek, sloupec, zprava):
+    """Hláška o rozbitém souboru: kde, česky co, původní zpráva (pro Clauda) a řádek se stříškou pod sloupcem."""
+    hl = f"CHYBA: {_misto(cesta)} nejde načíst – řádek {radek}" + (f", sloupec {sloupec}" if sloupec else "") \
+        + f": {_cesky(zprava)} ({zprava})"
+    radky = text.splitlines()
+    if 1 <= radek <= len(radky):
+        if radek > 1:    # chybějící čárka nebo uvozovka bývá na konci předchozího řádku, chyba se ukáže až na dalším
+            hl += f"\n  {radek - 1:>5} | {_vystrih(radky[radek - 2], len(radky[radek - 2]) + 1)[0]}"   # konec řádku
+        r, s = _vystrih(radky[radek - 1], sloupec or 1)
+        hl += f"\n  {radek:>5} | {r}"
+        if sloupec:
+            hl += f"\n  {'':>5} | {' ' * (s - 1)}^"
+    return hl + "\nOprav to místo v souboru a spusť nástroj znovu."
+
+
+def _vystrih(r, s, sirka=100):
+    """Dlouhý řádek (popis, text události) zkrátí na okolí sloupce s; vrátí text a sloupec v něm."""
+    r = r.replace("\t", " ")
+    s = max(1, min(s, len(r) + 1))
+    if len(r) <= sirka:
+        return r, s
+    od = max(0, min(s - sirka // 2, len(r) - sirka))
+    return ("…" if od else "") + r[od:od + sirka] + ("…" if od + sirka < len(r) else ""), s - od + (1 if od else 0)
+
+
+def _precti_text(cesta):
+    with open(cesta, "rb") as f:
+        raw = f.read()
+    try:
+        return raw.decode("utf-8-sig"), None
+    except UnicodeDecodeError as e:
+        radek = raw.count(b"\n", 0, e.start) + 1
+        sloupec = e.start - (raw.rfind(b"\n", 0, e.start) + 1) + 1
+        text = raw.decode("utf-8", errors="replace")
+        return None, hlaska_chyby_souboru(cesta, text, radek, sloupec, f"not UTF-8: {e.reason}")
+
+
+def nacti_json(cesta, default):
+    """Datový soubor JSON (data/*.json)."""
+    if not os.path.exists(cesta):
+        return default, None
+    text, chyba = _precti_text(cesta)
+    if chyba:
+        return None, chyba
+    try:
+        return json.loads(text), None
+    except json.JSONDecodeError as e:
+        return None, hlaska_chyby_souboru(cesta, text, e.lineno, e.colno, e.msg)
+
+
+def nacti_domy(cesta):
+    """data/domy.py – spustí ho (exec) a vrátí jeho jmenný prostor (OBEC, OBEC_UDALOSTI, D, ISSUES)."""
+    text, chyba = _precti_text(cesta)
+    if chyba:
+        return None, chyba
+    ns = {}
+    try:
+        exec(compile(text, cesta, "exec"), ns)
+    except SyntaxError as e:            # i IndentationError
+        return None, hlaska_chyby_souboru(cesta, text, e.lineno or 0, e.offset, e.msg)
+    except Exception as e:  # noqa: BLE001 – za běhu (NameError u textu bez uvozovek, TypeError…)
+        ramce = [r for r in traceback.extract_tb(e.__traceback__) if r.filename == cesta]
+        radek = ramce[-1].lineno if ramce else 0
+        colno = getattr(ramce[-1], "colno", None) if ramce else None   # od Pythonu 3.11, počítá od 0
+        return None, hlaska_chyby_souboru(cesta, text, radek, None if colno is None else colno + 1,
+                                          f"{type(e).__name__}: {e}")
+    return ns, None
