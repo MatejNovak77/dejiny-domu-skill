@@ -1,5 +1,5 @@
 """Staré mapy z Archivu ČÚZK (ags.cuzk.gov.cz/archiv) bez prohlížeče: stabilní katastr, indikační skici, pozemkový katastr,
-seznam leteckých měřických snímků.
+letecké měřické snímky (seznam a pracovní náhledy).
 
 Archiv ČÚZK je webová aplikace nad službami ArcGIS. Token pro ně vydává veřejná služba ČÚZK (stejně jako v aplikaci),
 nástroj si ho obstará sám a uloží na hodinu do pracovni/.cuzk_token.
@@ -39,9 +39,10 @@ Použití (z kořene projektu):
       otisky katastrálních map (města často 1 : 1000, stav 1. pol. 20. stol.), mapa evidence nemovitostí, mapa
       kultur, Státní mapa 1 : 5000 (víc vydání), Základní a vojenské mapy. U podrobných map najde id rastrů
       ve službě nonstable pro export (rastry se jmenují jinak než klad, proto hledání podle části názvu).
-  cuzk_archiv.py lms "Horní Lhota 12" | lat,lon
-      které ročníky leteckých měřických snímků z 30.–60. let (armáda, © MO ČR) místo pokrývají – jen seznam.
-      Snímky si uživatel prohlédne v aplikaci Archiv ČÚZK; soubor je placený a jen pro vlastní potřebu (podminky.md).
+  cuzk_archiv.py lms "Horní Lhota 12" | lat,lon [--nahled]
+      které ročníky leteckých měřických snímků z 30.–60. let (armáda, © MO ČR) místo pokrývají. S --nahled uloží
+      z každého ročníku výřez ±400 m (800 px) do pracovni/lms/ ke čtení: snímek s místem nejblíž středu, okraj filmu
+      přeskočí. Soubor snímku je placený a jen pro vlastní potřebu: náhled do PDF ani na web ne (podminky.md).
 Ber ohled na server: stahuj jen listy a výřezy, které čteš. Výsledek ulož do dokumentů a dál vyrez.py + mapy.json.
 """
 import glob, json, math, os, re, shutil, subprocess, sys, time, urllib.parse, urllib.request
@@ -233,20 +234,25 @@ BILA = 245         # jas, od kterého je pixel „bílý“
 PRAZDNY_PODIL = .98   # podíl bílých pixelů, od kterého je obrázek prázdný (vrstva místo nepokrývá)
 
 
-def prazdny(img):
-    """Je obrázek (JPEG z exportu) skoro celý bílý? Bez knihovny Pillow nepozná – vrátí False."""
+def podil_jasu(img, od, do=256):
+    """Podíl pixelů JPEGu s jasem od–do (0–255). Bez knihovny Pillow nebo u ne-obrázku vrátí 0."""
     try:
         import io
         from PIL import Image
     except ImportError:
-        return False
+        return 0
     try:
         sedy = Image.open(io.BytesIO(img)).convert("L")
     except OSError:
-        return False   # není obrázek – save_jpeg vypíše, co server poslal
+        return 0   # není obrázek – save_jpeg vypíše, co server poslal
     sedy.thumbnail((300, 300))
     hist = sedy.histogram()
-    return sum(hist[BILA:]) / max(1, sum(hist)) >= PRAZDNY_PODIL
+    return sum(hist[od:do]) / max(1, sum(hist))
+
+
+def prazdny(img):
+    """Je obrázek (JPEG z exportu) skoro celý bílý (vrstva místo nepokrývá)?"""
+    return podil_jasu(img, BILA) >= PRAZDNY_PODIL
 
 
 def obalka(bbox):
@@ -340,20 +346,61 @@ def adresy(bbox, px, out):
     print(f"{cil} – modře dnešní čísla domů (pracovní obrázek; vrstva sedí na dnešní mapu zpravidla do pár metrů)")
 
 
-def lms(m):
-    """Ročníky leteckých měřických snímků nad místem (katalog, žádné obrázky)."""
+LMS = "LMS_1930_40_50_60s/ImageServer"
+LMS_POLOMER = 400   # m; snímky jsou usazené jen přibližně, ves bývá 100–150 m mimo střed (Lniště 1949–1966)
+LMS_PX = 800
+CERNA, OKRAJ_PODIL = 20, .3   # víc než 30 % černých pixelů = okraj filmu (rámeček, počítadlo), ne krajina
+
+
+def od_stredu(geometrie, x, y):
+    """Vzdálenost bodu od středu snímku v šířkách snímku: u okraje bývá místo mimo film nebo zkreslené."""
+    body = geometrie["rings"][0]
+    xs, ys = [p[0] for p in body], [p[1] for p in body]
+    sirka = max(1, max(xs) - min(xs))
+    return math.hypot((max(xs) + min(xs)) / 2 - x, (max(ys) + min(ys)) / 2 - y) / sirka
+
+
+def lms_nahled(snimky, x, y, slozka):
+    """Z každého ročníku jeden náhled kolem místa: snímek s místem nejblíž středu, okraj filmu přeskočí."""
+    os.makedirs(slozka, exist_ok=True)
+    r = LMS_POLOMER
+    for rok, rada in sorted(snimky.items()):
+        for snimek in sorted(rada, key=lambda s: od_stredu(s["geometry"], x, y))[:2]:   # 2. pokus, když 1. je okraj filmu
+            img = archiv(f"{LMS}/exportImage", {
+                "f": "image", "bbox": f"{x - r:.1f},{y - r:.1f},{x + r:.1f},{y + r:.1f}", "bboxSR": 5514,
+                "imageSR": 5514, "size": f"{LMS_PX},{LMS_PX}", "format": "jpg",
+                "mosaicRule": json.dumps({"mosaicMethod": "esriMosaicLockRaster",
+                                          "lockRasterIds": [snimek["attributes"]["OBJECTID"]]})}, binary=True)
+            if podil_jasu(img, 0, CERNA) < OKRAJ_PODIL:
+                out = os.path.join(slozka, f"lms_{rok}_{snimek['attributes']['Name']}.jpg")
+                save_jpeg(img, out)
+                print(f"{rok}: {out}")
+                break
+        else:
+            print(f"{rok}: místo jen na okraji filmu, náhled neuložen (ročník v aplikaci: {REFERER}?start=lms)")
+    print("Náhledy jen ke čtení (pracovni/, do PDF ani na web ne). Prohlédni každý: některý ročník ukáže jiné místo, "
+          "porovnávej podle návsi a cest, ne podle středu obrázku.")
+
+
+def lms(m, nahled=False):
+    """Ročníky leteckých měřických snímků nad místem; s nahled i pracovní výřezy kolem místa."""
     x, y = mista.sjtsk(*mista.stred(m))
-    d = archiv("LMS_1930_40_50_60s/ImageServer/query", {
+    d = archiv(f"{LMS}/query", {
         "geometry": json.dumps({"x": x, "y": y, "spatialReference": {"wkid": 5514}}), "geometryType": "esriGeometryPoint",
-        "spatialRel": "esriSpatialRelIntersects", "outFields": "Name", "returnGeometry": "false", "f": "json"})
+        "spatialRel": "esriSpatialRelIntersects", "outFields": "OBJECTID,Name", "returnGeometry": str(nahled).lower(),
+        "f": "json"})
     rocniky = {}
     for f in d.get("features", []):   # Name = mise.rok.řada.snímek, např. WMSA08.1949.TSVI81.04066
-        rocniky.setdefault(f["attributes"]["Name"].split(".")[1], []).append(f["attributes"]["Name"])
+        rocniky.setdefault(f["attributes"]["Name"].split(".")[1], []).append(f)
     if not rocniky:
         return print("letecké měřické snímky: místo nepokrývají")
-    for rok, snimky in sorted(rocniky.items()):
-        print(f"{rok}: {len(snimky)}× ({', '.join(sorted(snimky)[:3])}{', …' if len(snimky) > 3 else ''})")
-    print(f"Prohlédni v aplikaci: {REFERER}?start=lms (snímky jen prohlížet a popsat, výřez do výstupu ne)")
+    for rok, rada in sorted(rocniky.items()):
+        jmena = sorted(f["attributes"]["Name"] for f in rada)
+        print(f"{rok}: {len(jmena)}× ({', '.join(jmena[:3])}{', …' if len(jmena) > 3 else ''})")
+    if nahled:
+        return lms_nahled(rocniky, x, y, os.path.join(ROOT, "pracovni", "lms"))
+    print(f"Prohlédni v aplikaci: {REFERER}?start=lms, nebo náhledy: lms <místo> --nahled "
+          "(snímky jen prohlížet a popsat, výřez do výstupu ne)")
 
 
 # vrstva kladu → (popis, jak z atributů poskládat části názvů rastrů ve službě nonstable)
@@ -416,6 +463,6 @@ if __name__ == "__main__":
     elif len(a) >= 2 and a[0] == "rady":
         rady(a[1])
     elif len(a) >= 2 and a[0] == "lms":
-        lms(a[1])
+        lms(a[1], "--nahled" in a[2:])
     else:
         sys.exit(__doc__)

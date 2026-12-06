@@ -1234,6 +1234,38 @@ for n in ("D6-1_Trhove_Sviny_9-1_1953", "B2_a_6C_570-1_1", "BUD286018270A01A"):
             "https://ags.cuzk.gov.cz/archiv/"])
 
 
+class TestCuzkLms(Projekt):
+    """cuzk_archiv.py lms --nahled bez sítě: katalog a export snímků jsou podvržené."""
+
+    def test_snimek_nejblize_stredu_a_okraj_filmu_preskoci(self):
+        p = subprocess.run([sys.executable, "-I", "-X", "utf8", "-c", """
+import io, json, sys; sys.path.insert(0, 'tools'); import cuzk_archiv
+from PIL import Image
+def jpeg(jas):
+    b = io.BytesIO(); Image.new("L", (10, 10), jas).save(b, "JPEG"); return b.getvalue()
+def ctverec(cx, oid, rok):   # snímek 1000 m široký se středem v cx
+    return {"attributes": {"OBJECTID": oid, "Name": f"M.{rok}.R.{oid}"},
+            "geometry": {"rings": [[[cx - 500, -500], [cx + 500, -500], [cx + 500, 500], [cx - 500, 500]]]}}
+cuzk_archiv.mista.stred = lambda m: (49.0, 15.0)
+cuzk_archiv.mista.sjtsk = lambda lat, lon: (0.0, 0.0)
+CERNY = {2}   # snímek 2 má místo jen na okraji filmu
+def archiv(cesta, params, binary=False):
+    if cesta.endswith("query"):
+        return {"features": [ctverec(400, 1, 1949), ctverec(100, 2, 1952), ctverec(300, 3, 1952),
+                             ctverec(450, 4, 1966)]}
+    oid = json.loads(params["mosaicRule"])["lockRasterIds"][0]
+    print("export", oid)
+    return jpeg(0 if oid in CERNY else 128)
+cuzk_archiv.archiv = archiv
+cuzk_archiv.lms("x", nahled=True)
+"""], cwd=self.root, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(re.findall(r"export (\d)", p.stdout), ["1", "2", "3", "4"])   # 1952: nejdřív bližší 2, pak 3
+        ulozene = sorted(os.listdir(os.path.join(self.root, "pracovni", "lms")))
+        self.assertEqual(ulozene, ["lms_1949_M.1949.R.1.jpg", "lms_1952_M.1952.R.3.jpg", "lms_1966_M.1966.R.4.jpg"])
+        self.assertIn("do PDF ani na web ne", p.stdout)
+
+
 class TestOrtofota(Projekt):
     """ortofota.py serie bez sítě: služby ČÚZK a krajů, RÚIAN i volání vyrez.py a zapis.py jsou nahrazené.
     Snímek = JPEG doplněný nulami nad práh prázdného obrázku, prázdný = holý JPEG."""

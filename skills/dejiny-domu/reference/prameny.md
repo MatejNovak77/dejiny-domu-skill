@@ -302,8 +302,10 @@ Archiv ČÚZK je na https://ags.cuzk.gov.cz/archiv/ (staré archivnimapy.cuzk.cz
   základy zbořených stavení, zaniklé úvozové cesty, meze a plužiny, hráze vypuštěných rybníků, haldy, i pod lesem.
   Porovnej s PK a stabilním katastrem: stopa, která sedí na zaniklou stavbu nebo cestu ze staré mapy, je nález.
   Světlo je od severozápadu, hrany ve stejném směru zmizí. CC BY 4.0, **smí do PDF i na web** („ČÚZK, DMR 5G“).
-- **Letecké měřické snímky** (armáda, 30.–60. léta): `cuzk_archiv.py lms "Osada čp"` vypíše ročníky nad domem
-  (třeba 1949, 1952, 1957, 1961). Snímky si uživatel prohlédne v aplikaci Archiv ČÚZK (`?start=lms`). Co hledat:
+- **Letecké měřické snímky** (armáda, 30.–60. léta): `cuzk_archiv.py lms "Osada čp" --nahled` vypíše ročníky nad domem
+  (třeba 1949, 1952, 1957, 1961) a z každého uloží pracovní náhled do `pracovni/lms/`. Prohlédni je sám, uživatel
+  aplikaci Archiv ČÚZK (`?start=lms`) potřebuje jen na detail. Některý ročník ukáže jiné místo nebo jen okraj filmu:
+  takový vynech a neber ho jako doklad, že tam nic nestálo. Co hledat:
   kdy přibyla nebo zmizela stavba ve dvoře, sady, a hlavně **kolektivizaci** – úzké pásy polí soukromníků proti
   velkým lánům JZD o pár let později. Ročníky jsou usazené jen přibližně, proti sobě se posouvají o desítky až stovky
   metrů: porovnávej podle návsi a cest, ne podle souřadnic. Do textu napiš, co je na snímku vidět, s citací
