@@ -1,4 +1,4 @@
-"""Testy kramerius.py: autoři z MODS a konec ochrany díla, překlad dotazu pro ČDK. Bez internetu."""
+"""Testy kramerius.py: autoři z MODS a konec ochrany díla, překlad dotazu pro ČDK, licence po stránkách. Bez internetu."""
 import contextlib, io, json, os, sys, time, unittest, urllib.error
 
 TOOLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "dejiny-domu", "tools")
@@ -110,6 +110,25 @@ class JinaKnihovnaTest(unittest.TestCase):
                      (kramerius.NK_API, 403), (KVK + f"items/{pid}/ocr/text", "Gablonz am Neisse".encode())])
         _, out, _ = self.spust(kramerius.text, pid, "Gablonz")
         self.assertIn("1 nálezů", out)
+
+    def test_stranky_verejne_v_neverejne_knize(self):   # kniha bez licence, strany „public“ (KVK Liberec)
+        kniha = "uuid:00000000-0000-0000-0000-00000000000a"
+        strany = [{"pid": f"uuid:p{i}", "page.number": str(i + 1), "rels_ext_index.sort": i,
+                   "own_parent.pid": kniha, "own_parent.title": "Seznam požárů"} for i in (0, 1, 2, 5)]
+        pocty = {"response": {"numFound": 6}, "facet_counts": {"facet_queries": {kramerius.VEREJNE: 4, kramerius.DNNT: 0}}}
+        self.nahrad([(KVK + "search?q=root.pid%3A%22" + kniha.replace(":", "%3A") + "%22+AND+model%3Apage&rows=0", pocty),
+                     (KVK, {"response": {"docs": strany}})])
+        kramerius.najdi_pid, puvodni = (lambda pid, fl: (KVK, {"pid": kniha, "root.pid": kniha})), kramerius.najdi_pid
+        self.addCleanup(setattr, kramerius, "najdi_pid", puvodni)
+        _, out, _ = self.spust(kramerius.stranky, kniha)
+        self.assertIn("stran 6: veřejných 4, po přihlášení na ndk.cz (DNNT) 0, jen v knihovně 2", out)
+        self.assertIn("Seznam požárů: s. 1–3, 6", out)
+        self.assertIn(f"root.pid:\"{kniha}\" AND text_ocr:Slovo' 50 --knihovna kvkli", out)
+
+    def test_rozsahy_dvakrat_naskenovany_dil(self):   # page.index se opakuje, pořadí dává rels_ext_index.sort
+        strany = [{"page.number": n, "rels_ext_index.sort": i, "page.index": i % 2 + 1, "own_parent.pid": "d",
+                   "own_parent.title": "Kniha"} for i, n in enumerate(["1", "2", "1", "2"])]
+        self.assertEqual(kramerius.rozsahy(strany), [("Kniha", [("1", "2")])])
 
     def test_trvaly_odkaz(self):
         self.assertEqual(kramerius.trvaly_odkaz(KVK, "uuid:x"), "https://kramerius.kvkli.cz/uuid/uuid:x")

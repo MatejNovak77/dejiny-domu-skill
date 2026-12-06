@@ -16,6 +16,10 @@ Použití:
       svkpk (SVK Plzeň) a svkos (MSVK Ostrava) se ptají přímo; vse = ČDK i ony.
   kramerius.py text <pid> ['regulární výraz']
       OCR text veřejné stránky (z kterékoli knihovny; má-li ji NK, z NK přímo); s výrazem jen okolí nálezů (±300 znaků).
+  kramerius.py stranky <uuid> [--pid]
+      licence po stránkách: kolik stran knihy (dílu, čísla periodika; u stránky celé knihy) je veřejných, po přihlášení (DNNT) a jen v knihovně,
+      a které strany jsou veřejné; --pid ke každé veřejné straně pid pro `text`. Neveřejná kniha mívá veřejné díly
+      nebo strany (KVK Liberec: kniha „private“, všech 151 stran „public“; 6. 12. 2026).
   kramerius.py autori <uuid>
       autoři díla z katalogu (MODS přes ČDK) s roky narození a úmrtí a konec ochrany: 1. 1. roku úmrtí
       posledního autora + 71. Licence „public“ v ČDK NEZNAMENÁ volné dílo (plán Olomouce 1946: „public“,
@@ -247,6 +251,67 @@ def autori(pid):
     print("Katalog bývá neúplný (kreslič, spoluautor mapy): projdi i titulní list nebo tiráž.")
 
 
+VEREJNE = "licenses.facet:public"
+DNNT = f"licenses.facet:(dnnto OR dnntonline) AND -{VEREJNE}"   # čitelné po přihlášení na ndk.cz
+MAX_STRAN = 3000   # víc má jen periodikum: všechny strany vypíše jen pro jeho číslo
+
+
+def poradi(x):
+    """Pořadí strany v knize: díl, pak pořadí v dílu. page.index se opakuje, když je díl naskenovaný dvakrát
+    (KVK Liberec, 6. 12. 2026), rels_ext_index.sort ne."""
+    return x.get("own_parent.pid") or "", x.get("rels_ext_index.sort", -1)
+
+
+def rozsahy(stranky):
+    """Veřejné strany po dílech jako souvislé úseky: [(název dílu, [(první, poslední)])]."""
+    dily = {}
+    for x in sorted(stranky, key=poradi):
+        useky = dily.setdefault(x.get("own_parent.pid"), (x.get("own_parent.title") or "?", []))[1]
+        if useky and poradi(x)[1] == poradi(useky[-1][1])[1] + 1:
+            useky[-1][1] = x
+        else:
+            useky.append([x, x])
+    return [(nazev, [(a.get("page.number") or "?", b.get("page.number") or "?") for a, b in useky])
+            for nazev, useky in dily.values()]
+
+
+def stranky(pid, s_pid=False):
+    api, x = najdi_pid(pid, "pid,root.pid,root.title,model,date.str,licenses,cdk.collection")
+    if not api:
+        sys.exit(f"{pid} v České digitální knihovně ani v {', '.join(MIMO_CDK)} není")
+    koren = x.get("root.pid") or pid
+    if x.get("model") == "page":   # stránka z hledání: počítat celou knihu
+        pid, x = koren, zaznam(api, koren, "pid,root.pid,root.title,date.str,licenses,cdk.collection") or x
+    # díl nebo číslo periodika: jen jeho strany (ČDK neumí hvězdičku na začátku, pid_paths:*uuid* = HTTP 500)
+    q = f'{"root.pid" if pid == koren else "own_parent.pid"}:"{pid}" AND model:page'
+    p = {"q": q, "rows": "0", "facet": "true", "facet.query": [VEREJNE, DNNT]}
+    d = json.loads(get(api + "search?" + urllib.parse.urlencode(p, doseq=True)))
+    celkem, fq = d["response"]["numFound"], d["facet_counts"]["facet_queries"]
+    verejne, dnnt = fq[VEREJNE], fq[DNNT]
+    print(f"{x.get('root.title')} ({x.get('date.str') or '?'}), {pid}, knihovna {','.join(x.get('cdk.collection') or [])}, "
+          f"licence záznamu {','.join(x.get('licenses') or []) or '– (neveřejný)'}")
+    if not celkem:
+        sys.exit(f"{pid}: přímo pod ním žádné strany nejsou – zadej uuid knihy, dílu nebo čísla periodika (ne ročníku)")
+    print(f"stran {celkem}: veřejných {verejne}, po přihlášení na ndk.cz (DNNT) {dnnt}, jen v knihovně {celkem - verejne - dnnt}")
+    if verejne < celkem:
+        kod = next((k for k, (a, _) in MIMO_CDK.items() if a == api), (x.get("cdk.collection") or ["vse"])[0])
+        print(f"Neveřejné strany se slovem (čísla stran uživateli do knihovny; DNNT čtecí list z dnnt.py): kramerius.py "
+              f"'root.pid:\"{koren}\" AND text_ocr:Slovo' 50 --knihovna {kod}")
+    if not verejne:
+        return
+    p = {"q": f"{q} AND {VEREJNE}", "fl": "pid,page.number,rels_ext_index.sort,own_parent.pid,own_parent.title", "rows": MAX_STRAN}
+    docs = json.loads(get(api + "search?" + urllib.parse.urlencode(p)))["response"]["docs"]
+    print("Veřejné strany (text: kramerius.py text <pid>; obrázek až po kramerius.py autori):")
+    if s_pid:
+        for x in sorted(docs, key=poradi):
+            print(f"  {x.get('own_parent.title') or '?'} | s. {x.get('page.number') or '?'} | {x['pid']}")
+    else:
+        for nazev, useky in rozsahy(docs):
+            print(f"  {nazev}: s. " + ", ".join(a if a == b else f"{a}–{b}" for a, b in useky))
+    if verejne > len(docs):
+        print(f"Vypsáno {len(docs)} z {verejne}: zadej uuid čísla periodika.")
+
+
 def trvaly_odkaz(api, pid):
     return next((odkaz for a, odkaz in MIMO_CDK.values() if a == api), CDK_ODKAZ) + pid
 
@@ -254,10 +319,12 @@ def trvaly_odkaz(api, pid):
 def main(a):
     if not a or a[0] in ("-h", "--help"):
         sys.exit(__doc__)
-    if a[0] in ("text", "autori"):
+    if a[0] in ("text", "autori", "stranky"):
         if len(a) < 2 or not PID.fullmatch(a[1]):
             sys.exit(f"{a[0]}: zadej pid ve tvaru uuid:xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")
-        if a[0] == "text":
+        if a[0] == "stranky":
+            stranky(a[1], "--pid" in a[2:])
+        elif a[0] == "text":
             text(a[1], a[2] if len(a) > 2 else None)
         else:
             autori(a[1])
