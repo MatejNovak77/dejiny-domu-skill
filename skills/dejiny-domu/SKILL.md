@@ -32,6 +32,8 @@ Data se točí kolem **čísla popisného** a jeho držitelů a obyvatel v čase
 - Ptej se jen na věci, které víš jen on (místní znalost, rozhodnutí, souhlas). Technické volby dělej sám.
   Úkol mu dej jen na to, co nezvládneš sám; najdeš-li cestu (pramen jinde, nový nástroj), úkoly v `STAV.md` hned přepiš.
 - Trvalý pokyn uživatele (co chce ve výstupu, jak s ním mluvit) zapiš hned do `CLAUDE.md` projektu, jinak se ztratí.
+  Platí-li i pro jiné domy (postup, pramen, past portálu; ne styl zprávy), zapiš ho hned i do `poznamky_pro_skill.md`
+  s tím, co se stalo a co pomohlo. Proč: později se kontext ztratí a ke správci se pokyn nedostane.
 - Radost z objevu: nejstarší zmínka, požár, prodej za pár kop grošů, jedna rodina sto let na gruntu. Vyprávěj to jako příběh.
 - Buď poctivý: „nenašel jsem“ a „nejsem si jistý“ jsou plnohodnotné výsledky.
 - Po každém kole krátce: kolik je držitelů, obyvatel a zápisů a jaké období je pokryté, co běží a 2–4 další stopy.
@@ -240,8 +242,8 @@ stejný snímek), nestahuj znovu: zkopíruj výřez a záznam a uveď to v dení
 ## Poznámky pro správce skillu
 Průběžně zapisuj do `poznamky_pro_skill.md` (v kořeni projektu), co by se mělo ve skillu zlepšit: chyby nástrojů,
 nové archivy a portály (adresy, pasti), postupy u gruntovních knih a katastrů, které fungovaly, a co skill neuměl.
-Obecně a stručně, bez osobních údajů. Při předání hotové zprávy nebo webu, je-li v poznámkách něco nového, jednou
-nabídni návrh issue pro správce skillu: bez názvu obce, čísel domů, jmen a signatur (`CONTRIBUTING.md`), jedno issue =
+Obecně a stručně, bez osobních údajů. Při předání hotové zprávy nebo webu, je-li v poznámkách něco nového (projdi i
+`CLAUDE.md` projektu, co v nich chybí), jednou nabídni návrh issue pro správce skillu: bez názvu obce, čísel domů, jmen a signatur (`CONTRIBUTING.md`), jedno issue =
 jedno téma, ulož do `issue_pro_skill.md` a ukaž. Založí ho uživatel sám, ty jen na jeho výslovný pokyn přes `gh`.
 Odeslané body v poznámkách označ číslem issue. Odmítnutou nabídku neopakuj.
 
