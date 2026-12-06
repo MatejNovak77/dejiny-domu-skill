@@ -192,6 +192,10 @@ majetek zkonfiskovaly a stát ho přidělil novým obyvatelům. Úřady se děli
   bývají nezpracované, ptej se v archivu. Úřadovna OsÚ a FNO pro Liberecko, Ústecko a Brno v NARP chybí (11/2026; NPF má pobočku Teplice a Brno):
   pak MNV a ONV, které konfiskaci a příděl taky řešily (`narp.py "Obec"` → „Místní národní výbor …“ od 1945),
   a osidlovací komise okresu (Rumburk, Děčín, Kaplice…). Stejnojmenné obce mají MNV v různých archivech (Levín 3×).
+- **Konfiskace proběhla ze zákona** (dekret 108/1945, u zemědělského majetku 12/1945), spis o ní vznikat nemusel.
+  Výjimka: kdo prokázal věrnost republice (antifašisté). Otázka proto nezní „byl dům konfiskován?“, ale „komu ho
+  stát přidělil, svěřil do národní správy nebo prodal, a kdy“. Že dům chybí ve výčtu konfiskací nebo přídělů
+  v popisu složky MNV, nedokazuje ani jedno (`metodika.md` → Nepřítomnost). Rozhodne pozemková kniha a spisy.
 - Nic z toho není online. Spis si vyžádej podle obce a čísla domu, nejlépe se jménem posledního německého
   majitele → `archivni_dotazy.md`. Příděl bývá zapsaný i v pozemkové knize (vklad pro přídělce).
 - Jméno posledního německého majitele často dá Heimatbuch obce: seznam domů s čp. a majiteli k 1945
