@@ -111,6 +111,38 @@ def strip_comments(md):
     return re.sub(r"<!--.*?-->\n?", "", md, flags=re.S)
 
 
+ODKAZ_NA_PRAMEN = re.compile(r"(?<!!)\[([^\]\n]+)\]\(((?:https?://|/zdroj/)[^)\s]+)\)")
+
+
+def prameny_do_poznamek(md):
+    """Odkaz na pramen (/zdroj/… nebo cizí web) za větou → číslo poznámky; prameny web sbalí na konec stránky.
+
+    Jen odkaz za koncem věty nebo za jiným pramenem („… sousedů. [Zpravodaj](…)“, oddělovač „ · “ zmizí).
+    Odkaz uprostřed věty („podle [zápisu](…) z roku“) je součást textu a zůstane. Řádky poznámek ([^x]: …)
+    a nadpisy se nemění. **Proč:** zdroje stejně všude (příběhy, zajímavosti), text bez kartiček uprostřed řádku.
+    """
+    fm = re.match(r"---\n.*?\n---\n", md, re.S)
+    hlava, telo = (fm.group(0), md[fm.end():]) if fm else ("", md)
+    poznamky = []
+
+    def radek(line):
+        if re.match(r"\s*(#|\[\^|\|)", line):
+            return line
+        hotovo, pos = "", 0
+        for m in ODKAZ_NA_PRAMEN.finditer(line):
+            pred = (hotovo + line[pos:m.start()]).rstrip(" ·")
+            if not re.search(r"[.!?“”\")\]:]$", pred):   # uprostřed věty nebo na začátku řádku: zůstane odkazem
+                continue
+            poznamky.append(f"[^pramen-{len(poznamky) + 1}]: [{m.group(1)}]({m.group(2)})")
+            hotovo, pos = pred + f"[^pramen-{len(poznamky)}]", m.end()
+        return hotovo + line[pos:]
+
+    telo = "\n".join(radek(l) for l in telo.split("\n"))
+    if not poznamky:
+        return md
+    return hlava + telo.rstrip("\n") + "\n\n" + "\n".join(poznamky) + "\n"
+
+
 def group_buttons(md):
     """Odkaz hned pod nadpisem ## skupiny („Celý příběh … →“) přesune na konec skupiny jako tlačítko."""
     parts = re.split(r"(?m)^(?=## )", md)
@@ -373,16 +405,16 @@ def main():
         path = os.path.join(DATA, src)
         text = open(path, encoding="utf-8-sig").read() if os.path.exists(path) else ""
         text = strip_comments(re.sub(r"^# .*\n", "", text, count=1))
-        write(os.path.join(gen_dir, dst), group_buttons(text) if src == "zajimavosti.md" else text)
+        write(os.path.join(gen_dir, dst), prameny_do_poznamek(group_buttons(text)) if src == "zajimavosti.md" else text)
     story = os.path.join(DATA, "pribeh.md")
-    write(os.path.join(gen_dir, "pribeh.md"), strip_comments(open(story, encoding="utf-8-sig").read()) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
+    write(os.path.join(gen_dir, "pribeh.md"), prameny_do_poznamek(strip_comments(open(story, encoding="utf-8-sig").read())) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
     stories_dir = os.path.join(gen_dir, "pribehy")
     os.makedirs(stories_dir, exist_ok=True)
     for old in os.listdir(stories_dir):
         if old.endswith(".md") and old[:-3] not in {st["slug"] for st in extra_stories}:
             os.remove(os.path.join(stories_dir, old))
     for st in extra_stories:
-        write(os.path.join(stories_dir, st["slug"] + ".md"), st["text"])
+        write(os.path.join(stories_dir, st["slug"] + ".md"), prameny_do_poznamek(st["text"]))
 
     gated = login_files(cfg)
 

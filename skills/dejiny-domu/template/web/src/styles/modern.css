@@ -246,11 +246,21 @@ main .lead, main .prose, main .next-step { max-width: none; }
 .prose sup { line-height: 0; } /* číslo poznámky jinak zvětší výšku řádku */
 .prose [data-footnote-ref] { scroll-margin-top: 25vh; } /* návrat do textu: vidět i začátek věty, ne jen řádek s číslem */
 .prose .footnotes li:target, .prose p:has([data-footnote-ref]:target) { background: var(--accent-soft); border-radius: 6px; box-shadow: 0 0 0 0.3rem var(--accent-soft); }
-.prose .footnotes { margin-top: 3rem; padding-top: 0.6rem; border-top: 1px solid var(--line); font-size: 0.92rem; }
+.prose .footnotes { margin-top: 2.5rem; padding-top: 0.6rem; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
+.prose .footnotes:has(.prameny) h2 { display: none; }   /* nadpis nahrazuje „Prameny (N)“ */
+.prose .prameny summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 0.92rem; }
+.prose .prameny[open] summary { margin-bottom: 0.4rem; }
+/* v seznamu pramenů obyčejné odkazy, ne kartičky: seznam už je pramen sám */
+.prose .footnotes a[href^="/zdroj/"], .prose .footnotes a[href^="http"] { display: inline; padding: 0; border: 0; border-radius: 0; font-size: inherit;
+  color: var(--accent); text-decoration: underline; text-decoration-color: #d9cdbb; text-underline-offset: 2px; white-space: normal; vertical-align: baseline; }
+.prose .footnotes a[href^="/zdroj/"]::before { display: none; }
+.prose .footnotes a[href^="http"]::after { display: inline-block; margin-left: 0.25em; vertical-align: 0.05em; }
 .prose .footnotes h2 { font-size: 1.1rem; margin: 0 0 0.5rem; }
 .prose .footnotes p { font-size: inherit; line-height: 1.55; margin: 0.2rem 0; }
 .prose .data-footnote-backref { text-decoration: none; font-size: 0; } /* „↩“ od satteri kreslí Chrome jako emoji; čtečky čtou aria-label */
-.prose .data-footnote-backref::before { content: '↑'; font-size: 0.92rem; position: relative; top: -0.15em; }
+.prose .data-footnote-backref { display: inline-block; line-height: 1; padding: 0.3rem 0.45rem; margin: -0.3rem -0.2rem -0.3rem -0.2rem; border-radius: 4px; }   /* plocha pro prst široká, řádek nezvětší (záporný okraj); rem, protože font-size je 0 */
+.prose .data-footnote-backref:hover { background: var(--accent-soft); }
+.prose .data-footnote-backref::before { content: '↑'; font-size: 1.15rem; font-weight: 600; line-height: 1; }
 .prose .data-footnote-backref sup { font-size: 0.7rem; }
 
 @media (max-width: 600px) {

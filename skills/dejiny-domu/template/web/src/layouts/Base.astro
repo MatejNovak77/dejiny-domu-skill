@@ -54,5 +54,34 @@ const current = (url) => ((url === '/' ? path === '/' : path.startsWith(url)) ? 
       <Doplnky misto="paticka" />
     </footer>
     <Doplnky misto="konec" />
+    <script>
+      // Prameny (poznámky pod čarou) sbalené na konci stránky: v textu jen číslo, klik na něj blok rozbalí
+      // a skočí na pramen. Bez JavaScriptu zůstane seznam rozbalený jako dřív.
+      for (const sec of document.querySelectorAll<HTMLElement>('section[data-footnotes]')) {
+        const ol = sec.querySelector('ol');
+        if (!ol) continue;
+        const det = document.createElement('details');
+        det.className = 'prameny';
+        det.innerHTML = `<summary>Prameny (${ol.children.length})</summary>`;
+        det.append(ol);
+        sec.append(det);
+      }
+      // Dvě čísla hned za sebou oddělit čárkou (3,4 ne „34“); CSS mezi nimi text nevidí, proto tady.
+      for (const sup of document.querySelectorAll('sup:has(> a[data-footnote-ref])')) {
+        const pred = sup.previousSibling;
+        if (pred instanceof Element && pred.matches('sup:has(> a[data-footnote-ref])')) sup.prepend(',');
+      }
+      // Rozbalit dřív, než prohlížeč na pramen skočí (výchozí akce odkazu); skok i zvýraznění :target pak udělá sám.
+      const otevri = (hash: string) => {
+        if (!hash.startsWith('#user-content-fn-')) return;
+        const det = document.getElementById(decodeURIComponent(hash.slice(1)))?.closest('details');
+        if (det) det.open = true;
+      };
+      document.addEventListener('click', (e) => {
+        const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-footnote-ref]');
+        if (a) otevri(a.hash);
+      });
+      if (location.hash) { otevri(location.hash); document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView(); }
+    </script>
   </body>
 </html>
