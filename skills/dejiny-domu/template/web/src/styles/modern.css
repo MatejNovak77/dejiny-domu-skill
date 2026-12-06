@@ -73,7 +73,8 @@ main { max-width: 1120px; padding: 2rem 1.5rem 4rem; }
 .stats div { padding: 1.1rem 1.3rem; border-right: 1px solid var(--line); font-size: 0.88rem; }
 .stats div:last-child { border-right: 0; }
 .stats strong { font: 500 2.1rem/1.1 var(--serif); margin-bottom: 0.15rem; }
-@media (max-width: 640px) { .stats div { border-bottom: 1px solid var(--line); } }
+@media (max-width: 640px) { .stats { grid-template-columns: 1fr 1fr; } .stats div { border-bottom: 1px solid var(--line); }
+  .stats div:last-child:nth-child(odd) { grid-column: 1 / -1; } }   /* lichý počet: poslední přes celou šířku, ne osamocená */
 
 /* karty */
 .card, .rec, .docs figure { border-radius: var(--radius); border-color: var(--line); box-shadow: var(--shadow); background: var(--paper); }
