@@ -315,7 +315,7 @@ Vždy **projektovou kopii** `tools/`, nikdy `SKILL_DIR/tools/` (zapisovala by do
 | `valecne_hroby.py obec "Obec"` / `padli <Příjmení> [Jméno] --obec X` | pomníky padlých a válečné hroby obce se jmény (Evidence válečných hrobů MO) / padlí v 1. sv. válce s domovskou obcí, útvarem a prameny VÚA |
 | `obeti.py ulice "Ulice" --cislo N` / `hledat` / `detail` | oběti nacismu deportované z domu a ulice (Databáze obětí holocaust.cz): adresa v protektorátu, transporty, osud; adresy hlavně v Praze. Podmínky vstupu potvrdí uživatel sám (`obeti.py souhlas`) |
 | `hroby.py najdi / stahni / hledej` | hřbitovní pasporty obcí (GisOnline.cz): zemřelí 20. stol. se jménem a daty (`portaly.md` → Hroby) |
-| `anno.py`, `anno_snap.py`, `kramerius.py` | noviny a knihy (Kramerius – vlastivědy, edice berní ruly; u 20. stol. ukáže DNNT → `portaly.md`); `kramerius.py … --knihovna vkol` jiná knihovna přes ČDK, `text <pid> 'výraz'`, `autori <uuid>` = autoři a konec ochrany díla („public“ ≠ volné dílo) |
+| `anno.py`, `anno_snap.py`, `kramerius.py` | noviny a knihy (Kramerius – vlastivědy, edice berní ruly; u 20. stol. ukáže DNNT → `portaly.md`); `kramerius.py … --knihovna vkol` jiná knihovna přes ČDK, `text <pid> 'výraz'`, `stranky <uuid>` = kolik stran neveřejné knihy je veřejných (před úkolem „do knihovny“), `autori <uuid>` = autoři a konec ochrany díla („public“ ≠ volné dílo) |
 | `overit.py <snímek> x0,y0,x1,y1 <prefix>` | zápis na dvě čitelné poloviny – ověření čtení |
 | `vyrez.py <obrázek> <klíč> x0,y0,x1,y1` | výřez do `zdroje/` a `vyrezy/` (i mapy a fotky, celé = `0,0,1,1`) |
 | `zesil_snimek.py <obrázek> [x0,y0,x1,y1] [--zvetsit N]` | vybledlé písmo a tužka: šedý originál a zesílená verze pod sebou (`<jméno>_porovnani.jpg`) |

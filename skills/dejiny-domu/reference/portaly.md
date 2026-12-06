@@ -910,8 +910,18 @@ na obrázku stránky. Zápis do `OBEC_UDALOSTI` se `zdroj` a stranou.
   příjmení zúží obec z tisíců stran na desítky (legionáři, adresáře, školní zprávy, schematismy, místní monografie);
 - obec + spolek, řemeslo nebo živnost (mlýn, hostinec, hasiči) a obec + událost (požár, Brand).
 U běžného názvu obce nebo příjmení, které je zároveň obecným slovem (Pavlov, Svoboda, masopust), přidej
-`AND text_ocr:(<sousední obec> OR <fara> OR <okres>)`, jinak výsledky zahltí jmenovci. Nález „jen knihovna“
-nezahazuj: prozradí místní monografii, kterou uživatel přečte v knihovně. Do deníku zapiš i dotazy bez nálezu.
+`AND text_ocr:(<sousední obec> OR <fara> OR <okres>)`, jinak výsledky zahltí jmenovci. Do deníku zapiš i dotazy
+bez nálezu.
+
+**Neveřejná kniha: přístup platí po stránkách.** Knihovna nastavuje licenci knize, dílu i stránce zvlášť, takže
+„private“ nebo „onsite“ u knihy neznamená, že jsou neveřejné její stránky (KVK Liberec: kniha „private“, všech 151
+stran „public“). Než dáš uživateli úkol „přečíst v knihovně“, spusť `kramerius.py stranky <uuid knihy>`. Vypíše,
+kolik stran je veřejných, kolik jde číst po přihlášení (DNNT) a kolik jen v knihovně. Veřejné stránky přečte
+`kramerius.py text`, celou knihu ale jen tam, kde to knihovna dovolí (`podminky.md`: některé knihovní řády soustavné
+stahování zakazují). Hledání najde slovo i na stránkách „jen knihovna“ a vrátí jejich čísla, i když text nevydá.
+Uživatel proto dostane seznam stran k přečtení, ne celou knihu. Tak se z nálezu „jen knihovna“ pozná i místní
+monografie, o které by jinak nevěděl. **Proč:** cesta do knihovny stojí uživatele půl dne. Úkol bez seznamu stran
+znamená číst celou knihu, a když jsou stránky veřejné, cesta je úplně zbytečná.
 
 ## Ostatní portály – obecný postup
 Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`, ať to příště víš:
