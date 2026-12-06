@@ -1036,6 +1036,33 @@ Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`
   (`kramerius.py '(text_ocr:Obec*) AND root_title:"Hrady, zámky a tvrze" AND dostupnost:public'`, text stránky přes
   `…/item/<uuid>/streams/TEXT_OCR`, kódování UTF-16). Novější regionální soupisy tvrzí bývají jen v knihovně.
 
+## Odsun 1946 – jmenné seznamy transportů (Digitální badatelna VÚA, bez nástroje)
+- Fond NAD 2352 „Skupiny pro odsun Němců“ (Vojenský historický archiv) v Digitální badatelně VÚA
+  (`www.vuapraha.cz/badatelna`), veřejně a bez přihlášení: asi 970 transportů z roku 1946 se skenem jmenného seznamu.
+  Skeny nemají textovou vrstvu a strojové OCR jména nečte spolehlivě, strany čte Claude jako obrázky.
+- Stránka je aplikace v JavaScriptu, text z ní nástroj nepřečte. Čte se přes API, které stránka sama volá, a jen jeho
+  čtecími cestami: `POST /badatelna/api/archival-collection/list` (fondy, pole `nad`), `POST
+  /badatelna/api/archival-unit/public/list` s `{"size":-1,"filters":[{"operation":"EQ","field":"archivalCollection.id",
+  "value":"<id fondu>"}]}` (celý katalog fondu jedním dotazem; seznamy jsou jednotky „Transport č. N, datum“
+  s `size` > 0), `GET …/archival-unit/public/<id>` (strany v `publicContents`), `GET …/api/file/<pages[0].file.id>`
+  (obrázek strany). POST je tu hledání, které posílá web sám, jiné cesty nezkoušet. Mezi stranami aspoň 3 s pauza
+  a jen strany, které čteš.
+- **Certifikát:** server neposílá mezilehlý certifikát, curl a Python proto skončí chybou certifikátu (prohlížeč si
+  ho doplní sám). Ověření nikdy nevypínej (`-k`, `verify=False`): stáhni mezilehlý certifikát z adresy „CA Issuers“
+  v certifikátu serveru (`openssl s_client … | openssl x509 -noout -ext authorityInfoAccess`), ověř ho `openssl verify`
+  proti systémovým kořenům a předej systémové kořeny i s ním (`--cacert`). Proč: s vypnutým ověřením projde i podvržený
+  server.
+- **Transporty z okresu:** místo odjezdu spolehlivě uvádí až první list seznamu („Receipt for transport … left
+  <stanice>“). Vodítko bez stahování dají popisy hlášení v katalogu („Transport č. … z Kaplice“). Jedno hlášení ale
+  jmenuje i cizí transporty, proto každý ověř prvním listem. Transporty jedné sběrné oblasti mívají čísla ve stejné řadě.
+- **Obec v seznamu:** seznamy jdou po obcích, název obce stojí u prvního řádku bloku, dál jsou uvozovky. Vzorek každé
+  ~10. strany najde blok obce, pak přečti jeho celé strany. Obec bývá rozdělená do několika transportů a osada může
+  stát pod svým vlastním názvem i pod obcí. Ztotožnění podle jména, roku narození a obce; číslo domu uvádí jen část
+  transportů.
+- Do výstupu přepis a citace (VÚA, fond NAD 2352, číslo transportu a datum, strana). Obrázky jen se souhlasem VÚA
+  (`podminky.md`). Rodina v seznamech chybí → „nedoloženo“ (`metodika.md` → Nepřítomnost): mohla odejít v divokém
+  odsunu 1945 nebo až 1947, zůstat, nebo jet transportem bez dochovaného seznamu. Citlivé údaje → `soukromi.md`.
+
 ## Oběti 2. světové války
 - **Arolsen Archives** (collections.arolsen-archives.org): dokumenty o vězních, nuceně nasazených a vysídlených. Vyhledávání
   v prohlížeči, vstupní prohlášení musí odsouhlasit uživatel.

@@ -12,6 +12,7 @@ Kde něco nevíš jistě (adresa portálu, co je digitalizované), ověř to. Co
 | 1943–1945 | spojenecké průzkumné letecké snímky (NCAP, **jen okolí cílů náletů**: továrny, nádraží, města) | dům a obec za války, škody po náletu | jen ručně uživatel v Air Photo Finderu (`portaly.md`); obrázek jen s licencí NCAP |
 | 1938–dnes | letecké snímky | jak dům a dvůr vypadaly, kdy přibyly a zmizely stavby | ags.cuzk.gov.cz/archiv (Archiv ČÚZK, ročníky vypíše `cuzk_archiv.py lms`), ortofoto CENIA z 50. let (`cuzk_archiv.py mapa cenia50`, smí do PDF), ortofota po letech od 1998 (`ortofota.py serie`, ČÚZK smí do PDF), mapy.cz → „Letecká“ s volbou roku (jen prohlížet, starší ročníky do výstupu ne) |
 | 1880–1950 | pozemkový katastr (mapa ~1900–1950) | parcely a budovy, sedí na dnešní mapu | `cuzk_archiv.py mapa pk` |
+| 1946 | jmenné seznamy odsunových transportů (**jen pohraničí a německé vsi**) | kdo z obce odjel, kterým transportem, kdy a kam; jméno, rok narození, obec, povolání, u části transportů i čp. | Digitální badatelna VÚA, fond NAD 2352 (veřejně, bez přihlášení), postup `portaly.md` → Odsun 1946; chybí-li rodina, je to „nedoloženo“ |
 | 1945–1952 | konfiskace a příděly (**hlavně pohraničí, majetek Němců, Maďarů a „zrádců“**) | komu dům vzali a komu ho přidělili, odhad, popis domu a živnosti, žádosti novoosídlenců | fondy Osidlovacího úřadu a Fondu národní obnovy (dům, živnost) a Národního pozemkového fondu (statek, půda) v SOA a SOkA, níže „Konfiskace a příděly 1945–1952“ |
 | 1951–1992 | smlouvy, dědictví, evidence nemovitostí (od 1964) | vlastníci, ale **1951–1964 bez úplné evidence** (níže „Vlastníci po roce 1950“) | majitelé domu, katastrální pracoviště, SOkA |
 | 1870–1950 | pozemkové knihy (vložky) a sbírka listin | vlastníci, kupní a svatební smlouvy, dluhy, výměnky | katastrální pracoviště (do 1950 často SOA / SOkA) – `archivni_dotazy.md` |
@@ -204,6 +205,7 @@ majetek zkonfiskovaly a stát ho přidělil novým obyvatelům. Úřady se děli
 - **Dům přestavěný na chalupu:** národní výbor (MNV nebo ONV) vydal rozhodnutí o změně užívání stavby na rekreační
   podle stavebního zákona (1958, od 1976 zákon 50/1976 Sb.). Bývá v něm staré čp., stáří a popis domu. Zeptej se na ně
   majitele, nejen na kupní smlouvu; když ho nemá, je ve stavebním spisu (stavební úřad) nebo ve fondu ONV či MNV v SOkA.
+- **Kdy a kterým transportem rodina odjela (1946):** jmenné seznamy transportů VÚA → `portaly.md` → Odsun 1946.
 - **Citlivé:** odsun a konfiskace se týkají rodin, které možná dosud žijí ve vsi nebo v Německu → `soukromi.md`.
 
 ## Gruntovní knihy – jak na ně
