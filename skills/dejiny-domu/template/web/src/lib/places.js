@@ -1,10 +1,10 @@
-import { pojmy } from './data.js';
+import { pojmy, mainHouse } from './data.js';
 
 // Druhy bodů na mapě (pole „druh“ v data/mista.json): název do legendy a barva.
 // Pořadí = pořadí v legendě a v seznamu míst pod mapou.
 export const PLACE_KINDS = {
   main: { name: 'Hlavní dům', color: '#d7302a' },
-  house: { name: 'Další domy z dějin', color: '#EFB45F' },
+  house: { name: mainHouse ? 'Další domy z dějin' : 'Domy z dějin', color: '#EFB45F' },
   vira: { name: 'Kaple a kostely', color: '#8a5cb8' },
   pamatka: { name: 'Kříže a pomníky', color: '#4a4a4a' },
   remeslo: { name: 'Mlýny, hamry a řemesla', color: '#c0692b' },

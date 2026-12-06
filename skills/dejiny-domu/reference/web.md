@@ -53,7 +53,8 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
   skončí chybou; otevřený web jen výslovně přes `"otevreny": true` v `prihlaseni`.
   Je to lehká ochrana proti náhodným návštěvníkům, ne bankovní zabezpečení – citlivé věci na web nepatří.
 - `uvod.foto` = klíč obrázku ve `vyrezy/` (ulož přes `vyrez.py`).
-- `hlavni_dum`: čp. hlavního domu (úvodní stránka ho ukáže s časovou osou). `pribeh` viz `pribehy.md`
+- `hlavni_dum`: čp. hlavního domu (úvodní stránka ho ukáže s časovou osou); bez něj první dům. U projektu celé vsi
+  nebo osady, kde jsou domy rovnocenné, `"hlavni_dum": false` – žádný dům nebude zvýrazněný. `pribeh` viz `pribehy.md`
   (`pribeh.hlavni` = slug příběhu, kam vede tlačítko na úvodu; bez něj vede na rozcestník `/pribehy/`).
 - `galerie.skupiny`: názvy, úvodní věta a pořadí skupin fotek (`skupina` v `dokumenty.json`) na stránce příběhů,
   na stránce domu (jeho fotky, `domy`) a na stránce obce (fotky bez `domy`).
