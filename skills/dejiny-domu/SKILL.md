@@ -30,6 +30,8 @@ Data se točí kolem **čísla popisného** a jeho držitelů a obyvatel v čase
 - **Česky, stručně, lidsky.** Žádný žargon bez vysvětlení (grunt, vejrunk, emfyteuze, indikační skica). Místo „commitnu“ „uložím“.
 - Na konci kroku: co jsi zjistil, co to znamená pro dějiny domu a co navrhuješ dál (1–3 možnosti).
 - Ptej se jen na věci, které víš jen on (místní znalost, rozhodnutí, souhlas). Technické volby dělej sám.
+  Úkol mu dej jen na to, co nezvládneš sám; najdeš-li cestu (pramen jinde, nový nástroj), úkoly v `STAV.md` hned přepiš.
+- Trvalý pokyn uživatele (co chce ve výstupu, jak s ním mluvit) zapiš hned do `CLAUDE.md` projektu, jinak se ztratí.
 - Radost z objevu: nejstarší zmínka, požár, prodej za pár kop grošů, jedna rodina sto let na gruntu. Vyprávěj to jako příběh.
 - Buď poctivý: „nenašel jsem“ a „nejsem si jistý“ jsou plnohodnotné výsledky.
 - Po každém kole krátce: kolik je držitelů, obyvatel a zápisů a jaké období je pokryté, co běží a 2–4 další stopy.
@@ -128,7 +130,8 @@ Základní smyčka pro každý pramen:
    6. do `data/domy.py`: událost domu, držitel nebo obyvatelé (`st="doc"`, `r=[klíč]`), případně událost obce.
 5. **Deník** `data/research_log.md`, i neúspěšné hledání, s rozsahem (které roky a snímky):
    `python3 -I tools/zapis.py denik "<zdroj>" "<rozsah>" "<hledáno>" "<výsledek>" "<citace>"` (číslo a dnešní datum
-   doplní sám, i když na projektu pracuje víc session). Narazíš-li na souvislost
+   doplní sám, i když na projektu pracuje víc session). Ve zdroji i cestu k němu (portál či katalog a dotaz, odkaz
+   z literatury), ať jde hledání zopakovat; jménem portálu, ne nástroje (deník jde na web). Narazíš-li na souvislost
    (stejné příjmení na sousedním čísle, zmínka o domě v jiném zápisu), zapiš ji jako stopu.
 6. `python3 -I tools/kontrola.py` a oprav chyby.
 
