@@ -26,6 +26,16 @@ release: 0.3.6
 Kontrolu formátu dělá `tests/commit_msg.py`; po naklonování ho zapni obalem:
 `printf '#!/bin/sh\nexec python3 "$(git rev-parse --show-toplevel)/tests/commit_msg.py" "$1"\n' > .git/hooks/commit-msg && chmod +x .git/hooks/commit-msg`
 
+## Texty pro Clauda (SKILL.md, reference/)
+- SKILL.md se načte v každé session: v něm jen kdy funkci použít a odkaz na referenci, podrobnosti do `reference/`.
+- Pravidlo obecně, ne pro jeden případ: pojmenuje třídu situací (např. „nepřítomnost v seznamu = nedoloženo“),
+  konkrétní případ jen jako příklad. **Proč:** pravidlo na jeden případ Claude v jiné situaci nepozná a pravidla se
+  množí jako záplaty na stejnou chybu.
+- Každé pravidlo s důvodem („Proč: …“): podle něj Claude pozná, kdy platí i v nové situaci a kdy ne.
+- Princip, ne postup. Kroky jen tam, kde záleží na pořadí.
+- Jedna věc na jednom místě: před přidáním pravidla hledej podobné a rozšiř ho, jinde na něj jen odkaž.
+- Příklady bez adres, čp. a jmen ze skutečných domů (jen Lniště nebo smyšlené).
+
 ## Plugin
 Plugin je celé repo (`.claude-plugin/plugin.json`). Adresář pluginů Anthropicu ho 15. 11. odmítl: od neověřených
 organizací nebere skripty vůbec (ani ve `skills/`), o ověření zatím nejde požádat. Z pokusů zůstalo: nástroje bez `#!`
