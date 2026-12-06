@@ -205,6 +205,12 @@ vlastním nákladem, v malých nákladech; české knihovny je mají zřídka, D
   **Andere Gesellschaften** Heimatkreis a patronátní město (Ingolstadt pro Prachatitz) s Heimatsammlung (muzeum
   vysídlených). Odkaz „Liste aller … Gemeinden und Dörfer“ dá části obce s německými názvy samot, mlýnů
   a hospod (Pfefferschlag: Holzmühle, Gasthaus Schmied-Jogl), počty obyvatel a faru.
+- **GOV, adresáře a Ortsfamilienbücher (genealogy.net) – jen uživatel**, stejná ochrana jako GenWiki. GOV
+  (gov.genealogy.net, Geschichtliches Ortsverzeichnis) je rozcestník k německé obci: historické názvy, příslušnost
+  k farnosti, soudu a okresu. Adresáře (adressbuecher.genealogy.net) a Online-OFB (online-ofb.de) hledá uživatel podle
+  příjmení a německého názvu obce. Přepsané adresáře projektu **DES** (des.genealogy.net, „Search in all projects“)
+  Claude smí otevřít (robots.txt pouští, `Crawl-delay` 6 s). Z Čech a Moravy zatím: Friedland (Böhmen) 1905,
+  politický okres Trautenau 1911, okres Budweis 1901, Neutitschein 1880 (12/2026).
 - **Heimatkreise zanikají** (pamětníci vymřeli): kontakty na GenWiki bývají staré (Prachatitz: web zrušen,
   Heimatbrief vycházel 1948–2018). Jestli spolek žije, ověř: web, poslední ročník Heimatbriefu v DNB
   (`heimatbuch.py` s názvem okresu). Živý Heimatkreis má Ortsbetreuer (správce obce: fotky, plánky, seznamy

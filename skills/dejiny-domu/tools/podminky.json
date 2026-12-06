@@ -328,6 +328,26 @@
       "proc": "ochrana Anubis (proof-of-work) – nástroj by ji musel obejít (10. 11. 2026)",
       "jinak": "Uživatel hledá německý název obce, otevře stránku okresu (Bezirk …) a pošle text (Ctrl+A, Ctrl+C): literatura i brožury vsí mimo DNB, Heimatkreis a Ortsbetreuer obce."
     },
+    "gov.genealogy.net": {
+      "nazev": "GOV – Geschichtliches Ortsverzeichnis (Verein für Computergenealogie)", "dotazy": false, "obrazky": false, "vyrez": "souhlas",
+      "proc": "ochrana Anubis vrací Claude-User „Access Denied“ (web AI agenta nechce), stejně jako GenWiki (6. 12. 2026)",
+      "jinak": "Hledá uživatel v prohlížeči (německý název obce): historické názvy, příslušnost k farnosti, soudu a okresu. Ty poradíš, co zadat."
+    },
+    "adressbuecher.genealogy.net": {
+      "nazev": "Datenbank Historischer Adressbücher (Verein für Computergenealogie)", "dotazy": false, "obrazky": false, "vyrez": "souhlas",
+      "proc": "ochrana Anubis vrací Claude-User „Access Denied“ (6. 12. 2026)",
+      "jinak": "Hledá uživatel v prohlížeči (příjmení, německý název obce). Přepsané adresáře projektu DES (des.genealogy.net) robots.txt nástrojům dovoluje (reference/portaly.md)."
+    },
+    "www.online-ofb.de": {
+      "nazev": "Online-Ortsfamilienbücher (Verein für Computergenealogie)", "dotazy": false, "obrazky": false, "vyrez": "souhlas",
+      "proc": "ochrana Anubis vrací Claude-User „Access Denied“ (6. 12. 2026)",
+      "jinak": "Hledá uživatel v prohlížeči (německý název obce nebo farnosti)."
+    },
+    "invenio.bundesarchiv.de": {
+      "nazev": "Bundesarchiv, invenio (archivní katalog)", "dotazy": false, "obrazky": false, "vyrez": "souhlas",
+      "proc": "nástrojům HTTP 403 („Request forbidden by administrative rules“); hledání jen po přihlášení nebo registraci (6. 12. 2026)",
+      "jinak": "Popisy fondů Bundesarchivu bez přihlášení na Archivportal-D (prohlížeč uživatele). V invenio hledá uživatel po registraci."
+    },
     "bild.bundesarchiv.de": {
       "nazev": "Bundesarchiv, Digitales Bildarchiv", "dotazy": false, "obrazky": false, "vyrez": "souhlas",
       "proc": "Benutzungsarten: zdarma jen soukromě a na nekomerčním webu do 800 px, publikace jen objednaná s poplatkem (BKMBGebV); bez nástroje, z Česka málo fotek (10. 11. 2026)",
