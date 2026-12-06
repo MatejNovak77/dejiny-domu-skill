@@ -36,7 +36,7 @@ Kde něco nevíš jistě (adresa portálu, co je digitalizované), ověř to. Co
 | 1930–dnes | filmy a seriály natočené u domu (Filmová místa) | scéna, rok, jak vypadala ulice nebo dvůr; hlavně města, u vesnice často nic | filmovamista.cz ručně, hledej obec i čtvrť (`portaly.md`) |
 | 1850–1990 | fondy obce a úřadů: archiv obce, MNV, škola, JZD, spolky, firmy | stavební povolení, domovní knihy, konfiskace a přídělové listiny, kroniky, kolektivizace | **co se k obci dochovalo a kde:** `narp.py "Obec"` (Národní archivní portál, všechny archivy). Snímky nejsou, fond si vyžádej v SOkA → `archivni_dotazy.md` |
 | 1990–dnes | veřejný rejstřík (ARES): firmy, družstva, společenství vlastníků se sídlem v domě | **datum vzniku SVJ ≈ kdy se prodávaly byty**, bytové družstvo jako vlastník, hospoda a obchod v přízemí; sbírka listin (stanovy, smlouvy) | `rejstrik.py "Část obce" <čp>`, `detail <IČO>`; jen dnes zapsané, zaniklé ručně (`portaly.md`). **Sídlo není doklad vlastnictví ani bydliště** |
-| vše | literatura, vlastivědy, kroniky obce a školy, noviny | události obce (požáry, války, stavby), staré názvy | Kramerius (`kramerius.py`), ANNO (`anno.py`), Google Books, SOkA (kroniky bývají online) |
+| vše | literatura, vlastivědy, kroniky obce a školy, noviny | události obce (požáry, války, stavby), staré názvy | Kramerius (`kramerius.py`), ANNO (`anno.py`), Google Books, SOkA (kroniky bývají online); kde je tištěná kniha nebo noviny i digitalizované v jiné knihovně: Souborný katalog ČR (`portaly.md` → Noviny) |
 | 1500–1850 | veduty v archivech (Soupis vedut do roku 1850) | podoba města, zámku, kláštera, kostela, katastrofy | www.veduty.cz v prohlížeči (`portaly.md`), hlavně města; sken patří archivu uložení |
 | 1600–1950 | veduty, grafické listy, pohlednice, plány měst (knihovny) | podoba vsi, kostela, zámku, náměstí; staré plány města | `veduty.py "Obec"` (MZK, UK a další přes CDK); veduta není plán, ověř mapou. Mapy malé vsi podle polohy: `veduty.py mapy <šířka> <délka>`; obrázky ručně grafiky.mzk.cz, muzea (`esbirky.py`) |
 | 1880–1960 | Fotoateliér Seidel, Český Krumlov (**jen Krumlovsko, Šumava, Pošumaví**) | pohledy na obec a domy, pohlednice; **ateliérové portréty obyvatel se jménem a adresou s čp.** (kniha zakázek) | `seidel.py "Obec"`, `detail <id>`; stejnojmenné obce rozliší pošta v adrese |
@@ -128,16 +128,23 @@ Bez přihlášení vidíš jen úryvky ve vyhledávání.
 - **Matriky v roce přečíslování:** farář někdy chvíli psal u domu obě čísla („starý 12 / nový 31“), pak už jen nová
   (Zruč nad Sázavou 1813, narození únor–říjen). To je doklad o domu, ne o osobě: projdi knihy v roce přečíslování
   a vypiš všechny dvojice, vznikne převodní tabulka.
+- **Mapa a matrika v jiné řadě** (zkušenost ze Slezska): číslo domu na mapě stabilního katastru může být z jiné řady
+  než čísla v matrikách a ve sčítání až do 20. století. Sčítací arch 1921 tam má v hlavičce dvě řady
+  („Konskriptions- (alte) Nr.“ a „Orientierungs- (neue) Nr.“) – než v něm dům hledáš, zjisti, kterou z nich jsou
+  domy seřazené. Vytesané číslo v nadpraží může být z kterékoli řady; kámen pak datuje doba, kdy to číslo platilo.
 - **Jak přečíslování poznat** (od nejlevnějšího):
   - **Hromadná změna v matrikách:** v jednom roce „se přestěhuje“ víc rodin naráz a pořadí sousedů zůstane =
     přečíslování; mění-li číslo jen jedna rodina, je to spíš stěhování. Dvě nezávislé rodiny posunuté podle
     stejného pravidla (o konstantu, jeden konec vsi) přečíslování potvrdí.
-  - **Počet domů proti nejvyššímu čp.:** počty domů ze sčítání (ČSÚ od 1869, Sommer 1833–49, Schaller 1785–91)
-    proti nejvyššímu čp. v matrice; skok bez výstavby nebo čp. vysoko nad počtem domů = podezření. Jen vodítko.
+  - **Počet domů proti nejvyššímu čp.:** počty domů ze sčítání (ČSÚ od 1869, Sommer 1833–49, Schaller 1785–91;
+    Slezsko: Kneifl, *Topographie des k. k. Antheils von Schlesien* 1804–05, a Ens, *Das Oppaland* 1835–37, u Ense
+    i počet kamenných a dřevěných domů – obojí v MDZ/BSB) proti nejvyššímu čp. v matrice; skok bez výstavby nebo čp.
+    vysoko nad počtem domů = podezření. Jen vodítko.
     Topografie jsou řazené po panstvích: ves rozdělená mezi dvě vrchnosti bývá pod jedním panstvím s poznámkou
     „davon N nach …“, nebo pod každým jen se svým dílem. Než počet použiješ, projdi celý svazek (OCR v BSB).
   - **Kotva na mapě:** čp. z indikační skicy (držitel jménem nebo „N° X“) → stavební parcela → dnešní parcela
-    (`mapa pk`, RÚIAN). Dvě kotvy se stejným posunem převod potvrdí.
+    (`mapa pk`, RÚIAN). Dvě kotvy se stejným posunem převod potvrdí. Jména na skice bývají psaná šikmo podél
+    parcel: výřez nejdřív otoč vodorovně (`magick vyrez.jpg -rotate -47 -trim otoceny.jpg`), teprve pak čti.
   - **Sčítání po domech** (1869 × 1880 …): posun celé řady čp.; pražské sčítání 1869 má čp. i orientační číslo.
   - **Převodní seznamy** (staré → nové čp.) bývají jen v SOkA (archiv obce, MNV, ONV) a u katastrálního úřadu:
     dotaz e-mailem, online zřídka.
@@ -185,10 +192,17 @@ majetek zkonfiskovaly a stát ho přidělil novým obyvatelům. Úřady se děli
   bývají nezpracované, ptej se v archivu. Úřadovna OsÚ a FNO pro Liberecko, Ústecko a Brno v NARP chybí (11/2026; NPF má pobočku Teplice a Brno):
   pak MNV a ONV, které konfiskaci a příděl taky řešily (`narp.py "Obec"` → „Místní národní výbor …“ od 1945),
   a osidlovací komise okresu (Rumburk, Děčín, Kaplice…). Stejnojmenné obce mají MNV v různých archivech (Levín 3×).
+- **Konfiskace proběhla ze zákona** (dekret 108/1945, u zemědělského majetku 12/1945), spis o ní vznikat nemusel.
+  Výjimka: kdo prokázal věrnost republice (antifašisté). Otázka proto nezní „byl dům konfiskován?“, ale „komu ho
+  stát přidělil, svěřil do národní správy nebo prodal, a kdy“. Že dům chybí ve výčtu konfiskací nebo přídělů
+  v popisu složky MNV, nedokazuje ani jedno (`metodika.md` → Nepřítomnost). Rozhodne pozemková kniha a spisy.
 - Nic z toho není online. Spis si vyžádej podle obce a čísla domu, nejlépe se jménem posledního německého
   majitele → `archivni_dotazy.md`. Příděl bývá zapsaný i v pozemkové knize (vklad pro přídělce).
 - Jméno posledního německého majitele často dá Heimatbuch obce: seznam domů s čp. a majiteli k 1945
   (`heimatbuch.py "Německý název"`, řádky s ⌂).
+- **Dům přestavěný na chalupu:** národní výbor (MNV nebo ONV) vydal rozhodnutí o změně užívání stavby na rekreační
+  podle stavebního zákona (1958, od 1976 zákon 50/1976 Sb.). Bývá v něm staré čp., stáří a popis domu. Zeptej se na ně
+  majitele, nejen na kupní smlouvu; když ho nemá, je ve stavebním spisu (stavební úřad) nebo ve fondu ONV či MNV v SOkA.
 - **Citlivé:** odsun a konfiskace se týkají rodin, které možná dosud žijí ve vsi nebo v Německu → `soukromi.md`.
 
 ## Gruntovní knihy – jak na ně

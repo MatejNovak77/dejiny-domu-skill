@@ -11,7 +11,7 @@ Použití (z kořene projektu):
       přečte je ocr; přidá i veřejné nálezy, které NK nemá.
       Dotaz jako v kramerius.py, např. 'text_ocr:"Dlouhá 14"'. --ulozit uloží seznam do pracovni/dnnt/<nazev>.tsv
       a čtecí list <nazev>.html: neveřejné stránky s odkazem na ndk.cz, úryvkem a políčkem na poznámku uživatele.
-      Pozor: --od/--do vyřadí čísla periodik bez data – při malém počtu nálezů zkus i bez nich.
+      --od/--do bere i čísla periodik. Zkomoleniny z OCR: slovo~1 (reference/portaly.md → Zkomoleniny).
   dnnt.py kontext <pid> '<slova>'
       úryvky ze zadané stránky (i neveřejné) kolem slov – kontext bez přihlášení; 0 úryvků = slova na stránce nejsou.
       Úryvek z OCR je „lit“, ne „doc“ (doc = přečteno na skenu).
@@ -28,6 +28,7 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
         _s.reconfigure(encoding="utf-8", errors="replace")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # -I nepřidá složku skriptu sama
 import slusne; slusne.instaluj()   # společný limit rychlosti k webům archivů (slusne.py)
+from kramerius import duvod, nk_dotaz
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if not os.path.exists(os.path.join(ROOT, "data", "STAV.md")):   # spuštěno ze složky skillu: data projektu tam nejsou, zápis by šel do skillu
@@ -79,8 +80,10 @@ def verejne_jinde(q, mx):
                     continue
                 out.setdefault(stranka_id(x.get("root.title"), x.get("date.str"), x.get("page.number")),
                                (x["pid"], ",".join(x.get("cdk.collection") or []), str(x.get("root.title"))[:80]))
-    except urllib.error.HTTPError as e:   # dotaz, který NK zvládne, CDK někdy odmítne – výsledky NK nezahazovat
-        print(f"POZOR: ostatní knihovny (CDK) dotaz odmítly (HTTP {e.code}), veřejné kopie jinde neověřeny", file=sys.stderr)
+    except (urllib.error.URLError, TimeoutError) as e:   # dotaz, který NK zvládne, CDK někdy odmítne – výsledky NK nezahazovat
+        print(f"POZOR: Česká digitální knihovna neodpověděla ({duvod(e)}) – ostatní knihovny zůstaly NEPROHLEDANÉ: "
+              "veřejné kopie neveřejných stránek NK ani nálezy jinde nejsou vyloučené. Zkus to později; "
+              "krajské knihovny mimo ČDK hledá kramerius.py … --knihovna vse.", file=sys.stderr)
     return out
 
 
@@ -122,7 +125,7 @@ def hledej(a):
         holy = titul.strip('"').rstrip("*")
         q += f' AND root_title:"{holy}"' if " " in holy else f" AND root_title:{titul}"
     docs, hl, total = [], {}, 0
-    for d in po_strankach({"q": q, "fl": "PID,root_title,datum_str,details,dostupnost,dnnt,dnnt-labels",
+    for d in po_strankach({"q": nk_dotaz(q), "fl": "PID,root_title,datum_str,details,dostupnost,dnnt,dnnt-labels",
                            "hl": "true", "hl.fl": "text_ocr", "hl.fragsize": "200", "hl.snippets": "3"}, mx):
         total = d["response"]["numFound"]
         docs += d["response"]["docs"]

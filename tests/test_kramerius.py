@@ -1,5 +1,5 @@
 """Testy kramerius.py: autoři z MODS a konec ochrany díla, překlad dotazu pro ČDK. Bez internetu."""
-import os, sys, time, unittest
+import contextlib, io, json, os, sys, time, unittest, urllib.error
 
 TOOLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "dejiny-domu", "tools")
 sys.path.insert(0, TOOLS)
@@ -37,12 +37,83 @@ class AutoriTest(unittest.TestCase):
         self.assertEqual(kramerius.cdk_dotaz('text_ocr:"Ostružnická 7" AND datum_begin:[1900 TO 1940] AND dostupnost:public'),
                          'text_ocr:"Ostružnická 7" AND date_range_start.year:[1900 TO 1940] AND accessibility:public')
 
+    def test_nk_dotaz_bere_i_rok_periodik(self):   # stránky periodik mají v NK datum_begin 0
+        self.assertEqual(kramerius.nk_dotaz("text_ocr:Saubernitz AND datum_begin:[1850 TO 1945]"),
+                         "text_ocr:Saubernitz AND (datum_begin:[1850 TO 1945] OR rok:[1850 TO 1945])")
+        self.assertEqual(kramerius.nk_dotaz("datum_begin:1911"), "(datum_begin:1911 OR rok:1911)")
+        self.assertEqual(kramerius.nk_dotaz("text_ocr:Saubernitz~1"), "text_ocr:Saubernitz~1")
+
     def test_adresa_textu(self):   # stránka i v NK → z NK přímo, ČDK by řídila přístup kopií MZK (403)
         pid = "uuid:46a59f60-b54f-4e45-a437-1e97a96ee41b"
         self.assertEqual(kramerius.adresa_textu(pid, ["mzk", "nkp"]),
                          f"https://kramerius5.nkp.cz/search/api/v5.0/item/{pid}/streams/TEXT_OCR")
         self.assertEqual(kramerius.adresa_textu(pid, ["vkol"]),
                          f"https://api.ceskadigitalniknihovna.cz/search/api/client/v7.0/items/{pid}/ocr/text")
+
+
+KVK = kramerius.MIMO_CDK["kvkli"][0]
+STRANKA = {"pid": "uuid:00000000-0000-0000-0000-000000000001", "root.title": "Reichenberger Zeitung",
+           "date.str": "1885", "page.number": "3", "licenses.facet": ["public"]}
+
+
+class JinaKnihovnaTest(unittest.TestCase):
+    """Výpadek ČDK a knihovny mimo ni (KVK Liberec): bez sítě, get() nahrazený."""
+
+    def setUp(self):
+        self.puvodni, self.dotazy = kramerius.get, []
+        self.addCleanup(setattr, kramerius, "get", self.puvodni)
+
+    def nahrad(self, odpovedi):
+        """odpovedi: [(začátek adresy, odpověď nebo HTTP kód)] – první shoda vyhraje."""
+        def get(url):
+            self.dotazy.append(url)
+            for zacatek, o in odpovedi:
+                if url.startswith(zacatek):
+                    if isinstance(o, int):
+                        raise urllib.error.HTTPError(url, o, "x", {}, None)
+                    return o if isinstance(o, bytes) else json.dumps(o).encode()
+            raise AssertionError(url)
+        kramerius.get = get
+
+    def spust(self, f, *a):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            vysledek = f(*a)
+        return vysledek, out.getvalue(), err.getvalue()
+
+    def test_vypadek_cdk_hlasi_neprohledane(self):   # dřív traceback, uživatel nevěděl, co zůstalo neprohledané
+        self.nahrad([(kramerius.CDK, 500)])
+        ok, _, err = self.spust(kramerius.hledej_jinde, "text_ocr:Gablonz", "5", "vkol")
+        self.assertFalse(ok)
+        self.assertIn("NEPROHLEDANÉ", err)
+        self.assertIn("--knihovna kvkli", err)
+
+    def test_vse_hleda_i_mimo_cdk_pri_vypadku(self):
+        self.nahrad([(kramerius.CDK, 500)] + [(api, {"response": {"numFound": 1, "docs": [STRANKA]}})
+                                              for api, _ in kramerius.MIMO_CDK.values()])
+        ok, out, err = self.spust(kramerius.hledej_jinde, "text_ocr:Gablonz", "5", "vse")
+        self.assertFalse(ok)
+        self.assertIn(STRANKA["pid"], out)
+        self.assertIn("https://kramerius.kvkli.cz/uuid/<pid>", out)
+        self.assertIn("NEPROHLEDANÉ", err)
+
+    def test_kvkli_primo_bez_filtru_sbirky(self):
+        self.nahrad([(KVK, {"response": {"numFound": 0, "docs": []}})])
+        ok, _, _ = self.spust(kramerius.hledej_jinde, "text_ocr:Gablonz", "5", "kvkli")
+        self.assertTrue(ok)
+        self.assertEqual(len(self.dotazy), 1)
+        self.assertNotIn("cdk.collection%3A", self.dotazy[0])
+
+    def test_text_neverejny_v_nk_cte_z_kvk(self):   # stejný pid: NK jen DNNT (403), KVK veřejně
+        pid = STRANKA["pid"]
+        self.nahrad([(kramerius.CDK, {"response": {"docs": [{"pid": pid, "cdk.collection": ["nkp"]}]}}),
+                     (kramerius.NK_API, 403), (KVK + f"items/{pid}/ocr/text", "Gablonz am Neisse".encode())])
+        _, out, _ = self.spust(kramerius.text, pid, "Gablonz")
+        self.assertIn("1 nálezů", out)
+
+    def test_trvaly_odkaz(self):
+        self.assertEqual(kramerius.trvaly_odkaz(KVK, "uuid:x"), "https://kramerius.kvkli.cz/uuid/uuid:x")
+        self.assertEqual(kramerius.trvaly_odkaz(kramerius.CDK, "uuid:x"), "https://www.ceskadigitalniknihovna.cz/uuid/uuid:x")
 
 
 if __name__ == "__main__":

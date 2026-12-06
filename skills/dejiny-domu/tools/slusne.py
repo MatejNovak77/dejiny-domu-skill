@@ -24,7 +24,7 @@ Zákaz pro roboty na trénink a vyhledávání (ClaudeBot, Claude-SearchBot, GPT
 obecné `User-agent: *` taky ne (reference/podminky.md). robots.txt se stahuje 1× za den do stejné složky.
 Stav je ve ~/.cache/dejiny-domu/slusne/ (jinde: proměnná SLUSNE_DIR).
 """
-import email.utils, http.client, io, json, os, re, subprocess, sys, threading, time, urllib.parse, urllib.robotparser
+import email.utils, http.client, io, json, os, re, ssl, subprocess, sys, threading, time, urllib.parse, urllib.robotparser
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import podminky   # co smí nástroje stahovat (tools/podminky.json)
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8
@@ -41,6 +41,11 @@ LIMITY = {
     "commons.wikimedia.org": (0.5, 0.05), "www.wikidata.org": (0.5, 0.05),   # API pro roboty, sériové dotazy povoleny
     "kramerius.vkol.cz": (5.0, 0.5),     # Kramerius VKOL: 10. 11. 2026 HTTP 403 po 4 rychlých dotazech na OCR (nástroje jdou přes ČDK)
     "api.ceskadigitalniknihovna.cz": (3.0, 0.25),   # ČDK: proxy na Krameria knihoven, šetřit (13. 11. 2026)
+    "kramerius.cbvk.cz": (3.0, 0.25),   # Kramerius JVK mimo ČDK; web knihovny chrání Anubis, API ne – šetřit (5. 12. 2026)
+    "kramerius.kkvysociny.cz": (3.0, 0.25),   # Kramerius KK Vysočiny mimo ČDK, jako KVK (5. 12. 2026)
+    "kramerius.msvk.cz": (3.0, 0.25),   # Kramerius MSVK Ostrava mimo ČDK, jako KVK (5. 12. 2026)
+    "kramerius.svkpk.cz": (3.0, 0.25),   # Kramerius SVK Plzeň mimo ČDK, jako KVK (5. 12. 2026)
+    "kramerius.kvkli.cz": (3.0, 0.25),   # Kramerius KVK Liberec mimo ČDK: krajská knihovna, šetřit jako ČDK (5. 12. 2026)
     "images.soalitomerice.cz": (2.0, 0.5),   # SOA Litoměřice: 28. 11. 2026 HTTP 429 při výchozích 20/s, hranice je odhad
 }
 # Obrázkové servery, které počítají požadavky za delší okno: nejvýš N obrázků za S sekund, pak nástroj počká (nespadne).
@@ -373,6 +378,9 @@ def posoudit_text(host, telo):
 
 _lokalni = threading.local()
 _instalovano = False
+RADA_CERTIFIKAT = ("slusne.py: certifikát webu nejde ověřit. Jde-li web v prohlížeči (firemní síť, Windows), nainstaluj "
+                   "`python -m pip install truststore` (bez --user, s -I se balíčky uživatele nenačítají): nástroje pak "
+                   "ověří certifikát systémem jako prohlížeč. Ověřování certifikátu nikdy nevypínej.")
 
 
 def _napoveda():
@@ -394,6 +402,11 @@ def instaluj():
         return
     _instalovano = True
     _napoveda()
+    try:   # nepovinné: certifikáty ověří systém jako prohlížeč (firemní SSL inspekce, kořeny, které si Windows stahují až při potřebě)
+        import truststore
+        truststore.inject_into_ssl()
+    except ImportError:
+        pass
     C = http.client.HTTPConnection
     put, get, hlavicka = C.putrequest, C.getresponse, C.putheader
     endheaders, send = C.endheaders, C.send   # spojení otevírá až send – bez něj se z disku na archiv nepřipojí
@@ -457,8 +470,16 @@ def instaluj():
                 _mezipamet.zapocti(len(data), z_disku=False)
         return r
 
+    def send_s_radou(self, *a, **k):   # spojení (i TLS) otevírá send: chybu certifikátu doplnit radou, jak dál
+        try:
+            return send(self, *a, **k)
+        except ssl.SSLCertVerificationError:
+            if "truststore" not in sys.modules:
+                print(RADA_CERTIFIKAT, file=sys.stderr)
+            raise
+
     C.putrequest, C.putheader, C.getresponse = putrequest, putheader, getresponse
-    C.endheaders, C.send = bez_site(endheaders), bez_site(send)
+    C.endheaders, C.send = bez_site(endheaders), bez_site(send_s_radou)
 
 
 try:   # sdílená mezipaměť obrázků (tools/cache.py); bez ní brzda funguje dál, jen bez úspory

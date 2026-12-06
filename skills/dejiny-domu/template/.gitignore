@@ -1,5 +1,7 @@
 # pracovní soubory a stažené stránky (nejdou na web ani do historie)
 pracovni/
+# soukromé výstupy (stránka příběhu z tools/pribeh_stranka.py)
+vystup/
 # screenshoty uložené omylem do kořene projektu (relativní cesta)
 /*.png
 /*.jpg

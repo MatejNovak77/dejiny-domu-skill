@@ -7,7 +7,7 @@ složce a pracuje se smyšlenými daty (Horní Lhota).
 import json, os, re, shutil, subprocess, sys, tempfile, time, unittest
 
 SKILL = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "dejiny-domu")
-# nejmenší platný JPEG (1×1 px) – export ho jen kopíruje, rozměry nezjišťuje
+# nejmenší platný JPEG (1×1 px) – export ho kopíruje a u fotek čte jeho rozměry
 JPEG = bytes.fromhex(
     "ffd8ffe000104a46494600010100000100010000ffdb004300080606070605080707070909080a0c140d0c0b0b0c1912130f141d1a1f1e1d1a1c1c"
     "20242e2720222c231c1c2837292c30313434341f27393d38323c2e333432ffc0000b080001000101011100ffc4001f00000105010101010101000000"
@@ -291,6 +291,13 @@ class TestKontrola(Projekt):
         self.assertIn("1 domů", out)
         self.assertIn("1 zápisů", out)
         self.assertNotIn(f"zápis {ZAZNAM['klic']}:", out)   # zápis má všechno (výřez, rámeček, přepis, citaci)
+
+    def test_zapis_se_svazkem_bez_cisla_snimku(self):
+        self.napln()
+        p = self.zapis("zaznamy", ZAZNAM["klic"], {k: v for k, v in ZAZNAM.items() if k != "snimek"}, "--prepsat")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        _, out = self.kontrola()
+        self.assertIn(f"zápis {ZAZNAM['klic']}: chybí číslo snímku", out)
 
     def test_menu_navic_skupina_a_adresa(self):
         navic = [{"url": "/sousede/", "nazev": "Sousedé", "skupina": 1}, {"url": "/kaple/", "nazev": "Kaple", "skupina": 3},
@@ -730,7 +737,8 @@ class TestExport(Projekt):
         self.assertEqual({k: docs["lhota_foto"].get(k) for k in ("author", "year", "source", "url", "licence", "licenceUrl")},
                          dict(author="Jan Smyšlený", year="1935", source="Rodinné album", url="https://example.org/foto/1",
                               licence="CC BY 4.0", licenceUrl="https://creativecommons.org/licenses/by/4.0/"))
-        zaklad = {"img", "caption", "houses", "group", "order", "pair", "wide", "full"}
+        zaklad = {"img", "caption", "houses", "group", "order", "pair", "wide", "full", "w", "h"}
+        self.assertEqual((docs["lhota_bez"]["w"], docs["lhota_bez"]["h"]), (1, 1))   # poměr rámečku v prohlížeči
         self.assertEqual(set(docs["lhota_bez"]), zaklad)
         self.assertEqual(set(docs["lhota_prazdne"]), zaklad)
         self.assertNotIn("dokument lhota_prazdne", self.nastroj("kontrola.py").stdout)   # prázdný odkaz není chyba
@@ -948,6 +956,17 @@ dnnt.hledej(['text_ocr:"Dlouhá 14"', "--ulozit", "dl14"])
         self.assertIn('href="https://ndk.cz/uuid/uuid:dnnt-jen-nk"', lst)
         self.assertNotIn("dnnt-shoda", lst)   # veřejnou kopii přečte nástroj, uživatel ji číst nemusí
         self.assertIn("&lt;script&gt;", lst)
+
+    def test_hledej_od_do_bere_v_nk_i_rok_periodik(self):
+        out = self.py("""
+def solr(params, api=dnnt.API):
+    print(api == dnnt.CDK, params["q"])
+    return {"response": {"numFound": 0, "docs": []}}
+dnnt.solr = solr
+dnnt.hledej(["text_ocr:Saubernitz", "--od", "1920", "--do", "1945"])
+""")
+        self.assertIn("False (text_ocr:Saubernitz) AND fedora.model:page AND (datum_begin:[1920 TO 1945] OR rok:[1920 TO 1945])", out)
+        self.assertIn("True (text_ocr:Saubernitz) AND model:page AND date_range_start.year:[1920 TO 1945]", out)   # ČDK rok má
 
     def test_bez_neverejnych_stranek_smaze_stary_cteci_list(self):
         os.makedirs(self.path("pracovni", "dnnt"), exist_ok=True)
@@ -1338,6 +1357,21 @@ class TestMista(Projekt):
             ("Polní 2, 74791 Horní Štítina", 50.0, 15.0),                # jiná obec, končí stejně
             ("Štítina 7, 53825 Miřetice", 50.5, 15.5),                   # část bez ulic pod jinou obcí
             ("Hlavní 1, Štítina, 12345 Velkov", 50.7, 15.7)]             # část obce s ulicemi
+
+    def test_evidencni_cislo_jen_mezi_ev_cisly(self):
+        """„Osada ev. 5“ najde „č.ev. 5, PSČ Osada“, ne čp. 5; dotaz bez značky dál jen čp."""
+        kod = ("import mista\n"
+               "for d in ('Kružberk ev. 8', 'Strachaly č. ev. 12', 'Petrov ev. č. 5', 'Petrov č.ev.5', 'Petrov 5'):\n"
+               "    print(mista.vzory_adresy(d))\n")
+        p = self.spust(kod)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        kruzberk, strachaly, ev_c, bez_mezery, cp = p.stdout.splitlines()
+        self.assertIn("'č.ev. 8, % Kružberk'", kruzberk)
+        self.assertIn("'Strachaly č.ev. 12,%'", strachaly)
+        self.assertEqual(ev_c, bez_mezery)
+        self.assertNotIn("č.p.", ev_c)
+        self.assertNotIn("č.ev.", cp)
+        self.assertIn("'č.p. 5, % Petrov'", cp)
 
     def test_stred_obce_podle_adresnich_bodu(self):
         p = self.stred(self.OBCE[:4], "Štítina")

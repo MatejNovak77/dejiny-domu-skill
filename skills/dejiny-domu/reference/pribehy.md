@@ -65,3 +65,20 @@ Začni krajinou a vsí (kdy vznikla, komu patřila), pak jednotliví držitelé 
 koupil, kolik měl dětí, co je potkalo. Konkrétně: roky, ceny, citace z pramenů v uvozovkách, doklady v poznámkách pod čarou.
 Velké dějiny jen tam, kde se dotkly domu (robota, 1848, války, 1945, kolektivizace). Co nevíme, napiš jako otázku.
 Poslední kapitola „Dnes“: jen to, co majitel na web pustí.
+
+**Obrázky v příběhu:** `![popisek](/img/<klic>.jpg)` na samostatném řádku; víc takových řádků hned pod sebou je
+galerie. Klíč musí být v `dokumenty.json`, `mapy.json` nebo výřez zápisu, jinak ho export webu nezveřejní (a obrázek
+pak nemá zapsaný původ).
+
+**Vypravěčský styl** (na přání majitele): fakta se nemění.
+- Jména, roky, ceny a místa jen z pramenů, poznámky pod čarou zůstávají. Dobová atmosféra smí být obecná (jak se
+  v kraji žilo), ale nesmí domu přidat událost, kterou nemá doloženou.
+- Domněnku pojmenuj („snad“, „nevíme, zda“). Ústní podání bez opory v prameni (oběšenec, poklad, požár) nepiš jako
+  dějiny domu: buď výslovně jako vyprávění sousedů, nebo vůbec – a když ho majitel nechce, vynech ho.
+- Pověsti obce patří do samostatné kapitoly se zdrojem (sbírka pověstí, kronika), ať čtenář pozná pověst od dějin.
+- Po přepsání projdi text znovu proti datům (`domy.py`, zápisy): při přepisování se snadno posune rok, pořadí válek,
+  odkud kdo přišel nebo kolik lidí odešlo.
+
+## Příběh bez webu – jedna stránka
+Kdo nechce web, dá příběh rodině jako jednu stránku: `pribeh_stranka.py` (volby v `--help`). Kdo ji dostane, může ji
+poslat dál: před sdílením mimo rodinu projdi `soukromi.md` (žijící lidé, dnešní majitelé) a varování nástroje k obrázkům.

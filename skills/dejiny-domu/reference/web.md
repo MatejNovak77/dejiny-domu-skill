@@ -58,6 +58,8 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
 - `galerie.skupiny`: názvy, úvodní věta a pořadí skupin fotek (`skupina` v `dokumenty.json`) na stránce příběhů,
   na stránce domu (jeho fotky, `domy`) a na stránce obce (fotky bez `domy`).
   Fotky bez skupiny jdou na konec („Další fotografie“).
+  Klik na fotku otevře prohlížeč celé galerie s popiskem a údaji o snímku: na počítači šipky a ←/→, Esc zavře,
+  na mobilu fotky pod sebou od vybrané; Zpět prohlížeč zavře. Bez JavaScriptu odkaz otevře obrázek jako dřív.
 - `pojmy`: jak se říká místu webu, když to není obec – `misto` (1. pád: osada, enkláva, čtvrť) a `misto_2` (2. pád),
   vyplňte oba. Převezmou je menu, nadpisy, tlačítko mapy a věty o místě (velké písmeno doplní šablona); adresa
   `/obec/` i druh místa „Sousední vsi“ zůstanou. `stred` = 2. pád za „… od“ ve vzdálenosti v bublině mapy (náměstí,

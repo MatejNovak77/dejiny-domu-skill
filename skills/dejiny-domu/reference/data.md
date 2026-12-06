@@ -81,6 +81,9 @@ ISSUES = [("Kdy dům dostal číslo 12?", "Otevřené: v matrice 1786 je Novák 
 `{"trebon_123456": {"archiv": "SOA Třeboň – SOkA Pelhřimov", "portal": "digi.ceskearchivy.cz",
 "svazek": "Sčítání lidu 1890, Horní Lhota", "popis": "Horní Lhota", "url": "…"}}`. Matriky přes `aron_img.py … svazek`, `mza.py svazek` apod.
 Gruntovní knihy: „Velkostatek Kamenice, gruntovní kniha Horní Lhota 1650–1780, inv. č. …“.
+`svazek` podle katalogu archivu (podle něj ho uživatel najde v badatelně). Cizojazyčný název v původním jazyce
+a za ním český překlad v hranatých závorkách: „Ortschronik I. [Kronika obce I.]“. Proč: citace, deník i text pak
+používají stejný název a dva svazky téhož jména (rukopis × tisk) rozliš rokem nebo druhem.
 `licence` a `licence_url` (volitelně): licence materiálu, když ji zdroj uvádí („CC BY 4.0“) – web ji ukáže u zápisu.
 
 ## `prepisy.json`, `zvyrazneni.json`

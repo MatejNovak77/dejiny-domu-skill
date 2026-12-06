@@ -65,7 +65,7 @@ Cíl: vytěžit všechno, co uživatel má, než sáhneš do archivů.
   ~10 stran) → nabídni OCR Tesseractem (`reference/ocr.md` → Kdy nabídnout).
   Odkazy z poznámek otevři a vytěž. Odkazy na snímky z archivů jsou zlato – rovnou podle nich stahuj (kde to `reference/podminky.md` dovoluje).
 - **Ptej se postupně:** kdo dům vlastní a od kdy, od koho ho koupil, co vyprávěli předchozí majitelé a sousedé, staré
-  fotky, kupní smlouvy, stavební plány, kdy byly přestavby, jestli dům někdy vyhořel, jaké má jméno po domácku („U Nováků“).
+  fotky, kupní smlouvy, stavební plány, u chalupy rozhodnutí o změně užívání (`reference/prameny.md` → Konfiskace), kdy byly přestavby, jestli dům někdy vyhořel, jaké má jméno po domácku („U Nováků“).
 - Zapiš: `data/pametnici.md` (kdo co řekl), události do `domy.py` se stavem `fam`, literaturu se stavem `lit` a `zdroj`.
 - **Dnešní stav:** parcela a k. ú. (`tools/mista.py ruian "Osada čp"`, nahlizenidokn.cuzk.cz), poloha domu
   (`ruian` dá i lat/lon; `mista.py hledej` přes OSM malé osady často nezná).
@@ -80,6 +80,14 @@ Než začneš číst, zjisti a zapiš do `OBEC` a `STAV.md`:
    v době katastru, originální mapa i změny do ~1880. Pozemkový katastr (`cuzk_archiv.py mapa pk`) sedí na dnešní
    mapu a spojí starou parcelu s dnešním domem. Přečíslování hlídej celou dobu (`reference/prameny.md` → Čísla domů).
 4. **Staré názvy** obce (německý, starší český). Hledej podle všech.
+5. **Plán pramenů** do `STAV.md`: z Mapy pramenů (`reference/prameny.md`) prameny, které k domu a době připadají
+   v úvahu, s místem (portál, nástroj, archiv) a stavem `čeká` / `výsledek` / `nic` / `jen badatelna`. Stav měň po
+   každém hledání, před „hotovo“ projdi, co ještě čeká. Proč: bez seznamu se celý typ pramenů (noviny, adresáře)
+   snadno přehlédne a nikdo to nepozná.
+   Ke každému pramenu zapiš i **Přečteno**: `celé`, `cíleně: <co>` (rejstřík + fol. 24; jen pramen s rejstříkem nebo
+   řazený podle čísel domů) nebo `část: X z Y stran, nečteno: <strany>`. Pramen s `část` zůstává `čeká`. U souvislého
+   textu (kronika, vlastivěda, noviny) hledání podle slov nestačí, dům bývá zmíněn bez čísla. Rozsah řekni uživateli
+   i bez nálezu a nech ho rozhodnout, co dočíst. Proč: částečně přečtená kniha vypadá jako prohledaná a zbytek nikdo nedočte.
 
 ## Fáze 3 – Prameny, od dneška zpátky
 Podrobně `reference/prameny.md`. **Městský dům z 20. století (činžák) má vlastní pořadí** – `prameny.md` → Městský dům
@@ -98,7 +106,8 @@ Základní smyčka pro každý pramen:
    sčítání a matriky jsou na stejných portálech (ARON `aron_search.py`, Acta Publica `mza.py`,
    AHMP a Litoměřice přes `soal_zoomify.py`, Opava jen v prohlížeči…). Gruntovní knihy hledej ve fondu velkostatku.
    **Než sáhneš na portál, podívej se do `reference/podminky.md`.** Kde nástroj nesmí (Třeboň, Porta fontium,
-   Digitální badatelna NA, snímky MZA), snímek uloží uživatel do `pracovni/` a ty ho přečteš, nebo čte sám a ty radíš.
+   Digitální badatelna NA, snímky MZA), snímek uloží uživatel do `pracovni/` (jako soubor, ne ze schránky do chatu:
+   zmenší se) a ty ho přečteš, nebo čte sám a ty radíš.
    Ověř lhůty (`matriky.md`): zápis smí vidět kdokoli 100/75/30 let od zápisu (narození/sňatek/úmrtí), do archivu
    a případně online jde kniha až 100/75/75 let po **posledním** zápisu – mladší kniha je na matričním úřadě.
 3. **Stáhni snímek** do `pracovni/<svazek>/` (před stažením se podívej, jestli ho už nemáš), nebo si ho vyžádej
@@ -126,6 +135,9 @@ Pravidla kvality:
   ani skript, který přepíše celý soubor.
 - **`doc` jen to, co jsi četl přímo na snímku.** Literatura je `lit` (i dobrá vlastivěda se plete). Shoda bez dokladu je `prob`.
 - **Číslo domu není totožnost domu.** Před ztotožněním čísla přes přečíslování je údaj `prob` s poznámkou.
+- **Jméno obce není totožnost obce.** Nález podle jména (archivní položka, fond, kniha, článek, fotka, i z cizího
+  portálu) přiřaď k obci jen podle souvislostí: okres, panství, fara, fond, sousední obce. Neověřený je jen stopa,
+  do dat ani do doporučení nepatří.
 - **Adresa není totožnost domu (města).** Ulice a č. orientační se přečíslovávaly a rohový dům má dvě adresy. Nejdřív
   tabulka adres domu v čase (`reference/prameny.md` → Čísla domů), každý nález s adresou převeď podle data. Shoda
   „ulice + číslo“ s nálezem z jiného roku je jen stopa, ne doklad.
@@ -177,7 +189,7 @@ sčítací archy, cokoli v kurentu), běží na Opusu (`model: "opus"`), ostatn�
 (`model: "sonnet"`); Opus je dražší, u rukopisů se vyplatí (`reference/pomocnici.md`). Na model se uživatele
 neptej; když chce jiný, vyhov mu. Pomocníci píšou jen do `pracovni/pom_<úkol>/`,
 **do `data/` nikdy** – do zadání napiš i „nespouštěj příkazy `… svazek` ani jiné, které zapisují do `data/`“. Jejich čtení **vždy ověř sám na snímku** (`tools/overit.py`), místa s „?“ přednostně, než ho zapíšeš jako `doc`.
-V zadání chtěj u každého prošlého snímku, co na něm skutečně přečetli (rok, číslo domu, první jméno).
+V zadání chtěj u každého prošlého snímku, co na něm skutečně přečetli (rok, číslo domu, první jméno), a které snímky ze zadaného rozsahu nečetli.
 Před velkým kolem řekni uživateli, co plánuješ, a nech si to schválit (kredity).
 Pomocníci na **stejném portálu** se o limit dělí (1 dotaz za 2 s pro všechny) – víc pomocníků na jednom archivu
 práci nezrychlí. Rozděl je raději po portálech nebo po čtení snímků, které už jsou stažené.
@@ -185,7 +197,8 @@ práci nezrychlí. Rozděl je raději po portálech nebo po čtení snímků, kt
 ### Kdy přestat
 U domu: když se dostaneš před založení gruntu nebo před nejstarší gruntovní knihu (obvykle 16.–17. století).
 U obce: první písemná zmínka. Co je jen v archivu (gruntovní knihy, které nejsou online, písemný operát katastru),
-zapiš do `archivni_dotazy.md` s fondem a signaturou a nabídni návštěvu badatelny. Průběžně aktualizuj `data/STAV.md`.
+zapiš do `archivni_dotazy.md` s fondem a signaturou a nabídni návštěvu badatelny. Průběžně aktualizuj `data/STAV.md`
+(i Plán pramenů). Než skončíš, projdi v plánu prameny ve stavu `čeká`.
 
 ## Fáze 4 – Obec
 Paralelně s domem sbírej dějiny obce do `OBEC_UDALOSTI`: první zmínka, vrchnosti, války, požáry, počty domů
@@ -219,7 +232,10 @@ stejný snímek), nestahuj znovu: zkopíruj výřez a záznam a uveď to v dení
 ## Poznámky pro správce skillu
 Průběžně zapisuj do `poznamky_pro_skill.md` (v kořeni projektu), co by se mělo ve skillu zlepšit: chyby nástrojů,
 nové archivy a portály (adresy, pasti), postupy u gruntovních knih a katastrů, které fungovaly, a co skill neuměl.
-Obecně a stručně, bez osobních údajů. Nic sám neposílej.
+Obecně a stručně, bez osobních údajů. Při předání hotové zprávy nebo webu, je-li v poznámkách něco nového, jednou
+nabídni návrh issue pro správce skillu: bez názvu obce, čísel domů, jmen a signatur (`CONTRIBUTING.md`), jedno issue =
+jedno téma, ulož do `issue_pro_skill.md` a ukaž. Založí ho uživatel sám, ty jen na jeho výslovný pokyn přes `gh`.
+Odeslané body v poznámkách označ číslem issue. Odmítnutou nabídku neopakuj.
 
 ## Co nikdy
 - Nestahuj hromadně z placených služeb a neobcházej jejich ochranu. Neřeš CAPTCHA, nezadávej hesla, nic nekupuj.
@@ -312,6 +328,7 @@ Vždy **projektovou kopii** `tools/`, nikdy `SKILL_DIR/tools/` (zapisovala by do
 | `zapis.py <soubor> <klíč> <vstup.json> [--sloucit \| --prepsat]` | přidá / změní položku v `zaznamy`, `svazky`, `prepisy`, `mapy`, `web` (pole nastavení webu)… beze změny formátu; náhradu, která by smazala pole, odmítne |
 | `zapis.py denik "<zdroj>" "<rozsah>" "<hledáno>" "<výsledek>" "<citace>"` | řádek deníku `research_log.md` s číslem a datem (pod zámkem, souběžné session) |
 | `kontrola.py` | kontrola dat, soukromí, kdy psát příběh |
+| `pribeh_stranka.py [slug] [--slozka]` | příběh jako jedna čtivá stránka bez webu do `vystup/` (obrázky se zvětšením, poznámky pod čarou jako Zdroje, tisk); `--slozka` lehčí stránka s obrázky zvlášť |
 | `slusne.py <skript.py> …` / `curl …` / `stav` | společný limit rychlosti k archivům a kontrola podmínek; vlastní skripty a curl jen přes něj (hook `hlidac.py` hlídá) |
 | `verze.py <projekt>` | nová verze skillu na GitHubu, aktualizace projektu (začátek konverzace) |
 | `cache.py stav` | sdílená mezipaměť snímků (`~/.cache/dejiny-domu/snimky`, 5 GB): snímek stažený přes `slusne.py` se příště vezme z disku, i v dalším domě |

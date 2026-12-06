@@ -226,7 +226,8 @@ vlastním nákladem, v malých nákladech; české knihovny je mají zřídka, D
   sestavená 1960–64, s ní Gemeindevermisstenliste; Bundesarchiv, fond B 530 Kirchlicher Suchdienst): popisy
   po obcích na Archivportal-D (archivportal-d.de, hledej „Gemeindeseelenliste <německý název okresu>“, jeden
   záznam pokrývá víc vsí abecedně, např. „Altenbuch–Bernsdorf“). Jen popis, bez skenu: kopii objednat v Bundesarchivu.
-  Ochrana Anubis: hledá uživatel, Claude poradí německý název obce a okresu.
+  Ochrana Anubis: nástroje ne, hledej v prohlížeči uživatele (Claude in Chrome, projde bez klikání), jinak hledá
+  uživatel a Claude poradí německý název obce a okresu.
 
 ## Bundesarchiv, Digitales Bildarchiv (bild.bundesarchiv.de) – jen ručně
 Fotky, letecké snímky a plakáty německých archivů; z Česka hlavně města v Sudetech 1938–1945 (propagandistické
@@ -822,7 +823,8 @@ Adresáře, ročenky, odborné časopisy a noviny zhruba 1900–2000 jsou v Kram
   uloží ho do `pracovni/dnnt/` a ty ho přečteš. Poznámka uživatele je `lit` s citací stránky, ne `doc`. Snímky obrazovky
   ani zkopírovaný text z DNNT nechtěj, podmínky kopírování zakazují.
 - **Bez přihlášení** je vyhledávání veřejné i pro DNNT stránky (úryvky, test výskytu slova na stránce). OCR text
-  neveřejných stran bez přihlášení vrátí 403. Úryvek z vyhledávání je `lit` (čteno z OCR), ne `doc`.
+  neveřejných stran bez přihlášení vrátí 403. Úryvek z vyhledávání je `lit` (čteno z OCR), ne `doc`, a nemusí být
+  souvislý text: umí slepit věty ze dvou různých článků téže stránky – souvislost ověř v celém OCR nebo na skenu.
 - **Přístup:** uživatel musí být čtenářem zapojené knihovny. Seznam knihoven a kdo umí registraci na dálku:
   `https://ndk.cz/knihinst.json` (sloupce: knihovna, eduID / identity NDK, odkaz na vzdálenou registraci, kraj).
   Ověřeno (2026): Městská knihovna v Praze – levná registrace online přes Bank iD, pak přihlášení eduID. Na dálku
@@ -838,16 +840,39 @@ Adresáře, ročenky, odborné časopisy a noviny zhruba 1900–2000 jsou v Kram
 **Kdy se vyplatí:** státní a vrchnostenští úředníci, soudci, učitelé, faráři, důstojníci, vojenští lékaři, notáři,
 poštmistři, starostové, podnikatelé – noviny otiskovaly jmenování, přeložení, vyznamenání, penze, konkurzy, oznámení
 sňatků a parte (zhruba od 1860). Z toho plyne, **kde člověk kdy žil** → kde hledat křty dětí, sňatek, úmrtí.
-A když osoba „chybí“ v očekávaných matrikách (stěhovala se se službou). **Spíš ne:** sedláci a řemeslníci na vsi.
+A když osoba „chybí“ v očekávaných matrikách (stěhovala se se službou). **Spíš ne:** sedláci a řemeslníci na vsi podle samotného
+jména; obec + příjmení ale najde i je (Dějiny obce níže).
 - ANNO (rakouské noviny 1700–1950, i Prager Zeitung, Wiener Zeitung): `python3 -I tools/anno.py '"Johann Nowak"' 1860 1915 [stran] [--snip]`
   – jména **německy** („Johann Nowak“, „Wenzel Dworschak“). Výřez místa: `tools/anno_snap.py <docId> "<dotaz>" pracovni/x.jpg`.
   ALEX a annoshow jsou za Cloudflare – neobcházet.
 - Kramerius NK ČR (české noviny, ročenky, adresáře): `python3 -I tools/kramerius.py 'text_ocr:"Jan Novák" AND datum_begin:[1900 TO 1910]'`.
-  Pozor: filtr `datum_begin` vyřadí část čísel periodik (u některých chybí) – při malém počtu nálezů hledej i bez něj.
+  Filtr `datum_begin` bere i čísla periodik (nástroj přidá pole `rok`, které v NK mají jen ona).
   Neveřejné stránky 20. století čti přes DNNT (výše).
+- **Zkomoleniny z OCR** (`kramerius.py`, `dnnt.py hledej`, i `--knihovna`): server hledá slovo doslova, diakritiku
+  ignoruje (Radoškov = Radoskov), neskloňuje. OCR fraktury plete písmena (B→V/N, f→s, n→u, e→c) a v německém tisku
+  minulo zkomolené jméno 6–13 % stránek, v jednom hlášeném případě skoro polovinu.
+  - Navíc hledej `text_ocr:Slovo~1 AND NOT text_ocr:Slovo` (jedno písmeno jinak; `~2` nepřidá nic) u slov od ~7 písmen
+    v tisku před ~1945, hlavně frakturou. U krátkých slov a české latinky přidá skoro jen jiná slova (Hlína~1 → Halina),
+    nepoužívej.
+  - Projdi úryvky. Když převládá jiné skutečné slovo (sousední obec: Malsching~1 → Kalsching, 5 600 stránek),
+    vylouč ho `NOT text_ocr:(Slovo OR Kalsching)` a úryvky projdi znovu. Zkomoleniny jiného slova (Aalsching) zůstanou,
+    rozhoduje úryvek.
+  - `~1` uvnitř uvozovek nefunguje (fráze vrátí 0): `text_ocr:(Johann AND Krombholz~1)`.
+  - České tvary `Slovo*` (Radoškova), německé jako samostatné slovo (`Saubernitzer`).
+  - Stažené texty pak prohledej `ocr_hledej.py` (`reference/ocr.md`): najde i víc záměn v jednom slově.
 - Kramerius jiné knihovny (VKOL, MZK, UK…): `kramerius.py '<dotaz>' 30 --knihovna vkol` (kód knihovny ukáže
   `--knihovna vse`) jde přes Českou digitální knihovnu – přímo na kramerius.vkol.cz nástroje nesmí (403 po 4 dotazech).
   Úryvky ČDK nevrací: okolí slova na veřejné stránce `kramerius.py text <pid> 'Herren.?gasse'`.
+  ČDK nemá všechny knihovny (krajské noviny a okresní věstníky bývají jen v krajském Krameriu). Přímo se ptá
+  KVK Liberec `--knihovna kvkli`, KK Vysočiny `kkvhb`, JVK České Budějovice `cbvk`, SVK Plzeň `svkpk`
+  a MSVK Ostrava `svkos` (`vse` = ČDK i ony). Když nástroj hlásí,
+  že knihovny zůstaly neprohledané, nález tam není vyloučený: zopakuj později, nebo hledej ručně.
+- **Regionální noviny obce** (okresní a krajské týdeníky, nejbližší město): NK často nemá všechny ročníky, krajská
+  knihovna může mít víc a veřejně (Reichenberger Zeitung: NK 40 ročníků, Kramerius KVK Liberec 79). Než v titulu
+  začneš hledat, zjisti v **Souborném katalogu ČR** (aleph.nkp.cz, báze SKC; periodikum `wtl=<název> and wtp=se`),
+  které knihovny ho mají a v části „Digitalizace“, kdo ho digitalizoval. Jen jednotlivé dotazy (robots.txt katalog
+  robotům nedoporučuje), knihovny.cz nástroje odmítá. Panel NDK tomu nevěř: šedé roky v přehledu ročníků jsou jen
+  dopočtené z let vydávání, ne fond knihovny, a „Místo uložení“ se signaturou nemusí odpovídat skutečnosti.
 - **Obrázek z Krameria do výstupu** (plán města, veduta): `kramerius.py autori <uuid>` vypíše autory z katalogu s daty
   a konec ochrany (rok úmrtí posledního + 71). Licence „public“ znamená jen „čitelné“ (plán Olomouce 1946: public,
   autor † 1974 → chráněný do 2044).
@@ -877,6 +902,16 @@ se liší (Lniště: mapa 1827 „Ellnischen“, Sommer „Elnischt“; našel s
 `AND root_title:"Das Königreich Böhmen"`. Šum: obecná slova („lniště“ = lněné pole) a stejnojmenné vsi jinde –
 kontroluj okres a sousední obce v úryvku. **OCR v edicích plete římské číslice** (roky, výměry, peníze): čísla ověř
 na obrázku stránky. Zápis do `OBEC_UDALOSTI` se `zdroj` a stranou.
+
+**Nula u úzkého dotazu neznamená, že nic není.** Tisk dům označuje jménem majitele, číslo domu píše málokdy
+(obec + čp. dalo 0 nálezů u 3 domů ze 3, obec + příjmení u všech nové stopy). Až znáš držitele a obyvatele, hledej:
+- obec ve všech podobách + jejich příjmení, víc jmen přes OR:
+  `dnnt.py hledej 'text_ocr:(Obec OR Obci OR Ortsname) AND text_ocr:(Novák OR Nováková OR Nowak)'`;
+  příjmení zúží obec z tisíců stran na desítky (legionáři, adresáře, školní zprávy, schematismy, místní monografie);
+- obec + spolek, řemeslo nebo živnost (mlýn, hostinec, hasiči) a obec + událost (požár, Brand).
+U běžného názvu obce nebo příjmení, které je zároveň obecným slovem (Pavlov, Svoboda, masopust), přidej
+`AND text_ocr:(<sousední obec> OR <fara> OR <okres>)`, jinak výsledky zahltí jmenovci. Nález „jen knihovna“
+nezahazuj: prozradí místní monografii, kterou uživatel přečte v knihovně. Do deníku zapiš i dotazy bez nálezu.
 
 ## Ostatní portály – obecný postup
 Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`, ať to příště víš:

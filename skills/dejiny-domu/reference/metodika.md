@@ -57,7 +57,10 @@ domů a přečíslování), čtení matrik, lhůty v ČR a slovníček: `matriky
 (Doplněk k „Typickým pastem“ v `matriky.md` a k `prameny.md` → Čísla domů.)
 - **Vznik domu odvozený z matrik.** Matriky ukazují, kdo v domě žil, ne kdy dům vznikl. „Dřív tu nikdo nebyl“ =
   „v knihách jsem ho nenašel“. Vznik doložit mapou, katastrem, sčítáním nebo gruntovní knihou.
-- **Mezera v matrikách = „nedoloženo“, ne „dům nestál“** – rodině se v té době nemuseli rodit děti, nebo je zápis pod jiným číslem.
+- **Nepřítomnost = „nedoloženo“, ne „nebylo“.** Dům nebo osoba chybí v matrikách, seznamu, výčtu čísel domů nebo
+  v popisu archiválie v katalogu → piš „v pramenu X není uveden“ a dodej, co rozhodne (spis, pozemková kniha, sbírka
+  listin). Proč: rodině se nemuseli rodit děti, zápis bývá pod jiným číslem a archivář v popisu složky vypisuje čísla
+  ručně a zkráceně. Údaj jen z popisu archiválie (spis nečten) psát „v popisu složky je uveden / chybí“.
 - **Přestěhování považované za přečíslování** (nebo naopak) – stejná rodina pod jiným čp. je jen vodítko.
 - **Dva muži stejného jména slití v jednoho** – poznáš podle dětí „téhož“ páru narozených 10 měsíců po sobě.
 - **Držitel ≠ obyvatel ≠ majitel podle dnešního katastru.** Ve statku mohl hospodařit nájemce, ve městském domě bydlí
