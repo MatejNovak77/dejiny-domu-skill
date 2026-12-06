@@ -14,6 +14,9 @@ Použití:
       Kód knihovny je ve sloupci „knihovna“ výpisu s --knihovna vse.
       ČDK nemá všechny knihovny: kvkli (KVK Liberec), kkvhb (KK Vysočiny), cbvk (JVK České Budějovice),
       svkpk (SVK Plzeň) a svkos (MSVK Ostrava) se ptají přímo; vse = ČDK i ony.
+  kramerius.py 'SOLR_QUERY' [počet] --tituly
+      kolik stránek s nálezem má který titul (ČDK včetně NK, bez knihoven mimo ni), nejčastější první; počet titulů výchozí 30.
+      Z tisíců nálezů obce ukáže, které noviny a úřední listy stojí za čtení. Přesný název pak do root_title:"…".
   kramerius.py text <pid> ['regulární výraz']
       OCR text veřejné stránky (z kterékoli knihovny; má-li ji NK, z NK přímo); s výrazem jen okolí nálezů (±300 znaků).
   kramerius.py stranky <uuid> [--pid]
@@ -312,6 +315,22 @@ def stranky(pid, s_pid=False):
         print(f"Vypsáno {len(docs)} z {verejne}: zadej uuid čísla periodika.")
 
 
+def tituly(q, pocet):
+    """Nálezy po titulech přes ČDK: v NK je root_title rozdělený na slova, facet by vrátil slova místo názvů."""
+    p = {"q": f"({cdk_dotaz(q)}) AND model:page", "rows": 0, "facet": "true", "facet.field": "root.title",
+         "facet.limit": pocet, "facet.mincount": 1}
+    try:
+        d = json.loads(get(CDK + "search?" + urllib.parse.urlencode(p)))
+    except (urllib.error.URLError, TimeoutError) as e:
+        neprohledano("Česká digitální knihovna (ČDK)", e)
+        return False
+    print("found", d["response"]["numFound"])
+    f = d["facet_counts"]["facet_fields"]["root.title"]   # Solr: plochý seznam titul, počet, titul, …
+    for titul, n in zip(f[::2], f[1::2]):
+        print(f"{n:7} | {titul}")
+    return True
+
+
 def trvaly_odkaz(api, pid):
     return next((odkaz for a, odkaz in MIMO_CDK.values() if a == api), CDK_ODKAZ) + pid
 
@@ -328,6 +347,13 @@ def main(a):
             text(a[1], a[2] if len(a) > 2 else None)
         else:
             autori(a[1])
+        return
+    if "--tituly" in a:
+        a = [x for x in a if x != "--tituly"]
+        if not a:
+            sys.exit("--tituly: chybí dotaz, např. kramerius.py 'text_ocr:Obec' --tituly")
+        if not tituly(a[0], a[1] if len(a) > 1 else "30"):
+            sys.exit(1)
         return
     knihovna = None
     if "--knihovna" in a:

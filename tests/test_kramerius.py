@@ -130,6 +130,20 @@ class JinaKnihovnaTest(unittest.TestCase):
                    "own_parent.title": "Kniha"} for i, n in enumerate(["1", "2", "1", "2"])]
         self.assertEqual(kramerius.rozsahy(strany), [("Kniha", [("1", "2")])])
 
+    def test_tituly_po_poctu(self):
+        self.nahrad([(kramerius.CDK, {"response": {"numFound": 393}, "facet_counts": {"facet_fields": {"root.title":
+                      ["Amtsblatt zur Prager Zeitung", 274, "Prager Zeitung", 96]}}})])
+        ok, out, _ = self.spust(kramerius.tituly, "text_ocr:Gablonz", "30")
+        self.assertTrue(ok)
+        self.assertIn("    274 | Amtsblatt zur Prager Zeitung", out)
+        self.assertIn("facet.field=root.title", self.dotazy[0])
+
+    def test_tituly_vypadek_cdk(self):
+        self.nahrad([(kramerius.CDK, 500)])
+        ok, _, err = self.spust(kramerius.tituly, "text_ocr:Gablonz", "30")
+        self.assertFalse(ok)
+        self.assertIn("NEPROHLEDANÉ", err)
+
     def test_trvaly_odkaz(self):
         self.assertEqual(kramerius.trvaly_odkaz(KVK, "uuid:x"), "https://kramerius.kvkli.cz/uuid/uuid:x")
         self.assertEqual(kramerius.trvaly_odkaz(kramerius.CDK, "uuid:x"), "https://www.ceskadigitalniknihovna.cz/uuid/uuid:x")
