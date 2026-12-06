@@ -359,7 +359,8 @@ Archiv ČÚZK je na https://ags.cuzk.gov.cz/archiv/ (staré archivnimapy.cuzk.cz
   ověř a změň na `doc`.
 - Kroniky obce a školy: bývají digitalizované u SOkA (na stejných portálech jako matriky). Čti zápisy o požárech,
   válkách, elektrifikaci a stavbách, často jsou tam i jména a čísla domů.
-- Noviny: požáry, dražby („exekuční dražba usedlosti čp. …“), soudní zprávy.
+- Noviny: požáry, dražby („exekuční dražba usedlosti čp. …“), soudní zprávy, převody domů 1900–1938 (`portaly.md` →
+  Převody domů v německých novinách).
 
 ## Lidé
 - Pamětníci a majitelé: kdy a od koho dům koupili, přestavby, staré fotky. Zapiš do `pametnici.md`, stav `fam`.

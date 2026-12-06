@@ -885,6 +885,14 @@ jména; obec + příjmení ale najde i je (Dějiny obce níže).
   které knihovny ho mají a v části „Digitalizace“, kdo ho digitalizoval. Jen jednotlivé dotazy (robots.txt katalog
   robotům nedoporučuje); kde je kniha, ukáže i `kniha.py`. Panel NDK tomu nevěř: šedé roky v přehledu ročníků
   jsou jen dopočtené z let vydávání, ne fond knihovny, a „Místo uložení“ se signaturou nemusí odpovídat skutečnosti.
+- **Převody domů v německých novinách** (1900–1938): rubrika „Besitzveränderungen“ (i „Besitzveränderung“) uvádí
+  převody nemovitostí, kdo komu a jak („durch Kauf“ = koupě, „im Verlaßwege“, „im Erbswege“ = dědictví). Každý titul
+  ji vede jinak: okresní noviny po vsích s číslem domu (Friedländer Zeitung: „Realität Nr. 53 in <obec>“), noviny
+  krajského města skoro jen převody ve městě, často s parcelou a vložkou místo čísla domu (Budweiser Zeitung,
+  Gablonzer Tagblatt). Hledej `text_ocr:((Besitzveränderungen OR Besitzveränderung) AND <Obec>)` v NK i
+  `--knihovna vse`, německý název i se zkomoleninami (níže). Dotaz najde celou stránku, ne rubriku: v úryvku
+  (`kramerius.py text <pid> 'Besitzver|<Obec>'`) ověř, že obec a číslo domu stojí přímo v rubrice. U vsí bez
+  okresních novin v Krameriu nález čekat nelze. Kdo dům koupil, potvrdí pozemková kniha.
 - **Obrázek z Krameria do výstupu** (plán města, veduta): `kramerius.py autori <uuid>` vypíše autory z katalogu s daty
   a konec ochrany (rok úmrtí posledního + 71). Licence „public“ znamená jen „čitelné“ (plán Olomouce 1946: public,
   autor † 1974 → chráněný do 2044).
