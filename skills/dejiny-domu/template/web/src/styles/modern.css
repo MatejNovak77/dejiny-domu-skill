@@ -232,6 +232,14 @@ main .lead, main .prose, main .next-step { max-width: none; }
   -webkit-mask: var(--icon-doc) center / contain no-repeat; mask: var(--icon-doc) center / contain no-repeat; }
 .prose a[href^="/zdroj/"] { margin: 0.1rem 0; vertical-align: 0.05em; }
 .src-card:hover, .prose a[href^="/zdroj/"]:hover { border-color: var(--accent); background: var(--accent-soft); color: #6e3f14; }
+/* pramen na cizím webu (kniha, noviny, zpravodaj): stejná kartička, místo ikony dokumentu šipka ven; dlouhý název se zalomí */
+.prose a[href^="http"] { display: inline-flex; align-items: baseline; gap: 0.3rem; max-width: 100%; margin: 0.1rem 0; padding: 0.12rem 0.55rem;
+  border: 1px solid #d9cdbb; border-radius: 6px; color: var(--accent); text-decoration: none; font-size: 0.8rem; line-height: 1.5;
+  vertical-align: 0.05em; transition: border-color 0.15s, background 0.15s; }
+.prose a[href^="http"]::after { content: ''; flex: none; align-self: center; width: 0.65rem; height: 0.65rem; background: currentColor; opacity: 0.7;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 2h6v6M10 2 2 10'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 2h6v6M10 2 2 10'/%3E%3C/svg%3E") center / contain no-repeat; }
+.prose a[href^="http"]:hover { border-color: var(--accent); background: var(--accent-soft); color: #6e3f14; }
 
 /* poznámky pod čarou v příbězích: číslo v textu, seznam „Zdroje“ pod příběhem */
 .prose [data-footnote-ref] { text-decoration: none; padding: 0 0.1em; }
