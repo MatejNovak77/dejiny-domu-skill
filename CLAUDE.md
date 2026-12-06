@@ -27,7 +27,15 @@ Kontrolu formátu dělá `tests/commit_msg.py`; po naklonování ho zapni obalem
 `printf '#!/bin/sh\nexec python3 "$(git rev-parse --show-toplevel)/tests/commit_msg.py" "$1"\n' > .git/hooks/commit-msg && chmod +x .git/hooks/commit-msg`
 
 ## Texty pro Clauda (SKILL.md, reference/)
-- SKILL.md se načte v každé session: v něm jen kdy funkci použít a odkaz na referenci, podrobnosti do `reference/`.
+- Každý řádek SKILL.md se platí v tokenech v každé session každého uživatele, i když funkci nepotřebuje. Proto
+  v něm jen kdy funkci použít a odkaz na referenci, podrobnosti do `reference/`. Velikost hlídá test (strop
+  `MAX_BAJTU` v `tests/test_skill_md.py`). Když ho změna překročí, něco v SKILL.md zkrať nebo přesuň do reference,
+  strop nezvyšuj. **Proč:** pravidla jen přibývají a každé zvlášť vypadá levně. SKILL.md má teď 40 kB, asi
+  12 tisíc tokenů na session.
+- Reference Claude nečte celé, ale hledá v nich sekci podle nadpisu (v sessions služby 305 hledání, 0 načtení celého
+  `portaly.md`). Proto má každá sekce v nadpisu portál i nástroj a obsahuje vše potřebné k jeho použití. Pravidlo,
+  které platí pro víc portálů, patří do sekce, kterou Claude při té práci otevře, nebo se na něj odkazuje
+  („`portaly.md` → DNNT“). **Proč:** co je jinde v souboru, Claude při hledání sekce neuvidí.
 - Pravidlo obecně, ne pro jeden případ: pojmenuje třídu situací (např. „nepřítomnost v seznamu = nedoloženo“),
   konkrétní případ jen jako příklad. **Proč:** pravidlo na jeden případ Claude v jiné situaci nepozná a pravidla se
   množí jako záplaty na stejnou chybu.
