@@ -174,6 +174,10 @@ Zdroj: ČÚZK, Historie pozemkových evidencí (cuzk.gov.cz → Katastr nemovito
   a list vlastnictví evidence nemovitostí (katastrální pracoviště), spisy státního notářství a národního výboru
   (SOkA). Které fondy obce (MNV, JZD) se dochovaly, vypíše `narp.py "Obec"`; co v nich je, ověř dotazem →
   `archivni_dotazy.md`. Nic z toho není online.
+- **Kopie z pozemkové knihy a sbírky listin** vydá katastrální úřad jen po ověření totožnosti: osobně, datovou schránkou
+  (fyzická osoba ji má zdarma) nebo s úředně ověřeným podpisem; do knih se nahlížet nedá. Sazebník ČÚZK: kopie
+  z pozemkové knihy 50 Kč za stranu A4. Prostým e-mailem se jen předem zeptej, zda knihy nejsou předané do archivu
+  (SOA/SOkA). Proč: žádost obyčejným e-mailem úřad nevyřídí a uživatel zbytečně čeká.
 - Od 1990 pomůže veřejný rejstřík: `rejstrik.py "Část obce" <čp>`. Společenství vlastníků jednotek (SVJ) vzniklo,
   až když se dům rozdělil na byty jako jednotky a ty měly víc vlastníků (do 2013 ze zákona při 5 jednotkách a 3
   vlastnících, od 2014 zápisem). Datum vzniku v `detail <IČO>` („Datum vzniku společenství“) je tedy **zhruba doba

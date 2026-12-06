@@ -128,7 +128,9 @@ a FamilySearch, index Geneteka; civilní matriky (USC) v pruském záboru od 187
 **Německo (sudetští Němci, pohraničí)** – Standesamt od 1. 1. 1876 (Prusko 1874). **Heimatortskartei Sudetendeutsche
 (HOK)** – kartotéka podle bydliště k 1. 9. 1939 s poválečnou adresou, Bundesarchiv Bayreuth (fond B 530), jen
 písemnou žádostí; tamtéž spisy Lastenausgleich (odškodnění vysídlených, s popisem majetku – i domu) a seznamy
-obyvatel a pohřešovaných obcí (Gemeindeseelenlisten). Kirchlicher Suchdienst skončil 2015.
+obyvatel a pohřešovaných obcí (Gemeindeseelenlisten). Lastenausgleichsarchiv od 16. 1. 2026 do konce 2027 vyřizuje
+jen naléhavé žádosti (lhůty, nároky); soukromé dotazy (dějiny domu, rodina) přijímá znovu od 1. 1. 2028
+(bundesarchiv.de). Proč: žádost dřív zůstane ležet, uživatel má počítat s čekáním. Kirchlicher Suchdienst skončil 2015.
 
 **Maďarsko** – státní civilní matriky od 1. 10. 1895 (druhopisy do 1980 v župních archivech MNL), církevní matriky
 v církevních archivech s vlastními lhůtami.
