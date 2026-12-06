@@ -195,9 +195,10 @@ vlastním nákladem, v malých nákladech; české knihovny je mají zřídka, D
   obce (víc názvů za sebou), u malé vsi zkus i okres (Kaplitz, Prachatitz) – vsi bývají v knize celého okresu nebo
   farnosti. Velké město a stejné jméno v Německu (Schweinitz) dají moc nálezů: nástroj pak nechá jen místopisné
   tituly; co nesedí na Čechy, přeskoč. ⌂ = v názvu domy, majitelé, obyvatelé (Häuserverzeichnis, Hauseigentümer).
-- Katalog DNB (SRU) je zdarma a bez registrace, metadata CC0. Kniha: Knihovny.cz (otevře uživatel), meziknihovní
-  výpůjčka z Německa v místní knihovně, Sudetendeutsche Bibliothek v Mnichově, nebo antikvariát (zvlášť když
-  zákazník bude chtít knihu mít).
+- Katalog DNB (SRU) je zdarma a bez registrace, metadata CC0. Kde kniha je a co v ní je: `kniha.py`
+  (Kniha, která není online). Půjčí ji uživatel: česká knihovna z výpisu, meziknihovní výpůjčka z Německa
+  v místní knihovně, Sudetendeutsche Bibliothek v Mnichově, nebo antikvariát (zvlášť když zákazník bude chtít
+  knihu mít).
 - Do výstupu údaje z knihy s citací (autor, název, rok, strana). Kniha je vydaná po 1950 a autorsky chráněná:
   fotky a delší úryvky jen se souhlasem vydavatele (Heimatkreis, dědici autora). Údaje o lidech ověř v matrice
   nebo katastru, psali je pamětníci po letech.
@@ -882,8 +883,8 @@ jména; obec + příjmení ale najde i je (Dějiny obce níže).
   Kramerius KVK Liberec 79). Než v titulu
   začneš hledat, zjisti v **Souborném katalogu ČR** (aleph.nkp.cz, báze SKC; periodikum `wtl=<název> and wtp=se`),
   které knihovny ho mají a v části „Digitalizace“, kdo ho digitalizoval. Jen jednotlivé dotazy (robots.txt katalog
-  robotům nedoporučuje), knihovny.cz nástroje odmítá. Panel NDK tomu nevěř: šedé roky v přehledu ročníků jsou jen
-  dopočtené z let vydávání, ne fond knihovny, a „Místo uložení“ se signaturou nemusí odpovídat skutečnosti.
+  robotům nedoporučuje); kde je kniha, ukáže i `kniha.py`. Panel NDK tomu nevěř: šedé roky v přehledu ročníků
+  jsou jen dopočtené z let vydávání, ne fond knihovny, a „Místo uložení“ se signaturou nemusí odpovídat skutečnosti.
 - **Obrázek z Krameria do výstupu** (plán města, veduta): `kramerius.py autori <uuid>` vypíše autory z katalogu s daty
   a konec ochrany (rok úmrtí posledního + 71). Licence „public“ znamená jen „čitelné“ (plán Olomouce 1946: public,
   autor † 1974 → chráněný do 2044).
@@ -933,6 +934,20 @@ stahování zakazují). Hledání najde slovo i na stránkách „jen knihovna�
 Uživatel proto dostane seznam stran k přečtení, ne celou knihu. Tak se z nálezu „jen knihovna“ pozná i místní
 monografie, o které by jinak nevěděl. **Proč:** cesta do knihovny stojí uživatele půl dne. Úkol bez seznamu stran
 znamená číst celou knihu, a když jsou stránky veřejné, cesta je úplně zbytečná.
+
+**Kniha, která není online** (místní kronika, vlastivěda, rukopis): než ji předáš uživateli „do knihovny“, zjisti,
+co v ní je a kde ji půjčit. **Proč:** výpůjčka trvá týdny a vyplatí se jen u knihy, která o obci nebo domu píše.
+Se seznamem stran si uživatel objedná jen kopii. Možné cesty, podle knihy:
+- `kniha.py "<název>" ["<autor>"]`: které knihovny ji mají (Knihovny.cz) a obsah z DNB, když ho naskenovala
+  (jen u části knih).
+- Recenze a citace: název knihy ve fulltextu Krameria (`text_ocr:"<název>"`) najde recenze ve vlastivědných
+  časopisech a odkazy v jiných knihách. Ty prozradí, o čem kniha je (kapitola o domech, seznam usedlíků).
+- Bibliografie regionu (literatura ve vlastivědě okresu, u německých vsí GenWiki → Bibliographie a sudetoněmecké
+  bibliografie) uvádí i nevydané rukopisy a kde leží.
+- Německé tituly, které české knihovny nemají: Sudetendeutsche Bibliothek a katalog Collegium Carolinum (Mnichov)
+  prohledá uživatel, kopii stran objedná tam.
+- Weby místních sběratelů a spolků mívají skeny knih, které jinde nejsou. Dej uživateli odkaz, do výstupu jen
+  se souhlasem autora.
 
 ## Ostatní portály – obecný postup
 Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`, ať to příště víš:

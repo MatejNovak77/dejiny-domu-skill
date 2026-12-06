@@ -28,6 +28,10 @@ DOMY = re.compile(r"(?i)häuser|haus(?:eigentümer|besitzer|geschichte|chronik)|
 NS = {"dc": "http://purl.org/dc/elements/1.1/", "srw": "http://www.loc.gov/zing/srw/",
       "oai": "http://www.openarchives.org/OAI/2.0/oai_dc/"}
 TYP = "{http://www.w3.org/2001/XMLSchema-instance}type"
+KDE_PUJCIT = ("Kde je kniha a jestli má obsah: kniha.py \"<název>\" (české knihovny, obsah z DNB), jinak meziknihovní "
+              "výpůjčka z Německa (MVS v místní knihovně) nebo Sudetendeutsche Bibliothek v Mnichově. Údaje z knihy "
+              "(domy, majitelé, události) s citací do výstupu ano, fotky a delší text jen se souhlasem vydavatele "
+              "(Heimatkreis).")
 
 
 def dotaz(nazvy, jen_mistopis=False):
@@ -74,14 +78,6 @@ def radek(k):
                        ODKAZ + k["idn"] if k["idn"] else ""])
 
 
-def kde_pujcit(nazvy):
-    hledani = urllib.parse.quote(nazvy[0])
-    return (f"Kde půjčit: Knihovny.cz (https://www.knihovny.cz/Search/Results?lookfor={hledani}, otevře uživatel), "
-            "jinak meziknihovní výpůjčka z Německa (MVS v místní knihovně) nebo Sudetendeutsche Bibliothek "
-            "v Mnichově. Údaje z knihy (domy, majitelé, události) s citací do výstupu ano, fotky a delší text jen se "
-            "souhlasem vydavatele (Heimatkreis).")
-
-
 def main(argv):
     if not argv or argv[0] in ("-h", "--help"):
         sys.exit(__doc__)
@@ -94,7 +90,7 @@ def main(argv):
           f"{f', vypsáno {len(knihy)}' if celkem > len(knihy) else ''}")
     for k in knihy:
         print(radek(k))
-    print(kde_pujcit(argv))
+    print(KDE_PUJCIT)
 
 
 if __name__ == "__main__":

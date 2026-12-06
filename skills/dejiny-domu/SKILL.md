@@ -286,6 +286,7 @@ Vždy **projektovou kopii** `tools/`, nikdy `SKILL_DIR/tools/` (zapisovala by do
 | `veduty.py "Obec" [od-do]`, `veduty.py mapy <šířka> <délka>` | Veduty, pohlednice, fotografie a mapy obce z digitálních knihoven (Česká digitální knihovna: grafické sbírky a mapy MZK, UK a další) podle geografického hesla; mapy (panství, okresy, listy) i podle polohy, s přístupem a odkazem |
 | `seidel.py "Obec"`, `seidel.py detail <id>` | Fotoateliér Seidel (Krumlovsko, Šumava, Pošumaví 1880–1960): pohledy na obec a ateliérové portréty obyvatel se jménem a adresou s číslem domu |
 | `heimatbuch.py "Německý název" […]` | Heimatbücher, Ortschroniken a seznamy domů s majiteli k 1945 vysídlených obcí z katalogu DNB (⌂ = domy, majitelé); knihu půjčí uživatel: `reference/portaly.md` |
+| `kniha.py "Název" ["autor"]` | kniha, která není online: které knihovny ji mají, obsah z DNB; před úkolem „do knihovny“ (`portaly.md` → Kniha, která není online) |
 | (ručně) Bildarchiv Austria, Polona, Śląska Biblioteka Cyfrowa | Fotky a pohlednice obcí s vazbou na Rakousko, Kladsko, Těšínsko a Opavsko; hledá uživatel, obrázek podle licence: `reference/portaly.md` |
 | (ručně) Bundesarchiv, Digitales Bildarchiv | Města v Sudetech 1938–45, vesnice skoro nikdy; do placeného výstupu jen s poplatkem: `reference/portaly.md` |
 | `ddb.py "Obec" "Německý název" [od-do]`, `ddb.py detail <id>` | Deutsche Digitale Bibliothek: fotky, pohlednice, diapozitivy, kresby a plány z německých muzeí, archivů a knihoven (Foto Marburg, Deutsche Fotothek, univerzitní sbírky), s licencí u každého předmětu |
