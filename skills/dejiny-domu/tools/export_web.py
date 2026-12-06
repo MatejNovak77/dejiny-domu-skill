@@ -358,7 +358,8 @@ def main():
                                   for st in extra_stories]
     if isinstance(cfg.get("uvod"), dict) and str(cfg["uvod"].get("foto", "")).casefold() in skryte:
         public_cfg["uvod"] = {k: v for k, v in cfg["uvod"].items() if k not in ("foto", "foto_popis")}
-    main_house = slugify(cfg.get("hlavni_dum", "")) or next(iter(houses), "")
+    # hlavni_dum: false = projekt bez hlavního domu (celá ves, osada); prázdné = první dům v pořadí
+    main_house = None if cfg.get("hlavni_dum") is False else slugify(cfg.get("hlavni_dum", "")) or next(iter(houses), "")
     site = dict(config=public_cfg, village=village, houses=houses, mainHouse=main_house if main_house in houses else None,
                 records=records, maps=maps, mapGroups=map_groups, places=places, stats=stats,
                 issues=[dict(title=i, text="") if isinstance(i, str) else dict(title=i[0], text=i[1]) for i in ISSUES],
