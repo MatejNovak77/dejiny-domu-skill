@@ -958,6 +958,13 @@ znamená číst celou knihu, a když jsou stránky veřejné, cesta je úplně z
 **Kniha, která není online** (místní kronika, vlastivěda, rukopis): než ji předáš uživateli „do knihovny“, zjisti,
 co v ní je a kde ji půjčit. **Proč:** výpůjčka trvá týdny a vyplatí se jen u knihy, která o obci nebo domu píše.
 Se seznamem stran si uživatel objedná jen kopii. Možné cesty, podle knihy:
+- **Volná kopie v zahraničí (archive.org), kniha vydaná zhruba před 1930:** skeny amerických univerzit, Google Books
+  a Bavorské státní knihovny, i s OCR. Jsou mezi nimi okresní vlastivědy, Heimatkunde a dějiny měst z Čech i Moravy,
+  které české digitální knihovny (Kramerius) nemají. Hledej podle názvu, okres česky i německy:
+  `https://archive.org/advancedsearch.php?q=title:(Heimatkunde AND Braunau)&fl[]=identifier&fl[]=title&fl[]=year&output=json`,
+  text knihy `https://archive.org/download/<identifier>/<identifier>_djvu.txt`. Jen pár dotazů na knihu, nic hromadně.
+  Do výstupu fakta s citací, obrázek jen s licencí u položky (`podminky.md`). **Proč:** katalogy DNB a českých
+  knihoven online kopii v zahraničí neuvádějí, uživatel by jel do knihovny pro knihu, která je volně na webu.
 - `kniha.py "<název>" ["<autor>"]`: které knihovny ji mají (Knihovny.cz) a obsah z DNB, když ho naskenovala
   (jen u části knih).
 - Recenze a citace: název knihy ve fulltextu Krameria (`text_ocr:"<název>"`) najde recenze ve vlastivědných

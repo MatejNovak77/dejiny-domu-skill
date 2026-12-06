@@ -38,7 +38,7 @@ Kde něco nevíš jistě (adresa portálu, co je digitalizované), ověř to. Co
 | 1930–dnes | filmy a seriály natočené u domu (Filmová místa) | scéna, rok, jak vypadala ulice nebo dvůr; hlavně města, u vesnice často nic | filmovamista.cz ručně, hledej obec i čtvrť (`portaly.md`) |
 | 1850–1990 | fondy obce a úřadů: archiv obce, MNV, škola, JZD, spolky, firmy | stavební povolení, domovní knihy, konfiskace a přídělové listiny, kroniky, kolektivizace | **co se k obci dochovalo a kde:** `narp.py "Obec"` (Národní archivní portál, všechny archivy). Snímky nejsou, fond si vyžádej v SOkA → `archivni_dotazy.md` |
 | 1990–dnes | veřejný rejstřík (ARES): firmy, družstva, společenství vlastníků se sídlem v domě | **datum vzniku SVJ ≈ kdy se prodávaly byty**, bytové družstvo jako vlastník, hospoda a obchod v přízemí; sbírka listin (stanovy, smlouvy) | `rejstrik.py "Část obce" <čp>`, `detail <IČO>`; jen dnes zapsané, zaniklé ručně (`portaly.md`). **Sídlo není doklad vlastnictví ani bydliště** |
-| vše | literatura, vlastivědy, kroniky obce a školy, noviny | události obce (požáry, války, stavby), staré názvy | Kramerius (`kramerius.py`), ANNO (`anno.py`), Google Books, SOkA (kroniky bývají online); kde je tištěná kniha nebo noviny i digitalizované v jiné knihovně: Souborný katalog ČR (`portaly.md` → Noviny) |
+| vše | literatura, vlastivědy, kroniky obce a školy, noviny | události obce (požáry, války, stavby), staré názvy | Kramerius (`kramerius.py`), ANNO (`anno.py`), Google Books, archive.org (`portaly.md` → Kniha, která není online), SOkA (kroniky bývají online); kde je tištěná kniha nebo noviny i digitalizované v jiné knihovně: Souborný katalog ČR (`portaly.md` → Noviny) |
 | 1500–1850 | veduty v archivech (Soupis vedut do roku 1850) | podoba města, zámku, kláštera, kostela, katastrofy | www.veduty.cz v prohlížeči (`portaly.md`), hlavně města; sken patří archivu uložení |
 | 1600–1950 | veduty, grafické listy, pohlednice, plány měst (knihovny) | podoba vsi, kostela, zámku, náměstí; staré plány města | `veduty.py "Obec"` (MZK, UK a další přes CDK); veduta není plán, ověř mapou. Mapy malé vsi podle polohy: `veduty.py mapy <šířka> <délka>`; obrázky ručně grafiky.mzk.cz, muzea (`esbirky.py`) |
 | 1880–1960 | Fotoateliér Seidel, Český Krumlov (**jen Krumlovsko, Šumava, Pošumaví**) | pohledy na obec a domy, pohlednice; **ateliérové portréty obyvatel se jménem a adresou s čp.** (kniha zakázek) | `seidel.py "Obec"`, `detail <id>`; stejnojmenné obce rozliší pošta v adrese |
@@ -364,7 +364,8 @@ Archiv ČÚZK je na https://ags.cuzk.gov.cz/archiv/ (staré archivnimapy.cuzk.cz
 ## Obec
 - Literatura: vlastivědy okresu, dějiny panství (např. „Geschichte der Herrschaft …“), Sedláček (Hrady, zámky a tvrze;
   Místopisný slovník), Profous (Místní jména v Čechách – původ názvu), Statistický lexikon obcí (počty domů a obyvatel).
-  Německé vsi: Heimatbücher, Ortschroniken a Heimatkunde okresu (`heimatbuch.py "Německý název"`, i název okresu).
+  Německé vsi: Heimatbücher, Ortschroniken a Heimatkunde okresu (`heimatbuch.py "Německý název"`, i název okresu;
+  starší vydání bývají volně na archive.org, `portaly.md` → Kniha, která není online).
 - Do `OBEC_UDALOSTI` se stavem `lit` a `zdroj` (kniha, strana). Údaj z literatury, který jde ověřit v prameni,
   ověř a změň na `doc`.
 - Kroniky obce a školy: bývají digitalizované u SOkA (na stejných portálech jako matriky). Čti zápisy o požárech,
