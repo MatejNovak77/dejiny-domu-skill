@@ -30,8 +30,12 @@ Kontrolu formátu dělá `tests/commit_msg.py`; po naklonování ho zapni obalem
 - Každý řádek SKILL.md se platí v tokenech v každé session každého uživatele, i když funkci nepotřebuje. Proto
   v něm jen kdy funkci použít a odkaz na referenci, podrobnosti do `reference/`. Velikost hlídá test (strop
   `MAX_BAJTU` v `tests/test_skill_md.py`). Když ho změna překročí, něco v SKILL.md zkrať nebo přesuň do reference,
-  strop nezvyšuj. **Proč:** pravidla jen přibývají a každé zvlášť vypadá levně. SKILL.md má teď 40 kB, asi
-  12 tisíc tokenů na session.
+  strop nezvyšuj. **Proč:** pravidla jen přibývají a každé zvlášť vypadá levně. SKILL.md měl 41 kB (~12 tisíc
+  tokenů na session), po přesunu nástrojů k pramenům 32 kB.
+- Nástroj k pramenu (portál, sbírka, rejstřík) se zapisuje do Mapy pramenů (`prameny.md`, sloupec Kde) a do sekce
+  `portaly.md`, ne do tabulky nástrojů v SKILL.md. Ta má jen nástroje pro práci s daty a projektem (zápis, výřezy,
+  kontrola, limity). **Proč:** Claude hledá prameny v Mapě pramenů (Fáze 2, plán pramenů), tabulka v SKILL.md je
+  jen zdvojovala a s každým novým zdrojem rostla (40 řádků, 9 kB).
 - Reference Claude nečte celé, ale hledá v nich sekci podle nadpisu (v sessions služby 305 hledání, 0 načtení celého
   `portaly.md`). Proto má každá sekce v nadpisu portál i nástroj a obsahuje vše potřebné k jeho použití. Pravidlo,
   které platí pro víc portálů, patří do sekce, kterou Claude při té práci otevře, nebo se na něj odkazuje

@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent / "skills" / "dejiny-domu" / "SKILL.md"
-MAX_BAJTU = 41_000   # SKILL.md se načte v každé session: strop nezvyšovat, zkrátit (CLAUDE.md, Texty pro Clauda)
+MAX_BAJTU = 34_000   # SKILL.md se načte v každé session: strop nezvyšovat, zkrátit (CLAUDE.md, Texty pro Clauda)
 
 
 class TestSkillMd(unittest.TestCase):
@@ -16,6 +16,12 @@ class TestSkillMd(unittest.TestCase):
         data = yaml.safe_load(hlavicka)
         self.assertEqual(data["name"], "dejiny-domu")
         self.assertTrue(data["description"])
+
+    def test_popis_pod_limitem(self):
+        """Limit 1024 znaků pro description (specifikace Agent Skills); delší popis katalogy a Claude.ai odmítnou."""
+        hlavicka = SKILL.read_text(encoding="utf-8").split("---")[1]
+        popis = next(r for r in hlavicka.splitlines() if r.startswith("description:"))[len("description:"):].strip()
+        self.assertLessEqual(len(popis), 1024, f"description má {len(popis)} znaků, limit 1024")
 
     def test_velikost_pod_stropem(self):
         velikost = SKILL.stat().st_size
