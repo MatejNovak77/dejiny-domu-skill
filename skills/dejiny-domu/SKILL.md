@@ -84,6 +84,10 @@ Než začneš číst, zjisti a zapiš do `OBEC` a `STAV.md`:
    v úvahu, s místem (portál, nástroj, archiv) a stavem `čeká` / `výsledek` / `nic` / `jen badatelna`. Stav měň po
    každém hledání, před „hotovo“ projdi, co ještě čeká. Proč: bez seznamu se celý typ pramenů (noviny, adresáře)
    snadno přehlédne a nikdo to nepozná.
+   Ke každému pramenu zapiš i **Přečteno**: `celé`, `cíleně: <co>` (rejstřík + fol. 24; jen pramen s rejstříkem nebo
+   řazený podle čísel domů) nebo `část: X z Y stran, nečteno: <strany>`. Pramen s `část` zůstává `čeká`. U souvislého
+   textu (kronika, vlastivěda, noviny) hledání podle slov nestačí, dům bývá zmíněn bez čísla. Rozsah řekni uživateli
+   i bez nálezu a nech ho rozhodnout, co dočíst. Proč: částečně přečtená kniha vypadá jako prohledaná a zbytek nikdo nedočte.
 
 ## Fáze 3 – Prameny, od dneška zpátky
 Podrobně `reference/prameny.md`. **Městský dům z 20. století (činžák) má vlastní pořadí** – `prameny.md` → Městský dům
@@ -185,7 +189,7 @@ sčítací archy, cokoli v kurentu), běží na Opusu (`model: "opus"`), ostatn�
 (`model: "sonnet"`); Opus je dražší, u rukopisů se vyplatí (`reference/pomocnici.md`). Na model se uživatele
 neptej; když chce jiný, vyhov mu. Pomocníci píšou jen do `pracovni/pom_<úkol>/`,
 **do `data/` nikdy** – do zadání napiš i „nespouštěj příkazy `… svazek` ani jiné, které zapisují do `data/`“. Jejich čtení **vždy ověř sám na snímku** (`tools/overit.py`), místa s „?“ přednostně, než ho zapíšeš jako `doc`.
-V zadání chtěj u každého prošlého snímku, co na něm skutečně přečetli (rok, číslo domu, první jméno).
+V zadání chtěj u každého prošlého snímku, co na něm skutečně přečetli (rok, číslo domu, první jméno), a které snímky ze zadaného rozsahu nečetli.
 Před velkým kolem řekni uživateli, co plánuješ, a nech si to schválit (kredity).
 Pomocníci na **stejném portálu** se o limit dělí (1 dotaz za 2 s pro všechny) – víc pomocníků na jednom archivu
 práci nezrychlí. Rozděl je raději po portálech nebo po čtení snímků, které už jsou stažené.
