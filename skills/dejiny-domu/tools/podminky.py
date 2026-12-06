@@ -83,7 +83,7 @@ def host_z(adresa):
     a = (adresa or "").strip()
     if "://" not in a and "/" in a:
         a = "https://" + a
-    return (urllib.parse.urlsplit(a).hostname if "://" in a else a).lower()
+    return ((urllib.parse.urlsplit(a).hostname if "://" in a else a) or "").lower()   # /…, //…, https:// bez hostitele
 
 
 def pravidlo(adresa, text=""):
@@ -154,6 +154,8 @@ def posoud_obrazek(root, klic):
         return "ok", f"souhlas: {polozka['souhlas']}"
     if not adresa and polozka is not None:   # položka bez odkazu: vlastní fotka nebo materiál od uživatele
         return "ok", "bez odkazu na portál (vlastní materiál)"
+    if polozka is not None and adresa.startswith("/") and not adresa.startswith("//"):   # odkaz na stránku webu
+        return "ok", "odkaz na stránku vlastního webu (vlastní materiál)"
     if not adresa:
         return "pozor", ("zdroj obrázku v datech nenajdu (odkaz v zaznamy.json, url v mapy.json nebo dokumenty.json) – "
                          "u obrázku z archivu ověř podmínky v reference/podminky.md")
