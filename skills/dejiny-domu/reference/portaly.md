@@ -1076,6 +1076,13 @@ Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`
 - **Transporty z okresu:** místo odjezdu spolehlivě uvádí až první list seznamu („Receipt for transport … left
   <stanice>“). Vodítko bez stahování dají popisy hlášení v katalogu („Transport č. … z Kaplice“). Jedno hlášení ale
   jmenuje i cizí transporty, proto každý ověř prvním listem. Transporty jedné sběrné oblasti mívají čísla ve stejné řadě.
+- **Kolik transportů z okresu odjelo (druhá cesta):** soupis Wilhelm Jun, *Die Flüchtlings-Transporte des Jahres 1946*
+  (verze 2009, veřejné PDF na stránce „Transportlisten“ spolku VSFF, www.sudetendeutsche-familienforscher.de/transportlisten/).
+  Řádek = datum, sběrné místo (německý název, hledej německy), cíl v Německu a počet osob; část „Transportlisten nach
+  Herkunftsorten“ je řazená podle sběrných míst. Má i transporty do sovětské zóny (SBZ), které starší přehled
+  Bohmanna (1959) nemá. Čísla transportů VÚA v něm nejsou: páruj datem a počtem osob a počítej s posunem o pár dní
+  (datum v soupisu může odpovídat přejezdu hranice, ne odjezdu z okresu). Transport ze soupisu, který ve fondu chybí,
+  znamená, že jeho seznam ve VÚA nenajdeš. Autor sám píše, že soupis není úplný. Citace s odkazem na autora a stránku.
 - **Obec v seznamu:** seznamy jdou po obcích, název obce stojí u prvního řádku bloku, dál jsou uvozovky. Vzorek každé
   ~10. strany najde blok obce, pak přečti jeho celé strany. Obec bývá rozdělená do několika transportů a osada může
   stát pod svým vlastním názvem i pod obcí. Ztotožnění podle jména, roku narození a obce; číslo domu uvádí jen část
