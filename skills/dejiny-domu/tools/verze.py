@@ -5,7 +5,8 @@ GitHubu se ptá nejvýš jednou za 24 hodin (mezipaměť ~/.cache/dejiny-domu/ve
 bez sítě nebo při chybě se ho prostě nezeptá. Výsledek je řádek začínající „→“ a klíčovým slovem pro Clauda:
   NOVA_VERZE_SKILLU   na GitHubu je novější verze než nainstalovaný skill – ať uživatel aktualizuje skill
                       (projekt se pak aktualizuje z nového skillu, ne z GitHubu)
-  AKTUALIZUJ_PROJEKT  nainstalovaný skill je novější než projekt – nabídni novy_projekt.py
+  AKTUALIZUJ_PROJEKT  nainstalovaný skill je novější než projekt – nabídni novy_projekt.py; pod tím co je nového
+                      ve verzích od projektu po skill (poznámky k vydání z GitHubu, bez poděkování a návodu)
   PROJEKT_NOVEJSI     projekt vznikl novějším skillem než ten nainstalovaný (stará kopie skillu) – projekt neměnit
   SKILL_NEZJISTEN     spuštěno z kopie v projektu a nainstalovaný skill se nenašel – verze skillu neověřena
   AKTUALNI            vše sedí
@@ -18,8 +19,11 @@ import json, os, re, sys, time, urllib.request
 REPO = "vzoha/dejiny-domu-skill"
 PLUGIN = "dejiny-domu@dejiny-domu-skill"
 URL = os.environ.get("DEJINY_VERZE_URL", f"https://api.github.com/repos/{REPO}/releases/latest")
+URL_VYDANI = os.environ.get("DEJINY_VYDANI_URL", f"https://api.github.com/repos/{REPO}/releases?per_page=100")
 CACHE = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), ".cache"),
                      "dejiny-domu", "verze.json")
+CACHE_VYDANI = os.path.join(os.path.dirname(CACHE), "vydani.json")
+BEZ_SEKCI = ("Poděkování", "Jak aktualizovat", "Aktualizace projektu")   # v poznámkách k vydání, pro bádání nic nenesou
 DEN = 24 * 3600
 
 
@@ -37,30 +41,51 @@ def cti(cesta):
         return None
 
 
-def github():
-    """Nejnovější vydání na GitHubu (text verze) nebo None; nejvýš jeden dotaz za 24 hodin."""
+def z_githubu(url, cache, z_odpovedi, platne):
+    """Hodnota z API GitHubu přes mezipaměť: nejvýš jeden dotaz za 24 hodin; bez sítě nebo při chybě None."""
     try:
-        with open(CACHE, encoding="utf-8") as f:
+        with open(cache, encoding="utf-8") as f:
             c = json.load(f)
-        if time.time() - c.get("cas", 0) < DEN and cislo(c.get("verze")):
-            return c["verze"]
+        if time.time() - c.get("cas", 0) < DEN and platne(c.get("hodnota")):
+            return c["hodnota"]
     except (OSError, ValueError, AttributeError):
         pass
     try:
-        req = urllib.request.Request(URL, headers={"User-Agent": "dejiny-domu-skill", "Accept": "application/vnd.github+json"})
+        req = urllib.request.Request(url, headers={"User-Agent": "dejiny-domu-skill", "Accept": "application/vnd.github+json"})
         with urllib.request.urlopen(req, timeout=8) as r:
-            verze = json.load(r).get("tag_name", "").lstrip("v")
+            hodnota = z_odpovedi(json.load(r))
     except Exception:   # noqa: BLE001 – bez sítě, limit API, jiná odpověď: kontrola jen vynechá GitHub
         return None
-    if not cislo(verze):
+    if not platne(hodnota):
         return None
     try:
-        os.makedirs(os.path.dirname(CACHE), exist_ok=True)
-        with open(CACHE, "w", encoding="utf-8") as f:
-            json.dump({"cas": time.time(), "verze": verze}, f)
+        os.makedirs(os.path.dirname(cache), exist_ok=True)
+        with open(cache, "w", encoding="utf-8") as f:
+            json.dump({"cas": time.time(), "hodnota": hodnota}, f)
     except OSError:
         pass
-    return verze
+    return hodnota
+
+
+def github():
+    """Nejnovější vydání na GitHubu (text verze) nebo None."""
+    return z_githubu(URL, CACHE, lambda d: d.get("tag_name", "").lstrip("v"), cislo)
+
+
+def vydani():
+    """Poznámky ke všem vydáním z GitHubu {verze: text}, bez sítě {}."""
+    return z_githubu(URL_VYDANI, CACHE_VYDANI, lambda d: {v["tag_name"].lstrip("v"): v.get("body") or "" for v in d},
+                     lambda h: isinstance(h, dict)) or {}
+
+
+def novinky(od, do, poznamky):
+    """Poznámky k vydáním od < verze <= do, od nejstarší, bez sekcí z BEZ_SEKCI."""
+    vypis = []
+    for v in sorted((v for v in poznamky if cislo(v) and cislo(od) < cislo(v) <= cislo(do)), key=cislo):
+        sekce = re.split(r"(?m)^(?=## )", poznamky[v].replace("\r\n", "\n"))
+        text = "".join(x for x in sekce if not x.startswith(tuple("## " + b for b in BEZ_SEKCI))).strip()
+        vypis.append(f"### {v}\n{text}")
+    return "\n\n".join(vypis)
 
 
 def nainstalovany(projekt_dir):
@@ -131,6 +156,9 @@ def main(argv):
     elif projekt_dir and s and (not p or s > p):
         print(f"→ AKTUALIZUJ_PROJEKT: skill {skill} je novější než projekt. Nabídni aktualizaci projektu (data zůstanou):\n"
               f"  python3 -I {novy_projekt} <složka projektu>   (projekt bez web/ s --bez-webu), pak ve web/ npm ci")
+        nove = novinky(projekt, skill, vydani()) if p else ""
+        if nove:
+            print(f"  Po aktualizaci porovnej tyto novinky s plánem pramenů a deníkem projektu (SKILL.md, Verze):\n\n{nove}")
     elif not s:
         print("→ SKILL_NEZJISTEN: nainstalovaný skill jsem nenašel, verzi skillu neporovnávám. Spusť kontrolu ze složky\n"
               "  skillu: python3 -I SKILL_DIR/tools/verze.py <složka projektu>")

@@ -44,7 +44,10 @@ Data se točí kolem **čísla popisného** a jeho držitelů a obyvatel v čase
    a pokračuj podle „Rozpracováno“. Krátce shrň, kde jste skončili.
    **Verze:** spusť `python3 -I SKILL_DIR/tools/verze.py <složka projektu>` a řiď se řádkem „→“: `NOVA_VERZE_SKILLU` →
    jednou větou řekni, že vyšla nová verze skillu, a poraď, jak ho aktualizovat (vypíše jak); `AKTUALIZUJ_PROJEKT` →
-   nabídni aktualizaci projektu (příkaz vypíše, data zůstanou); `PROJEKT_NOVEJSI` → projekt neměň; `AKTUALNI` → nic.
+   nabídni aktualizaci projektu (příkaz vypíše, data zůstanou). Po ní porovnej vypsané novinky s plánem pramenů
+   a deníkem a navrhni nanejvýš 3 věci k novému prohledání (nový pramen, nástroj nebo oprava, která mění dřívější
+   výsledek), spusť až po souhlasu. **Proč:** kdo aktualizuje po čase, o novinkách neví a prohledané prameny už
+   znovu neprojde. `PROJEKT_NOVEJSI` → projekt neměň; `AKTUALNI` → nic.
    GitHubu se ptá nejvýš jednou denně, bez sítě ho vynechá.
 2. Projekt ještě není → **Fáze 0**.
 
