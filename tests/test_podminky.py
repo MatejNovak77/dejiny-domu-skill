@@ -82,6 +82,16 @@ class PodminkyTest(unittest.TestCase):
         self.assertEqual(podminky.posoud_obrazek(self.tmp, "foto")[0], "ok")   # vlastní fotka bez odkazu
         self.assertEqual(podminky.posoud_obrazek(self.tmp, "nic")[0], "pozor")
 
+    def test_odkaz_bez_hostitele(self):   # #25: odkaz na stránku vlastního webu shodil export i kontrolu
+        for adresa in ("/obec/", "//", "//obec/", "https://", " /zdroj/x/ "):
+            self.assertEqual(podminky.host_z(adresa), "", adresa)
+            self.assertIsNone(podminky.pravidlo(adresa), adresa)
+        self.data("svazky.json", {})
+        self.data("zaznamy.json", [])
+        self.data("dokumenty.json", [{"img": "web", "url": "/obec/"}, {"img": "cdn", "url": "//obec/"}])
+        self.assertEqual(podminky.posoud_obrazek(self.tmp, "web"), ("ok", "odkaz na stránku vlastního webu (vlastní materiál)"))
+        self.assertEqual(podminky.posoud_obrazek(self.tmp, "cdn")[0], "pozor")   # //… vede na cizí server
+
     def doplnek(self, portaly):
         self.data("podminky_projekt.json", {"portaly": portaly})
         self.addCleanup(setattr, podminky, "PROJEKT", podminky.PROJEKT)
