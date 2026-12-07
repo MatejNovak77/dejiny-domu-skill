@@ -88,9 +88,11 @@ class PodminkyTest(unittest.TestCase):
             self.assertIsNone(podminky.pravidlo(adresa), adresa)
         self.data("svazky.json", {})
         self.data("zaznamy.json", [])
-        self.data("dokumenty.json", [{"img": "web", "url": "/obec/"}, {"img": "cdn", "url": "//obec/"}])
+        self.data("dokumenty.json", [{"img": "web", "url": "/obec/"}, {"img": "cdn", "url": "//obec/"},
+                                          {"img": "mezera", "url": " /obec/"}])
         self.assertEqual(podminky.posoud_obrazek(self.tmp, "web"), ("ok", "odkaz na stránku vlastního webu (vlastní materiál)"))
         self.assertEqual(podminky.posoud_obrazek(self.tmp, "cdn")[0], "pozor")   # //… vede na cizí server
+        self.assertEqual(podminky.posoud_obrazek(self.tmp, "mezera")[0], "ok")
 
     def doplnek(self, portaly):
         self.data("podminky_projekt.json", {"portaly": portaly})

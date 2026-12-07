@@ -150,6 +150,7 @@ def zdroj_obrazku(root, klic):
 def posoud_obrazek(root, klic):
     """(stav, zpráva): stav 'ok' | 'pozor' (jen nevýdělečně / zdroj neznámý) | 'souhlas' (bez souhlasu nezveřejňovat)."""
     adresa, text, polozka = zdroj_obrazku(root, klic)
+    adresa = (adresa or "").strip()
     if polozka is not None and polozka.get("souhlas"):
         return "ok", f"souhlas: {polozka['souhlas']}"
     if not adresa and polozka is not None:   # položka bez odkazu: vlastní fotka nebo materiál od uživatele
