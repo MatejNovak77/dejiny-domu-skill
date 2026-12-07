@@ -9,8 +9,10 @@ Použití (z kořene projektu):
       --pismo = výška písma v px (výchozí 1/30 šířky obrázku).
       Uloží zdroje/<klic>.jpg (plné rozlišení) a vyrezy/<klic>.jpg (max. 1800 px pro web) jako vyrez.py.
       --uvnitr/--venku = elipsu spočítá sám: rohy budov a parcely domu (uvnitr) a rohy sousedních budov (venku)
-      v pixelech mapy; najde elipsu, která sousedy zasáhne co nejméně, a vypíše její čísla.
+      v pixelech mapy; najde elipsu, která sousedy zasáhne co nejméně, a vypíše její čísla. Když souseda
+      zasáhne, neuloží ji (chyba); --presto jen tam, kde se zásahu vyhnout nedá (přistavěný soused).
   elipsa.py <mapa.jpg> <klic> --parcela "st. 12" [--bbox x0,y0,x1,y1] […]
+      víc parcel domu (stavení, dvůr) středníkem: --parcela "st. 4; st. 195; 13/4"; velkou zahradu nebo pole ne
       body spočítá z dnešní parcely katastru (WFS ČÚZK, otevřená data): parcela = uvnitr, lomy sousedních parcel
       = venku. Jen u mapy v S-JTSK (ortofota.py, cuzk_archiv.py mapa, ipr_praha.py): obdélník mapy vezme z pole
       „vyrez“ v data/mapy.json u <klic>, jinak --bbox v metrech S-JTSK. Označení jako v katastru (nahlizenidokn):
@@ -191,19 +193,24 @@ def k_hranici(p, mnohouhelnik):
 
 
 def body_parcely(parcely, oznaceni):
-    """(lomy parcely domu, lomy sousedů v okolí bez společných bodů hranice), obojí v metrech."""
-    nase = [p for p in parcely if p[0] == oznaceni]
-    if not nase:
-        sys.exit(f"Parcela „{oznaceni}“ na mapě není. Označení jako v katastru („st. 12“ stavební, „345/2“ pozemková). "
-                 f"Na mapě: {', '.join(sorted({p[0] for p in parcely})[:60])}")
-    if len(nase) > 1:
-        sys.exit(f"„{oznaceni}“ je na mapě víckrát (katastrální území {', '.join(p[1] for p in nase)}) – "
-                 "zadej body ručně přes --uvnitr/--venku")
-    dum = nase[0][2]
+    """(lomy parcel domu, lomy sousedů v okolí bez společných bodů hranice), obojí v metrech.
+    oznaceni = jedna parcela („st. 12“), nebo víc oddělených středníkem („st. 4; st. 195; 13/4“)."""
+    nase_oznaceni = [o.strip() for o in oznaceni.split(";") if o.strip()]
+    tvary = []
+    for o in nase_oznaceni:
+        nase = [p for p in parcely if p[0] == o]
+        if not nase:
+            sys.exit(f"Parcela „{o}“ na mapě není. Označení jako v katastru („st. 12“ stavební, „345/2“ pozemková). "
+                     f"Na mapě: {', '.join(sorted({p[0] for p in parcely})[:60])}")
+        if len(nase) > 1:
+            sys.exit(f"„{o}“ je na mapě víckrát (katastrální území {', '.join(p[1] for p in nase)}) – "
+                     "zadej body ručně přes --uvnitr/--venku")
+        tvary.append(nase[0][2])
+    dum = [b for t in tvary for b in t]
     sx, sy = sum(x for x, _ in dum) / len(dum), sum(y for _, y in dum) / len(dum)
     r = max(math.hypot(x - sx, y - sy) for x, y in dum)
-    venku = [b for o, _, hr in parcely if o != oznaceni for b in hr
-             if math.hypot(b[0] - sx, b[1] - sy) < OKOLI * r and k_hranici(b, dum) > OD_HRANICE_M]
+    venku = [b for o, _, hr in parcely if o not in nase_oznaceni for b in hr
+             if math.hypot(b[0] - sx, b[1] - sy) < OKOLI * r and min(k_hranici(b, t) for t in tvary) > OD_HRANICE_M]
     return dum, venku
 
 
@@ -265,6 +272,9 @@ def main(a):
     popisek, text, velikost = volba(a, "--popisek") or "", volba(a, "--text"), volba(a, "--pismo")
     uvnitr, venku = volba(a, "--uvnitr"), volba(a, "--venku")
     parcela, ramec = volba(a, "--parcela"), volba(a, "--bbox")
+    presto = "--presto" in a
+    if presto:
+        a.remove("--presto")
     src, klic = a[0], a[1]
     if not re.fullmatch(r"[\w.-]+", klic):
         sys.exit(f"Klíč „{klic}“: jen písmena, číslice, _ - . (z něj je název souboru)")
@@ -288,7 +298,12 @@ def main(a):
         sys.exit(f"{src}: {im.width}×{im.height} px – zadej cx,cy,a,b[,uhel] nebo --uvnitr v pixelech tohoto obrázku")
     if parcela or uvnitr:
         cx, cy, osa_a, osa_b, uhel, rezerva = spocitej(uvnitr_px, venku_px)
-        print(f"elipsa {cx},{cy},{osa_a},{osa_b},{uhel}" + (f" – zasáhne souseda (rezerva {rezerva})" if rezerva < 1 else ""))
+        print(f"elipsa {cx},{cy},{osa_a},{osa_b},{uhel}")
+        if rezerva < 1 and not presto:
+            sys.exit(f"Elipsa zasáhne souseda (rezerva {rezerva}, potřeba aspoň 1), neuloženo. Zkontroluj body "
+                     "(patří všechny k domu? chybí soused ve --venku?), u --parcela hranice na staré mapě; velká "
+                     "zahrada nebo pole elipsu nafoukne přes cesty a sousedy, zkus jen stavení a dvůr. "
+                     "Když je zásah nevyhnutelný (soused přistavěný ke zdi), přidej --presto.")
     else:
         cx, cy, osa_a, osa_b, *uhel = cisla(a[2], (4, 5), "elipsa")
         uhel = uhel[0] if uhel else 0.0

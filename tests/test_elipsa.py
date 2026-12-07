@@ -60,6 +60,11 @@ class ElipsaTest(unittest.TestCase):
         self.assertEqual(len(dum), 4)
         self.assertEqual(sorted(sousede), [(20, -20), (20, 0)])   # lomy na společné hranici x = 10 nepočítá
 
+    def test_vic_parcel_stredníkem(self):
+        dum, sousede = elipsa.body_parcely(elipsa.parcely_z_xml(self.XML), "st. 12; 13")
+        self.assertEqual(len(dum), 8)
+        self.assertEqual(sousede, [])
+
     def test_na_pixely_sever_nahore(self):
         px = elipsa.na_pixely([(0, 0), (10, -20)], (0, -20, 20, 0), 200, 400)
         self.assertEqual(px, [(0, 0), (100, 400)])
