@@ -604,6 +604,18 @@ class TestExport(Projekt):
         self.assertEqual((s["houses"]["12"]["cp"], s["houses"]["12"]["part"]), ("12", ""))
         self.assertEqual(s["mainHouse"], "lhota-12")
 
+    def test_hlavni_dum_false_prazdny_a_vyplneny(self):   # #26: projekt bez hlavního domu
+        with open(self.path("data", "domy.py"), "w", encoding="utf-8") as f:
+            f.write("D = {'12': dict(st='doc'), '30': dict(st='doc')}\n")
+        for hodnota, cekam in ((False, None), ("", "12"), ("30", "30")):
+            with open(self.path("data", "web.json"), "w", encoding="utf-8") as f:
+                json.dump({"hlavni_dum": hodnota, "prihlaseni": {"otevreny": True}}, f)
+            rc, out = self.export()
+            self.assertEqual(rc, 0, out)
+            self.assertEqual(self.site()["mainHouse"], cekam, hodnota)
+            p = self.nastroj("kontrola.py")
+            self.assertNotIn("hlavni_dum", p.stdout + p.stderr, hodnota)
+
     def test_otevreny_web_bez_snimku_ktere_archiv_nedovoli(self):
         self.napln()   # zápis ze SOA Třeboň: zveřejnit snímek jen se souhlasem
         klic = ZAZNAM["klic"]
