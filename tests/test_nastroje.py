@@ -534,6 +534,47 @@ class TestKontrola(Projekt):
         self.assertNotEqual(rc, 0)
         self.assertIn("domy.py nejde načíst", out)
 
+    def rozbij(self, soubor, stary, novy, kodovani="utf-8"):
+        """Projekt z napln() s jednou chybou v datovém souboru (stary → novy)."""
+        self.napln()
+        text = self.text("data", soubor)
+        self.assertIn(stary, text)
+        with open(self.path("data", soubor), "w", encoding=kodovani, newline="") as f:
+            f.write(text.replace(stary, novy, 1))
+
+    def test_domy_py_chybi_carka(self):
+        self.rozbij("domy.py", 'nazev="U Nováků", druh', 'nazev="U Nováků" druh')
+        for nastroj in ("kontrola.py", "export_web.py"):
+            p = self.nastroj(nastroj)
+            self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+            self.assertIn("CHYBA: data/domy.py nejde načíst – řádek 8, sloupec 22: chybí čárka", p.stderr)
+            self.assertIn('      8 |     "12": dict(nazev="U Nováků" druh="chalupa"', p.stderr)   # ukázka řádku
+            self.assertNotIn("Traceback", p.stderr)
+
+    def test_domy_py_text_bez_uvozovek(self):
+        self.rozbij("domy.py", 'st="lit", zdroj="vlastivěda', 'st=lit, zdroj="vlastivěda')
+        rc, out = self.kontrola()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("řádek 5", out)   # sloupec až od Pythonu 3.11
+        self.assertIn("nechybí kolem textu uvozovky? (NameError: name 'lit' is not defined)", out)
+        self.assertNotIn("Traceback", out)
+
+    def test_domy_py_ne_utf8(self):
+        self.rozbij("domy.py", "", "", kodovani="cp1250")
+        rc, out = self.kontrola()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("řádek 2, sloupec 24: soubor není v kódování UTF-8", out)   # „í“ v Horní Lhota
+
+    def test_rozbity_json_ukaze_radek_a_sloupec(self):
+        self.rozbij("svazky.json", '"archiv": "SOA Třeboň",', '"archiv": "SOA Třeboň"')
+        for nastroj in ("kontrola.py", "export_web.py"):
+            p = self.nastroj(nastroj)
+            self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+            self.assertRegex(p.stderr, r"CHYBA: data/svazky\.json nejde načíst – řádek \d+, sloupec \d+: chybí čárka")
+            self.assertRegex(p.stderr, r'\n +\d+ \| +"archiv": "SOA Třeboň"\n +\d+ \| +"portal"')   # předchozí a chybný řádek
+            self.assertRegex(p.stderr, r"\n +\| +\^")
+            self.assertNotIn("Traceback", p.stderr)
+
 
 class TestExport(Projekt):
 

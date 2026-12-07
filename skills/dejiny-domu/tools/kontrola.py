@@ -4,7 +4,7 @@ Použití: kontrola.py
 Vypíše CHYBY (rozbijí web nebo jsou věcně špatně) a UPOZORNĚNÍ (něco chybí, doplnit).
 Návratový kód 1, pokud jsou chyby.
 """
-import datetime, json, os, re, sys
+import datetime, os, re, sys
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (cp1250 neumí třeba „→“)
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
@@ -16,13 +16,16 @@ if not os.path.exists(os.path.join(ROOT, "data", "STAV.md")):   # spuštěno ze 
 DATA = os.path.join(ROOT, "data")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from platnost import bez_brany, chyba_odkazu, chyba_odpovedi, chyby_vyhrad, chyba_polohy, chyba_vyrezu, chyby_adres_domu, chyby_cisel_domu, cislo_domu, nemozna_data, obracene_rozpeti, obraceny_interval, proc_neprolinat, skupiny_map  # noqa: E402
+from platnost import nacti_domy, nacti_json  # noqa: E402
 STAVY = ("doc", "lit", "prob", "fam", "unk")
 DRUHY = set("NOZISGKMCLJ")
 
 
 def jload(name, default):
-    p = os.path.join(DATA, name)
-    return json.load(open(p, encoding="utf-8-sig")) if os.path.exists(p) else default
+    data, chyba = nacti_json(os.path.join(DATA, name), default)
+    if chyba:
+        sys.exit(chyba)
+    return data
 
 
 def telo_pribehu(text):
@@ -52,11 +55,12 @@ def main():
     if sys.argv[1:2] in (["-h"], ["--help"]):
         sys.exit(__doc__)
     err, warn = [], []
-    ns = {}
     try:
-        exec(open(os.path.join(DATA, "domy.py"), encoding="utf-8-sig").read(), ns)
-    except Exception as e:  # noqa: BLE001
+        ns, chyba = nacti_domy(os.path.join(DATA, "domy.py"))
+    except OSError as e:
         sys.exit(f"CHYBA: data/domy.py nejde načíst: {e}")
+    if chyba:
+        sys.exit(chyba)
     OBEC, D = ns.get("OBEC", {}), ns.get("D", {})
     zaz = jload("zaznamy.json", [])
     svazky, prep, hl = jload("svazky.json", {}), jload("prepisy.json", {}), jload("zvyrazneni.json", {})
