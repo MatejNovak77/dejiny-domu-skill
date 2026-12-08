@@ -71,15 +71,28 @@ def predkove(d):
         p = p.get("parent")
     return out
 
+ROKY_SCITANI = (1857, 1869, 1880, 1890, 1900, 1910, 1921)
+STROP_ROKU = 500   # max. záznamů na jeden rok (5 stránek); větší obec bez zúžení má tisíce záznamů
+
+def zaznamy_scitani(obec):
+    """Záznamy s obcí v popisu, zúžené rokem sčítání v názvu (fond, …, rok) – jeden dotaz na rok místo celé obce."""
+    vse, neuplne = {}, []
+    for rok in ROKY_SCITANI:
+        items, pocet = search(obec, name=str(rok), maxn=STROP_ROKU)
+        vse.update((i["id"], i) for i in items)
+        if (pocet or 0) > len(items):
+            neuplne.append(f"{rok} ({len(items)} z {pocet})")
+    return list(vse.values()), neuplne
+
 def scitani(obec):
-    items, _ = search(obec, name=None, maxn=400)
+    items, neuplne = zaznamy_scitani(obec)
     obec_l = obec.lower()
     kandidati = []
     for i in items:
         popis = (i.get("description") or "").strip()
         p = popis.lower()
-        # „Obec“, „Obec (…)“, „Obec - čp. 1-13“, „Obec čp. 1-48“ (bez pomlčky: Velká Čermná, Spyta)
-        jmeno_obce = p == obec_l or re.match(re.escape(obec_l) + r"\s*([(\-,]|č\.? ?p)", p)
+        # „Obec“, „Obec (…)“, „Obec - čp. 1-13“, „Obec čp. 1-48“ (bez pomlčky: Velká Čermná, Spyta), „Obec: obvod č. I“ (1921)
+        jmeno_obce = p == obec_l or re.match(re.escape(obec_l) + r"\s*([(\-,:]|č\.? ?p)", p)
         if (jmeno_obce and re.search(r", 1[89]\d\d$", i["name"])) or ("sčítání lidu" in p and obec_l in p):
             kandidati.append(i)
     radky = []
@@ -96,6 +109,9 @@ def scitani(obec):
                       + " › ".join(c for c in reversed(cesta[:2]) if c) + f' | {i.get("description")} | snímků {snimku}'))
     for _, _, r in sorted(radky):
         print(r)
+    if neuplne:
+        print(f"POZOR: výpis není úplný, ARON vrátil přes {STROP_ROKU} záznamů pro rok " + ", ".join(neuplne)
+              + ". Zpřesni obec (např. „Obec,farnost“) nebo hledej ve stromu fondu Okresní úřad.", file=sys.stderr)
     if not radky:
         print(f"Sčítání pro „{obec}“ v ARONu nenalezeno. Zkus obec, ke které osada tehdy patřila, nebo okresní archiv.")
 
