@@ -934,9 +934,11 @@ class TestExport(Projekt):
     def test_nefunkcni_odkaz(self):
         self.napln()
         with open(self.path("data", "zajimavosti.md"), "a", encoding="utf-8") as f:
-            f.write("\nViz [dům 99](/dum/99/) a [sčítání](/zdroj/lhota_scitani_cp12_1890/).\n")
+            f.write("\nViz [dům 99](/dum/99/) a [sčítání](/zdroj/lhota_scitani_cp12_1890/).\n"
+                    "Soused z [čp. 78](https://jina-ves.cz/dum/78/).\n")
         rc, out = self.export()
         self.assertIn("nefunkční odkaz /dum/99/", out)
+        self.assertNotIn("/dum/78/", out)
         self.assertNotIn("/zdroj/lhota_scitani_cp12_1890/", out)
 
     def test_pribehy_a_poznamky_pro_clauda(self):

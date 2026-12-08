@@ -461,7 +461,8 @@ def main():
     texts.update({f"pribeh_{st['slug']}.md": st["text"] for st in extra_stories})
     texts["web.json"] = json.dumps(cfg, ensure_ascii=False)
     broken = [(f, m.group(0)) for f, t in texts.items()
-              for m in re.finditer(r"/(dum|zdroj)/([^/\s)\"'#?<>\]]+)", t) if m.group(2) not in targets[m.group(1)]]
+              # cesta uvnitř cizí adresy (https://jina-ves.cz/dum/78/) nevede na tento web
+              for m in re.finditer(r"(?<![\w.:/-])/(dum|zdroj)/([^/\s)\"'#?<>\]]+)", t) if m.group(2) not in targets[m.group(1)]]
     for f, link in dict.fromkeys(broken):
         print(f"POZOR: nefunkční odkaz {link}/ v {f} – oprav ho (adresy stránek jsou ve web/src/data/site.json)")
 
