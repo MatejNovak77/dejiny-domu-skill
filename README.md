@@ -66,6 +66,26 @@ V Claude Code napište:
 Pak Claude Code restartujte. Aktualizace později: `/plugin marketplace update dejiny-domu-skill`. Rozpracovaný projekt
 pak Claude sám nabídne aktualizovat (vaše data zůstanou).
 
+#### Na Windows
+Příkaz `/plugin` funguje v Claude Code v terminálu. Aplikace Claude Desktop po něm jen otevře okno doplňků. Postup
+v PowerShellu, správce není potřeba:
+1. `winget install --id Git.Git -e`
+2. Otevřete nové okno PowerShellu: `irm https://claude.ai/install.ps1 | iex`
+3. Instalace nepřidá program `claude` do proměnné Path, a dokud tam není, příkaz `claude` Windows nenajdou.
+   Přidejte ho takto ([návod Anthropicu](https://code.claude.com/docs/en/troubleshoot-install)):
+   ```
+   $p = [Environment]::GetEnvironmentVariable('PATH','User')
+   [Environment]::SetEnvironmentVariable('PATH', "$p;$env:USERPROFILE\.local\bin", 'User')
+   ```
+4. Otevřete nové okno a napište:
+   ```
+   claude plugin marketplace add vzoha/dejiny-domu-skill
+   claude plugin install dejiny-domu@dejiny-domu-skill
+   ```
+Skill pak spustíte příkazem `/dejiny-domu:dejiny-domu`. Podle dokumentace se objeví i v aplikaci Claude Desktop
+(záložka Code, tlačítko + u pole pro zprávu). To zatím nikdo na Windows nevyzkoušel. Když vám některý krok nepůjde,
+napište prosím do [#65](https://github.com/vzoha/dejiny-domu-skill/issues/65).
+
 ### Varianta B – přes `npx skills` (i pro jiné agenty, např. Codex)
 V terminálu (potřebuje Node.js):
 ```
