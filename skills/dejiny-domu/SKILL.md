@@ -90,7 +90,19 @@ Než začneš číst, zjisti a zapiš do `OBEC` a `STAV.md`:
    v době katastru, originální mapa i změny do ~1880. Pozemkový katastr (`cuzk_archiv.py mapa pk`) sedí na dnešní
    mapu a spojí starou parcelu s dnešním domem. Přečíslování hlídej celou dobu (`reference/prameny.md` → Čísla domů).
 4. **Staré názvy** obce (německý, starší český). Hledej podle všech.
-5. **Plán pramenů** do `STAV.md`: z Mapy pramenů (`reference/prameny.md`) prameny, které k domu a době připadají
+5. **Místní dějiny s domy:** paměti, dějiny města nebo obce, vlastivěda, Heimatbuch. Bývá v nich soupis domů
+   s držiteli po číslech, vytažený z gruntovních knih. Hledej podle názvu knihy, ne podle jmen v textu:
+   `kramerius.py knihy <kmen názvu obce>`, literatura u obce na Wikipedii, německé vsi `heimatbuch.py`.
+   Pak hledej v nalezené knize číslo domu, staré číslo domu a jména držitelů. Proč: hledání v plném textu podle
+   jmen a čísel takovou knihu mine (chyby OCR, starší číslování domů). Přitom dá držitele za 100 let, i když gruntovní
+   knihy online nejsou.
+6. **Podoba domu v čase:** všechny ročníky map a leteckých snímků nad domem, ne jen první a poslední
+   (`reference/prameny.md`, řádek letecké snímky). Změnu domu (přestavba,
+   přístavba, zbořená stodola) dej do rozmezí mezi posledním rokem se starým tvarem a prvním s novým. Proč: dva
+   ročníky dají jen „někdy po 50. letech“, celá řada snímků zúží změnu na několik let a uživatel se ptá právě na ni.
+   Za změnu ber jen to, co se na mapě nebo snímku liší i proti sousedním stavbám a potvrdí ho další ročník. Proč:
+   tvar mění i světlo, stín, rozlišení a kreslič (úzký světlý pruh bývá jen osvětlená polovina střechy).
+7. **Plán pramenů** do `STAV.md`: z Mapy pramenů (`reference/prameny.md`) prameny, které k domu a době připadají
    v úvahu, s místem (portál, nástroj, archiv) a stavem `čeká` / `výsledek` / `nic` / `jen badatelna`. Stav měň po
    každém hledání, před „hotovo“ projdi, co ještě čeká. Proč: bez seznamu se celý typ pramenů (noviny, adresáře)
    snadno přehlédne a nikdo to nepozná.

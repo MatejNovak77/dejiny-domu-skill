@@ -930,6 +930,9 @@ jména; obec + příjmení ale najde i je (Dějiny obce níže).
   ≠ strana), text stránky `https://api.digitale-sammlungen.de/ocr/<bsb>/<snímek>` (hOCR), odkaz
   `https://www.digitale-sammlungen.de/view/<bsb>?page=<snímek>`; obrázek jen nevýdělečně (`podminky.json`).
 - okresní vlastivědy a čítanky.
+- **místní dějiny s domy** (paměti, dějiny města nebo obce): `python3 -I tools/kramerius.py knihy <kmen>` najde knihy
+  s obcí v názvu (kmen chytí i přídavné jméno: „Paměti žamberské“ → `žamber`). Soupis domů v nich hledej
+  `root_title:"<název>" AND text_ocr:<čp. nebo jméno>`, v okolí strany čti celý oddíl (staré číslo, jiné jméno).
 
 Hledej **všechny podoby názvu**: česky i německy, staré pravopisy, a přes sousední nebo katastrální obec – prameny
 se liší (Lniště: mapa 1827 „Ellnischen“, Sommer „Elnischt“; našel se až přes sousední Březí, „Pürchen“). V jedné knize:

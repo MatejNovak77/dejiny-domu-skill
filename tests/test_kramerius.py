@@ -1,5 +1,5 @@
 """Testy kramerius.py: autoři z MODS a konec ochrany díla, překlad dotazu pro ČDK, licence po stránkách. Bez internetu."""
-import contextlib, io, json, os, sys, time, unittest, urllib.error
+import contextlib, io, json, os, sys, time, unittest, urllib.error, urllib.parse
 
 TOOLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "dejiny-domu", "tools")
 sys.path.insert(0, TOOLS)
@@ -56,6 +56,16 @@ STRANKA = {"pid": "uuid:00000000-0000-0000-0000-000000000001", "root.title": "Re
            "date.str": "1885", "page.number": "3", "licenses.facet": ["public"]}
 
 
+class DekodujTest(unittest.TestCase):
+    """OCR v UTF-16 se nesmí rozsypat na znaky s mezerami (Paměti žamberské, NK 8. 12. 2026)."""
+
+    def test_utf16_s_bom_i_bez(self):
+        t = "Jan Novák, Dlouhá 12, čís. 24"
+        for b in (t.encode("utf-16"), t.encode("utf-16-le"), t.encode("utf-16-be"), t.encode("utf-8"),
+                  "\ufeff".encode("utf-8") + t.encode("utf-8")):
+            self.assertEqual(kramerius.dekoduj(b), t)
+
+
 class JinaKnihovnaTest(unittest.TestCase):
     """Výpadek ČDK a knihovny mimo ni (KVK Liberec): bez sítě, get() nahrazený."""
 
@@ -80,6 +90,14 @@ class JinaKnihovnaTest(unittest.TestCase):
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             vysledek = f(*a)
         return vysledek, out.getvalue(), err.getvalue()
+
+    def test_knihy_podle_kmene_nazvu(self):   # místní dějiny, které fulltext podle jmen mine
+        self.nahrad([(kramerius.CDK, {"response": {"numFound": 1, "docs": [
+            {"pid": "uuid:1", "title.search": "Paměti žamberské.", "licenses.facet": ["public"]}]}})])
+        ok, out, _ = self.spust(kramerius.knihy, ["Žamber", "senftenb"], "50")
+        self.assertTrue(ok)
+        self.assertIn("titles.search:žamber* OR titles.search:senftenb*", urllib.parse.unquote_plus(self.dotazy[0]))
+        self.assertIn("Paměti žamberské. | uuid:1 | public", out)
 
     def test_vypadek_cdk_hlasi_neprohledane(self):   # dřív traceback, uživatel nevěděl, co zůstalo neprohledané
         self.nahrad([(kramerius.CDK, 500)])

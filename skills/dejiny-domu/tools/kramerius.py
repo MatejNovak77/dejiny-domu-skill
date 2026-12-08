@@ -17,6 +17,10 @@ Použití:
   kramerius.py 'SOLR_QUERY' [počet] --tituly
       kolik stránek s nálezem má který titul (ČDK včetně NK, bez knihoven mimo ni), nejčastější první; počet titulů výchozí 30.
       Z tisíců nálezů obce ukáže, které noviny a úřední listy stojí za čtení. Přesný název pak do root_title:"…".
+  kramerius.py knihy <kmen názvu obce> [další kmen …] [počet]
+      knihy (ČDK včetně NK), v jejichž názvu je obec: kmen společný jménu i přídavnému jménu (Žamberk, „Paměti
+      žamberské“, Žambersko → žamber), víc kmenů = nebo. Najde místní dějiny, paměti a vlastivědy, které hledání
+      ve fulltextu podle jmen a čísel domů mine (stará čísla, OCR). Přístup: public, DNNT (po přihlášení), jen knihovna.
   kramerius.py text <pid> ['regulární výraz']
       OCR text veřejné stránky (z kterékoli knihovny; má-li ji NK, z NK přímo); s výrazem jen okolí nálezů (±300 znaků).
   kramerius.py stranky <uuid> [--pid]
@@ -166,6 +170,16 @@ def najdi_pid(pid, fl):
     return None, None
 
 
+def dekoduj(b):
+    """OCR stránky: některé knihovny ho dávají v UTF-16 (s BOM i bez); čtený jako UTF-8 je rozsypaný
+    na znaky s mezerami a otazníky (Paměti žamberské, NK 8. 12. 2026)."""
+    if b[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return b.decode("utf-16", "replace")
+    if len(b) > 1 and b.count(0) > len(b) // 4:   # bez BOM: každý druhý bajt nula
+        return b.decode("utf-16-le" if b[1::2].count(0) > b[::2].count(0) else "utf-16-be", "replace")
+    return b.decode("utf-8-sig", "replace")
+
+
 def text(pid, vzor=None):
     api, x = najdi_pid(pid, "pid,cdk.collection")
     if not api:
@@ -175,7 +189,7 @@ def text(pid, vzor=None):
                                                                           for a, _ in MIMO_CDK.values() if a != api]
     for adresa in adresy:
         try:
-            t = re.sub(r"\s+", " ", get(adresa).decode("utf-8", "replace"))
+            t = re.sub(r"\s+", " ", dekoduj(get(adresa)))
             break
         except urllib.error.HTTPError as e:
             if e.code not in (403, 404):
@@ -331,6 +345,27 @@ def tituly(q, pocet):
     return True
 
 
+def knihy(kmeny, pocet):
+    """Knihy s obcí v názvu: titles.search v ČDK je dělený na slova, kmen* chytí i přídavné jméno."""
+    kmeny = [re.sub(r"[^\w-]", "", k.lower()) for k in kmeny]
+    if not all(kmeny):
+        sys.exit("knihy: zadej kmen názvu obce, např. kramerius.py knihy žamber")
+    q = "(" + " OR ".join(f"titles.search:{k}*" for k in kmeny) + ") AND model:monograph"
+    p = {"q": q, "fl": "pid,title.search,date.str,licenses.facet", "rows": pocet, "sort": "date_range_start.year asc"}
+    try:
+        d = json.loads(get(CDK + "search?" + urllib.parse.urlencode(p)))
+    except (urllib.error.URLError, TimeoutError) as e:
+        neprohledano("Česká digitální knihovna (ČDK)", e)
+        return False
+    print("found", d["response"]["numFound"])
+    for x in d["response"]["docs"]:
+        lic = set(x.get("licenses.facet") or [])
+        pristup = "public" if "public" in lic else ("DNNT" if lic & {"dnnto", "dnntonline"} else "jen knihovna")
+        print("-", x.get("date.str") or "?", "|", str(x.get("title.search"))[:110], "|", x["pid"], "|", pristup)
+    print(f"Odkaz: {CDK_ODKAZ}<pid>. Dějiny domů po číslech hledej v knize: 'root_title:\"<název>\" AND text_ocr:<čp. nebo jméno>'.")
+    return True
+
+
 def trvaly_odkaz(api, pid):
     return next((odkaz for a, odkaz in MIMO_CDK.values() if a == api), CDK_ODKAZ) + pid
 
@@ -347,6 +382,12 @@ def main(a):
             text(a[1], a[2] if len(a) > 2 else None)
         else:
             autori(a[1])
+        return
+    if a[0] == "knihy":
+        kmeny = a[1:]
+        pocet = kmeny.pop() if kmeny and kmeny[-1].isdigit() else "50"
+        if not knihy(kmeny, pocet):
+            sys.exit(1)
         return
     if "--tituly" in a:
         a = [x for x in a if x != "--tituly"]
