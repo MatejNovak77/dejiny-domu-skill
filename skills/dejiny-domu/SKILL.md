@@ -208,16 +208,14 @@ trénink modelů (ClaudeBot, GPTBot) se tě netýká. V prohlížeči platí tot
   `201` = přestaň a řekni uživateli, co a kam se zapsalo, ať může správci napsat.
 
 ### Pomocníci (subagenti) – šetrně
-Na velké kolo (projít matriku 1784–1850 a vypsat všechny zápisy z čp. 12, projít sčítání
-1857–1921) můžeš pustit 2–4 pomocníky. Pomocník, který čte **rukopis** (matriky, gruntovní a pozemkové knihy,
-sčítací archy, cokoli v kurentu), běží na Opusu (`model: "opus"`), ostatní (tisk, OCR, portály) na Sonnetu
+Na velké kolo (matrika 1784–1850 pro čp. 12, sčítání 1857–1921) můžeš pustit 2–4 pomocníky.
+Pomocník, který čte **rukopis** (matriky, gruntovní a pozemkové knihy, sčítací archy, cokoli v kurentu), běží na Opusu (`model: "opus"`), ostatní (tisk, OCR, portály) na Sonnetu
 (`model: "sonnet"`); Opus je dražší, u rukopisů se vyplatí (`reference/pomocnici.md`). Na model se uživatele
 neptej; když chce jiný, vyhov mu. Pomocníci píšou jen do `pracovni/pom_<úkol>/`,
 **do `data/` nikdy** – do zadání napiš i „nespouštěj příkazy `… svazek` ani jiné, které zapisují do `data/`“. Jejich čtení **vždy ověř sám na snímku** (`tools/overit.py`), místa s „?“ přednostně, než ho zapíšeš jako `doc`.
-V zadání chtěj u každého prošlého snímku, co na něm skutečně přečetli (rok, číslo domu, první jméno), a které snímky ze zadaného rozsahu nečetli.
-Před velkým kolem řekni uživateli, co plánuješ, a nech si to schválit (kredity).
-Pomocníci na **stejném portálu** se o limit dělí (1 dotaz za 2 s pro všechny) – víc pomocníků na jednom archivu
-práci nezrychlí. Rozděl je raději po portálech nebo po čtení snímků, které už jsou stažené.
+V zadání chtěj u každého prošlého snímku, co na něm skutečně přečetli (rok, číslo domu, první jméno), a které z rozsahu nečetli.
+Velké kolo uživateli předem popiš a nech si ho schválit (kredity).
+Pomocníci na **stejném portálu** se o limit dělí (1 dotaz za 2 s pro všechny). Rozděl je po portálech nebo po stažených snímcích.
 
 ### Kdy přestat
 U domu: když se dostaneš před založení gruntu nebo před nejstarší gruntovní knihu (obvykle 16.–17. století).
@@ -230,12 +228,14 @@ Paralelně s domem sbírej dějiny obce do `OBEC_UDALOSTI`: první zmínka, vrch
 a obyvatel (Statistický lexikon obcí), škola, kaple, elektrifikace, 1945, kolektivizace. Starou literaturu (edice listin,
 Sommerova topografie, vlastivědy) najdeš v Krameriovi (`portaly.md` → Dějiny obce v Krameriovi). U literatury vždy `zdroj`
 s číslem strany. Co jde ověřit v prameni, ověř.
-Místa z dějin obce (kaple, kříže, pomník, mlýn, hamr, škola, sousední vsi) dávej na mapu do `data/mista.json` s druhem,
+Místa z dějin obce (kaple, kříže, mlýn, škola, sousední vsi) dávej na mapu do `data/mista.json` s druhem,
 popisem a odkazem na zajímavost (`reference/data.md`). Kde stála, napoví kronika, RÚIAN, ZABAGED a pomístní jména
 (`reference/portaly.md` → Staré mapy a drobné památky).
 
 ## Fáze 5 – Zajímavosti a Příběh domu
 Podrobně `reference/pribehy.md`. Všechny texty pro web piš podle `reference/texty.md`. Zajímavosti piš **průběžně** do `data/zajimavosti.md` a říkej je uživateli.
+Nález delší než ~120 slov zapiš celý jako příběh, v zajímavostech jen krátký úvod s odkazem, i když uživatel řekne
+„do zajímavostí“ (řekni mu to). **Proč:** myslí tím „na web“, ne formát; zkrácení ztratí doložené údaje.
 Příběh domu nabídni, jakmile je ~4 doložených držitelů nebo ~150 let historie. Koncept dej **do chatu** ke schválení,
 pak `data/pribeh.md` a `web.json` (`pribeh`, `uvod`).
 
