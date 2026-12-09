@@ -163,8 +163,9 @@ def main():
 
     podle_url = {}
     for k, sv in svazky.items():
-        if c := chyba_odkazu(sv.get("url")):
-            err.append(f"svazek {k}: {c}")
+        for pole in ("url", "licence_url"):   # obojí jde na web jako odkaz (zápis: portál, licence)
+            if c := chyba_odkazu(sv.get(pole)):
+                err.append(f"svazek {k}: {pole}: {c}")
         if re.search(r"\d{3,}|[0-9a-f]{8}-", sv.get("url") or ""):   # odkaz na konkrétní knihu, ne úvod portálu
             podle_url.setdefault(sv["url"].rstrip("/"), []).append(k)
     for url, ks in podle_url.items():

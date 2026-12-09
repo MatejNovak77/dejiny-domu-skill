@@ -636,6 +636,30 @@ class TestExport(Projekt):
         self.assertEqual(rc, 0, out)
         self.assertNotIn("menu.navic", out)
 
+    def test_licence_url_svazku_kontrola_i_export(self):   # #62: licence_url svazku jde do <a href> u zápisu
+        self.napln()
+        sv = self.data("svazky")
+        for k in sv:
+            sv[k]["licence"] = "CC BY 4.0"
+            sv[k]["licence_url"] = "javascript:alert(1)"
+        with open(self.path("data", "svazky.json"), "w", encoding="utf-8") as f:
+            json.dump(sv, f)
+        p = self.nastroj("kontrola.py"); rc, out = p.returncode, p.stdout + p.stderr
+        self.assertEqual(rc, 1, out)
+        self.assertIn("licence_url: odkaz 'javascript:alert(1)'", out)
+        rc, out = self.export()
+        self.assertNotEqual(rc, 0)
+        self.assertIn("licence_url: odkaz 'javascript:alert(1)'", out)
+        for k in sv:
+            sv[k]["licence_url"] = "https://creativecommons.org/licenses/by/4.0/"
+        with open(self.path("data", "svazky.json"), "w", encoding="utf-8") as f:
+            json.dump(sv, f)
+        p = self.nastroj("kontrola.py"); rc, out = p.returncode, p.stdout + p.stderr
+        self.assertNotIn("licence_url", out)
+        rc, out = self.export()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("https://creativecommons.org/licenses/by/4.0/", self.text("web", "src", "data", "site.json"))
+
     def test_odkaz_s_tabulatorem_export_odmitne(self):
         with open(self.path("data", "mista.json"), "w", encoding="utf-8") as f:
             json.dump({"Kaple": {"lat": 49.4, "lon": 15.2, "odkaz": "/\t/cizi.example/"}}, f)

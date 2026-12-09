@@ -10,6 +10,8 @@ jako tools/podminky.json); aktualizace nástrojů ho nepřepíše. Platí jen pr
 Nástroje to volají samy: slusne.py před každým požadavkem, vyrez.py, kontrola.py a export_web.py.
 """
 import json, os, sys, urllib.parse
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # i při python3 -I tools/podminky.py
+from platnost import tvar_odkazu  # noqa: E402
 for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
@@ -155,15 +157,17 @@ def posoud_obrazek(root, klic):
         return "ok", f"souhlas: {polozka['souhlas']}"
     if not adresa and polozka is not None:   # položka bez odkazu: vlastní fotka nebo materiál od uživatele
         return "ok", "bez odkazu na portál (vlastní materiál)"
-    tvar = adresa.replace("\t", "").replace("\n", "").replace("\r", "").replace("\\", "/")   # jako platnost.tvar_odkazu
-    if polozka is not None and tvar.startswith("/") and not tvar.startswith("//"):   # odkaz na stránku webu; /\… je cizí server
+    tvar = tvar_odkazu(adresa)   # jak adresu čte prohlížeč: /\… a /<tab>/… jsou //…, tedy cizí server
+    if polozka is not None and tvar.startswith("/") and not tvar.startswith("//"):   # odkaz na stránku webu
         return "ok", "odkaz na stránku vlastního webu (vlastní materiál)"
     if not adresa:
         return "pozor", ("zdroj obrázku v datech nenajdu (odkaz v zaznamy.json, url v mapy.json nebo dokumenty.json) – "
                          "u obrázku z archivu ověř podmínky v reference/podminky.md")
+    if tvar.startswith("//"):   # adresa bez schématu: posoudit portál, na který odkaz opravdu vede
+        adresa = "https:" + tvar
     p = pravidlo(adresa, text)
     if not p:
-        return "pozor", f"portál {host_z(adresa)} v tabulce podmínek není – ověř jeho podmínky, než obrázek zveřejníš"
+        return "pozor", f"portál {host_z(adresa) or adresa[:60]} v tabulce podmínek není – ověř jeho podmínky, než obrázek zveřejníš"
     if p["vyrez"] in VOLNE:
         return "ok", f"{p['nazev']}: {p.get('proc', '')}"
     if p["vyrez"] == "nekomercne":

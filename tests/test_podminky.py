@@ -99,7 +99,9 @@ class PodminkyTest(unittest.TestCase):
         self.data("zaznamy.json", [])
         self.data("dokumenty.json", [{"img": "zpet", "url": "/\\cizi.example/f.jpg"}, {"img": "tab", "url": "/\t/cizi.example/f.jpg"}])
         for klic in ("zpet", "tab"):
-            self.assertEqual(podminky.posoud_obrazek(self.tmp, klic)[0], "pozor", klic)
+            stav, zprava = podminky.posoud_obrazek(self.tmp, klic)
+            self.assertEqual(stav, "pozor", klic)
+            self.assertIn("portál cizi.example v tabulce", zprava, klic)   # host, na který odkaz opravdu vede
 
     def doplnek(self, portaly):
         self.data("podminky_projekt.json", {"portaly": portaly})

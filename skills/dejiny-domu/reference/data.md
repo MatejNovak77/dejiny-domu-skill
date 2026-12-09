@@ -87,6 +87,7 @@ co katalog má (karton, manipulační číslo). Cizojazyčný název v původní
 a za ním český překlad v hranatých závorkách: „Ortschronik I. [Kronika obce I.]“. Proč: citace, deník i text pak
 používají stejný název a dva svazky téhož jména (rukopis × tisk) rozliš rokem nebo druhem.
 `licence` a `licence_url` (volitelně): licence materiálu, když ji zdroj uvádí („CC BY 4.0“) – web ji ukáže u zápisu.
+Obě adresy podle pravidla v oddílu „Adresy odkazů“.
 
 ## `prepisy.json`, `zvyrazneni.json`
 `{"<klic>": {"orig": "[Číslo domu] 30\n[Jméno] …", "cs": "Překlad celou větou…"}}`,
@@ -157,8 +158,8 @@ Volitelně (galerie na stránkách příběhů, domu a obce):
 Viz `web.md`. `hlavni_dum` = čp. domu, o kterém projekt hlavně je (úvodní stránka).
 
 ## Adresy odkazů
-Jedno pravidlo pro všechna pole s adresou (`zaznamy.odkaz`, `svazky.url`, `mapy.url`, `mista.odkaz`, v `dokumenty.json`
-`url` a `licence_url`): `https://…` nebo `http://…`, stránka tohoto webu `/…` nebo kotva `#…`. Ne `//…` ani `/\…`
+Jedno pravidlo pro všechna pole s adresou (`zaznamy.odkaz`, `svazky.json` `url` a `licence_url`, `mapy.url`,
+`mista.odkaz`, `dokumenty.json` `url` a `licence_url`): `https://…` nebo `http://…`, stránka tohoto webu `/…` nebo kotva `#…`. Ne `//…` ani `/\…`
 (prohlížeč obojí čte jako odkaz na cizí server), ne `javascript:` a jiné. `menu.navic` ve `web.json` jen `/…`.
 Hlídá to `kontrola.py` i export (`platnost.chyba_odkazu`, `chyba_adresy_menu`).
 

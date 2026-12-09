@@ -54,7 +54,7 @@ def over_data(OBEC, D, maps_cfg):
     """Skončí na datech, která by rozbila web nebo zveřejnila spustitelný odkaz (podrobně je hlásí kontrola.py)."""
     svazky = jload("svazky.json", {})
     odkazy = [(f"data/zaznamy.json {z.get('klic')}", z.get("odkaz")) for z in jload("zaznamy.json", [])]
-    odkazy += [(f"data/svazky.json {k}", sv.get("url")) for k, sv in svazky.items()]
+    odkazy += [(f"data/svazky.json {k} {pole}", sv.get(pole)) for k, sv in svazky.items() for pole in ("url", "licence_url")]
     odkazy += [(f"data/mapy.json {m.get('img')}", m.get("url")) for m in maps_cfg]
     mista = jload("mista.json", {})
     odkazy += [(f"data/mista.json {n}", e.get("odkaz")) for n, e in mista.items()]
