@@ -8,7 +8,8 @@ Co najdeš při čtení, hned zapiš do `data/zajimavosti.md` (nadpis `##` + kr�
 a řekni to uživateli jako příběh. Zajímavost je jeden nález, bez vlastních poznámek `[^…]` a kapitol; pramen jako
 odkaz za větou (web ho převede na poznámku). Láká a odkazuje dál na dům, zápis nebo příběh. Co je delší, má kapitoly
 nebo vlastní poznámky, piš jako příběh (`pribeh_<slug>.md`, níže) a v zajímavostech nech perex 2–3 věty se stejným
-nadpisem a `[Celý příběh →](/pribehy/<slug>/)`. Nic nezkracuj, jen přesuň. **Proč:** zajímavosti jsou jedna stránka;
+nadpisem a `[Celý příběh →](/pribehy/<slug>/)`, i když uživatel řekne „do zajímavostí“. Jeden nález nerozděluj do
+víc zajímavostí, aby se vešel do délky. Nic nezkracuj, jen přesuň. **Proč:** zajímavosti jsou jedna stránka;
 dlouhé texty z ní dělají nečitelný svitek. Stejný nadpis drží kotvu `/zajimavosti/#…`.
 | Typ | Příklad |
 |---|---|
