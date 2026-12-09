@@ -8,6 +8,7 @@
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
+    "uklid": "node scripts/uklid.mjs",
     "nahled": "npm run data && npm run build && astro preview",
     "nasadit": "npm run data -- --nasazeni && npm run build && npx -y netlify-cli@27 deploy --prod --dir=dist",
     "pack": "tar -czf ../dejiny-domu-web.tar.gz --exclude=node_modules --exclude=dist --exclude=.astro .",

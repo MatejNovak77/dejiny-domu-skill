@@ -971,6 +971,110 @@ class TestExport(Projekt):
         self.assertEqual(self.site()["config"]["pojmy"], pojmy)
 
 
+class TestKopieObrazku(Projekt):
+    """kopiruj_obrazek: klon, kde to jde, jinak kopie; originál ve vyrezy/ se nikdy nezmění."""
+
+    def kod(self, kod):
+        p = subprocess.run([sys.executable, "-I", "-X", "utf8", "-c",
+                            "import os, sys; sys.path.insert(0, 'tools'); import export_web as e\n" + kod],
+                           cwd=self.root, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        return p.stdout
+
+    def setUp(self):
+        super().setUp()
+        self.data_obr = os.urandom(200_000)
+        self.src = self.path("vyrezy", "a.jpg")
+        self.dst = self.path("web", "public", "img", "a.jpg")
+        os.makedirs(os.path.dirname(self.dst), exist_ok=True)
+        with open(self.src, "wb") as f:
+            f.write(self.data_obr)
+        os.utime(self.src, (1_000_000_000, 1_000_000_000))
+
+    def obsah(self, cesta):
+        with open(cesta, "rb") as f:
+            return f.read()
+
+    def test_stejny_obsah_a_cas_prepis_nezmeni_original(self):
+        with open(self.dst, "wb") as f:   # starý soubor v public se přepíše
+            f.write(b"stary")
+        self.kod(f"e.kopiruj_obrazek({self.src!r}, {self.dst!r})")
+        self.assertEqual(self.obsah(self.dst), self.data_obr)
+        self.assertEqual(os.path.getmtime(self.dst), os.path.getmtime(self.src))   # jinak by export kopíroval pořád
+        with open(self.dst, "r+b") as f:   # úprava na místě (jako odstranění metadat)
+            f.write(b"XXXX")
+        self.assertEqual(self.obsah(self.src), self.data_obr)
+
+    def test_klon_selze_pouzije_se_kopie(self):
+        for chyba in ("raise OSError(95, 'nejde')",
+                      "open(d, 'wb').write(b'pul'); raise OSError(18, 'jiny disk')"):
+            with self.subTest(chyba=chyba):
+                if os.path.exists(self.dst):
+                    os.remove(self.dst)
+                self.kod(f"def k(s, d):\n    {chyba}\ne._klonuj = k\ne.kopiruj_obrazek({self.src!r}, {self.dst!r})")
+                self.assertEqual(self.obsah(self.dst), self.data_obr)
+                self.assertEqual(os.path.getmtime(self.dst), os.path.getmtime(self.src))
+
+    @unittest.skipIf(os.name == "nt", "symlink na Windows potřebuje práva")
+    def test_zdroj_je_odkaz(self):
+        jinde = os.path.join(self.tmp, "jinde.jpg")
+        shutil.move(self.src, jinde)
+        os.symlink(jinde, self.src)
+        self.kod(f"e.kopiruj_obrazek({self.src!r}, {self.dst!r})")
+        self.assertFalse(os.path.islink(self.dst))
+        self.assertEqual(self.obsah(self.dst), self.data_obr)
+
+
+@unittest.skipUnless(shutil.which("node"), "bez Node.js")
+class TestUklid(Projekt):
+
+    def soubor(self, *p, obsah=JPEG):
+        os.makedirs(os.path.dirname(self.path(*p)), exist_ok=True)
+        with open(self.path(*p), "wb") as f:
+            f.write(obsah)
+
+    def uklid(self):
+        p = subprocess.run(["node", self.path("web", "scripts", "uklid.mjs")], capture_output=True, text=True,
+                           encoding="utf-8")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        return p.stdout
+
+    def setUp(self):
+        super().setUp()
+        self.soubor("web", "dist", "index.html", obsah=b"<html>")
+        for sub, zdroj in (("img", "vyrezy"), ("zdroje", "zdroje")):
+            self.soubor("web", "public", sub, "a.jpg")
+            self.soubor(zdroj, "a.jpg")
+        self.soubor("web", "public", "prihlaseni.html", obsah=b"<html>")
+
+    def test_smaze_dist_a_obrazky(self):
+        self.uklid()
+        self.assertFalse(os.path.exists(self.path("web", "dist")))
+        self.assertFalse(os.path.exists(self.path("web", "public", "img")))
+        self.assertFalse(os.path.exists(self.path("web", "public", "zdroje")))
+        self.assertTrue(os.path.exists(self.path("web", "public", "prihlaseni.html")))
+        self.assertTrue(os.path.exists(self.path("vyrezy", "a.jpg")))
+        self.assertTrue(os.path.exists(self.path("zdroje", "a.jpg")))
+
+    def test_vlastni_soubor_v_public_zustane(self):
+        self.soubor("web", "public", "img", "logo.png", obsah=b"png")
+        self.uklid()
+        self.assertTrue(os.path.exists(self.path("web", "public", "img", "logo.png")))
+        self.assertFalse(os.path.exists(self.path("web", "public", "img", "a.jpg")))
+
+    def test_chybi_original_obrazky_zustanou(self):
+        os.remove(self.path("zdroje", "a.jpg"))   # např. nepřipojený disk
+        out = self.uklid()
+        self.assertIn("zdroje/a.jpg", out)
+        self.assertFalse(os.path.exists(self.path("web", "dist")))
+        self.assertTrue(os.path.exists(self.path("web", "public", "img", "a.jpg")))
+        self.assertTrue(os.path.exists(self.path("web", "public", "zdroje", "a.jpg")))
+
+    def test_skript_v_package_json(self):
+        with open(self.path("web", "package.json"), encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["scripts"]["uklid"], "node scripts/uklid.mjs")
+
+
 class TestDnnt(Projekt):
     """dnnt.py bez sítě: Kramerius NK i Česká digitální knihovna (CDK) jsou nahrazené."""
 

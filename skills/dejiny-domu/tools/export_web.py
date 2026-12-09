@@ -192,6 +192,37 @@ def draw_boxes(src, dst, boxes, small):
     return True
 
 
+def _klonuj(src, dst):
+    """Klon souboru, který sdílí místo na disku s originálem (macOS APFS, Linux btrfs/XFS). Vyhodí výjimku,
+    když to systém nebo disk neumí."""
+    if sys.platform == "darwin":
+        import ctypes
+        libc = ctypes.CDLL(None, use_errno=True)
+        libc.clonefile.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint32]
+        if libc.clonefile(os.fsencode(src), os.fsencode(dst), 0) != 0:
+            raise OSError(ctypes.get_errno(), "clonefile")
+    elif sys.platform.startswith("linux"):
+        import fcntl
+        with open(src, "rb") as s, open(dst, "wb") as d:
+            fcntl.ioctl(d.fileno(), 0x40049409, s.fileno())   # FICLONE
+    else:
+        raise OSError("klon tu nejde")
+
+
+def kopiruj_obrazek(src, dst):
+    """Obrázek do web/public: klon, kde to jde (nezabere místo navíc), jinak obyčejná kopie. Klon je copy-on-write:
+    úprava souboru v public originál ve vyrezy/ ani zdroje/ nezmění (hardlink by ho změnil)."""
+    if os.path.lexists(dst):
+        os.remove(dst)
+    try:
+        _klonuj(src, dst)
+        shutil.copystat(src, dst)   # mtime podle zdroje, jinak by export obrázek pokaždé kopíroval znovu
+    except Exception:
+        if os.path.lexists(dst):
+            os.remove(dst)
+        shutil.copy2(src, dst)
+
+
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
@@ -445,7 +476,7 @@ def main():
             if sub == "zdroje" and boxes and draw_boxes(src, dst, boxes, os.path.join(VYREZY, key + ".jpg")):
                 copied += 1
                 continue
-            shutil.copy2(src, dst)
+            kopiruj_obrazek(src, dst)
             copied += 1
         # img/ a zdroje/ plní jen export: co už v datech není (skryté, smazané), z webu zmizí
         for name in os.listdir(dst_dir):

@@ -13,6 +13,7 @@ rámečkem, přepisem a překladem), „Co hledáme“, výzkumný deník, hled�
 | `npm ci` | jednou na začátku a po aktualizaci šablony (stáhne knihovny přesně podle `package-lock.json`, ~1 minuta) |
 | `npm run data` | převede data do webu (vždy po změně dat; funkční Python 3 vyhledá `scripts/data.mjs`) |
 | `npm run build` | sestaví web do `dist/` |
+| `npm run uklid` | smaže `dist/` a obrázky v `public/` (zabírají místo, `npm run nahled` je obnoví); pouštěj po skončení práce s webem nebo po nasazení, ne po každém sestavení – další sestavení by je stejně vytvořilo znovu a u velkého projektu trvá minuty |
 | `npm run nahled` | data + build + náhled na http://localhost:4321 (Ctrl+C ukončí) |
 | `npm run dev` | vývojový režim při úpravách vzhledu |
 | `npm run nasadit` | data + build + nahrání na Netlify |
