@@ -4,12 +4,12 @@ Tabulku držitelů nikdo číst nebude. „Dům třikrát vyhořel a pokaždé h
 „chalupu koupil čeledín, který na ní dvacet let sloužil“ si přečte každý. Zajímavosti sbírej průběžně, ne až na konci.
 
 ## Zajímavosti – sbírej průběžně
-Co najdeš při čtení, hned zapiš do `data/zajimavosti.md` (nadpis `##` + 2–5 vět) a řekni to uživateli jako příběh.
-Zajímavost je jeden nález v pár větách, nejvýš ~120 slov, bez kapitol a poznámek pod čarou (pramen odkazem ve
-větě); láká a odkazuje dál na dům, zápis nebo příběh. Co je delší nebo potřebuje poznámky pod čarou, piš jako příběh
-(`pribeh_<slug>.md`, níže) a v zajímavostech nech perex 2–3 věty se stejným nadpisem a `[Celý příběh →](/pribehy/<slug>/)`.
-Nic nezkracuj, jen přesuň. **Proč:** zajímavosti jsou jedna stránka; dlouhé texty z ní dělají nečitelný svitek
-a jejich poznámky se slijí do jednoho seznamu na konci stránky. Stejný nadpis drží kotvu `/zajimavosti/#…`.
+Co najdeš při čtení, hned zapiš do `data/zajimavosti.md` (nadpis `##` + krátký text, délka v `texty.md` → Délky)
+a řekni to uživateli jako příběh. Zajímavost je jeden nález, bez vlastních poznámek `[^…]` a kapitol; pramen jako
+odkaz za větou (web ho převede na poznámku). Láká a odkazuje dál na dům, zápis nebo příběh. Co je delší, má kapitoly
+nebo vlastní poznámky, piš jako příběh (`pribeh_<slug>.md`, níže) a v zajímavostech nech perex 2–3 věty se stejným
+nadpisem a `[Celý příběh →](/pribehy/<slug>/)`. Nic nezkracuj, jen přesuň. **Proč:** zajímavosti jsou jedna stránka;
+dlouhé texty z ní dělají nečitelný svitek. Stejný nadpis drží kotvu `/zajimavosti/#…`.
 | Typ | Příklad |
 |---|---|
 | Nejstarší zmínka | první písemná zmínka o vsi / o gruntu, co v ní stojí doslova |

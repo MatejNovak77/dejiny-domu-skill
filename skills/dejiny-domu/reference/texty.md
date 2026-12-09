@@ -30,7 +30,7 @@ zajímavosti, příběh, popisky map a fotek, shrnutí a překlady zápisů (`sh
    jen u nejistého čtení jména nebo data (Nováková?).
 7. **Činný rod, slovesa.** „Jakub Novák převzal statek“ – ne „došlo k převzetí statku“.
 8. **Oslovení hosta** (úvod, popisky pro návštěvníky): přirozeně, ne reklamně. Bez superlativů a vykřičníků.
-9. **Délky:** událost na časové ose 1–2 věty (max ~35 slov). Popis domu 3–4 věty. Zajímavost 3–6 vět. Úvod 2–3 krátké odstavce.
+9. **Délky:** událost na časové ose 1–2 věty (max ~35 slov). Popis domu 3–4 věty. Zajímavost pár vět, nejvýš ~120 slov (delší je příběh, `pribehy.md`). Úvod 2–3 krátké odstavce.
 10. **Metodiku a pochybnosti** („Ve sčítání 1890 ‚majitel bytu‘ = hlava domácnosti…“) nedávej do popisu – patří do `note`
     nebo do „Co hledáme“, a i tam srozumitelně.
 
