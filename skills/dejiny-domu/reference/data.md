@@ -166,3 +166,6 @@ Viz `web.md`. `hlavni_dum` = čp. domu, o kterém projekt hlavně je (úvodní s
 - `pribeh.md` – „Příběh domu“: frontmatter `title`, `lead` + kapitoly `##` (`pribehy.md`).
 - `pribeh_<slug>.md` – další příběhy → `/pribehy/<slug>/`; frontmatter navíc `poradi`, `obdobi`, `obrazek` (`pribehy.md`).
 - `pametnici.md`, `archivni_dotazy.md` – volný text. Poznámky pro Clauda `<!-- … -->` na web nejdou.
+- `novinky.md` – „Co je nového“ (jen na přání, `web.md` → Novinky): nejnovější nahoře, nadpis `## 12. 3. 2026`
+  (datum nasazení) a pod ním odrážky s odkazy na nový obsah (`[Příběh mlýna](/pribehy/mlyn/)`). Nadpis, který není
+  datum, se na úvod nedostane.

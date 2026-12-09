@@ -5,7 +5,7 @@ Stránky: úvod (lákadlo, hlavní dům s časovou osou, zajímavosti, mapa), p�
 + galerie fotek po skupinách), zajímavosti, obec (údaje, časová
 osa a fotky bez domu), domy (seznam), stránka domu (čísla v čase, časová osa, držitelé, obyvatelé, mapa, fotky, prameny), staré mapy
 (galerie, mapy stejné `skupiny` vedle sebe, se stejným `vyrez` prolínání), mapa (OpenStreetMap, letecký snímek a katastr ČÚZK), prameny (s výřezem,
-rámečkem, přepisem a překladem), „Co hledáme“, výzkumný deník, hledání.
+rámečkem, přepisem a překladem), „Co hledáme“, výzkumný deník, hledání, „Co je nového“ (jen s `data/novinky.md`).
 
 ## Příkazy (ve složce `web/`)
 | příkaz | co dělá |
@@ -36,6 +36,7 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
  "menu": {"popisky": {"/zapisy/": "Zápisy"}},
  "galerie": {"skupiny": [{"id": "tehdy", "nazev": "Tehdy a dnes", "uvod": "Stará fotka a dnešní ze stejného místa."}]},
  "zajimavosti_na_uvodu": [{"nadpis": "Nejstarší zmínka", "text": "1351 – …"}],
+ "novinky": false,
  "verejny": false
 }
 ```
@@ -67,6 +68,8 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
   kapličky); bez něj „středu <misto_2>“. Bez `pojmy` obec / obce / návsi.
 - `menu.popisky`: jiný popisek stávající položky menu podle adresy stránky. Má přednost před popiskem odvozeným
   z `pojmy.misto` i před `pribeh.menu`.
+- `novinky`: `false` = majitel novinky nechce – export stránku „Co je nového“ ani blok na úvodu nevytvoří a Claude
+  se na ně už neptá (Novinky níž).
 - `indexovat`: `true` = vyhledávače smí web najít. Bez něj má každá stránka `noindex` (výchozí, chrání soukromí
   lidí z domu). Zapni jen u otevřeného webu, který uživatel výslovně chce mít ve vyhledávání.
 - **Otevřený web a podmínky archivů:** obrázek, který archiv bez souhlasu nedovoluje zveřejnit (`podminky.md`),
@@ -103,6 +106,19 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
    přihlašovací otázka – proto znovu ověř v anonymním okně, že se ukáže.
    Přihlášení zajišťuje Netlify Edge Function `web/netlify/edge-functions/brana.js` (generuje ji export).
 Další aktualizace = jen `npm run nasadit`. Vlastní doménu lze nastavit v administraci Netlify.
+
+## Novinky („Co je nového“)
+Než nasadíš **větší změnu na web, který už je nasazený**, a projekt nemá `data/novinky.md` ani `"novinky": false`,
+zeptej se jednou, jestli majitel chce na webu stránku „Co je nového“. Při „ne“ zapiš `"novinky": false` do `web.json`
+(`zapis.py web novinky <vstup>`, ve vstupu jen `false`) a už se neptej. Při „ano“ (nebo když soubor už je)
+zapiš novinku před nasazením:
+- **Zapiš,** když přibude nová stránka (příběh, dům, mapa, skupina fotek), když se stránka výrazně přepracuje
+  nebo když nový nález změní, co o domě víme.
+- **Nezapisuj** opravu slova, doplnění pramene ani úpravu vzhledu. **Proč:** novinky čte člověk, který se vrací;
+  dlouhý seznam drobností by v něm schoval to podstatné.
+- Na začátek `data/novinky.md` oddíl `## <datum nasazení d. m. rrrr>` s jednou až třemi odrážkami a odkazy na nový
+  obsah (`data.md`); text ukaž uživateli.
+Úvod ukáže nejvýš 3 oddíly z posledních ~3 měsíců (k poslednímu `npm run data`), `/novinky/` je archiv všech.
 
 **Pozor:** „Netlify Drop“ (přetažení složky v prohlížeči) neumí Edge Functions → web by byl bez přihlášení. Nepoužívat.
 

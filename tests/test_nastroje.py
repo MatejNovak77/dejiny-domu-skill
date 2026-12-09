@@ -941,6 +941,84 @@ class TestExport(Projekt):
         self.assertNotIn("/dum/78/", out)
         self.assertNotIn("/zdroj/lhota_scitani_cp12_1890/", out)
 
+    def novinky(self, *dny, nadpis_navic=""):
+        """data/novinky.md s oddíly starými zadaný počet dní (záporné = budoucnost), nejnovější nahoře."""
+        import datetime
+        dnes = datetime.date.today()
+        oddily = [f"## {(x := dnes - datetime.timedelta(days=d)).day}. {x.month}. {x.year}\n- Novinka před {d} dny, [čp. 12](/dum/12/).\n" for d in dny]
+        with open(self.path("data", "novinky.md"), "w", encoding="utf-8") as f:
+            f.write("# Co je nového\n<!-- pro Clauda -->\n" + nadpis_navic + "\n".join(oddily))
+
+    def test_novinky_bez_souboru(self):
+        rc, out = self.export()
+        self.assertEqual(rc, 0, out)
+        self.assertFalse(self.site()["config"]["maNovinky"])
+        self.assertEqual(self.site()["config"]["noveNovinky"], 0)
+        for f in ("novinky.md", "novinky_nove.md"):   # šablona je importuje vždy
+            self.assertEqual(self.text("web", "src", "generated", f), "")
+
+    def test_novinky_archiv_a_na_uvodu_jen_posledni_tri_mesice(self):
+        self.napln()
+        self.novinky(0, 10, 20, 30, 200)
+        rc, out = self.export()
+        self.assertEqual(rc, 0, out)
+        c = self.site()["config"]
+        self.assertTrue(c["maNovinky"])
+        self.assertEqual(c["noveNovinky"], 3)   # nejvýš tři
+        vse = self.text("web", "src", "generated", "novinky.md")
+        self.assertEqual(vse.count("\n## ") + vse.startswith("## "), 5)   # archiv má všechno
+        self.assertNotIn("pro Clauda", vse)
+        self.assertNotIn("# Co je nového", vse)
+        nove = self.text("web", "src", "generated", "novinky_nove.md")
+        self.assertIn("před 0 dny", nove)
+        self.assertIn("před 20 dny", nove)
+        self.assertNotIn("před 30 dny", nove)
+        self.assertNotIn("před 200 dny", nove)
+        self.assertTrue(nove.startswith("### "))   # na úvodu pod nadpisem sekce
+        self.assertNotIn("POZOR", out)
+
+    def test_novinky_stare_na_uvod_nejdou(self):
+        self.napln()
+        self.novinky(100, 400)
+        rc, out = self.export()
+        self.assertEqual(rc, 0, out)
+        self.assertTrue(self.site()["config"]["maNovinky"])
+        self.assertEqual(self.site()["config"]["noveNovinky"], 0)
+        self.assertEqual(self.text("web", "src", "generated", "novinky_nove.md"), "")
+
+    def test_novinky_vypnute_ve_web_json(self):
+        self.novinky(0)
+        self.nastroj("zapis.py", "web", "novinky", "-", vstup="false")
+        rc, out = self.export()
+        self.assertEqual(rc, 0, out)
+        self.assertFalse(self.site()["config"]["maNovinky"])
+        self.assertEqual(self.text("web", "src", "generated", "novinky.md"), "")
+
+    def test_novinky_nadpis_bez_data_a_budouci_datum(self):
+        self.napln()
+        self.novinky(-5, 1, nadpis_navic="## Jaro 2026\n- Bez data.\n\n")
+        rc, out = self.export()
+        self.assertIn("POZOR: novinky.md: nadpis „Jaro 2026“ není datum", out)
+        self.assertIn("je v budoucnu", out)
+        self.assertEqual(self.site()["config"]["noveNovinky"], 1)
+        self.assertIn("Bez data.", self.text("web", "src", "generated", "novinky.md"))   # v archivu zůstane
+
+    def test_novinky_za_branou_a_kontrola_odkazu(self):
+        self.napln()
+        self.novinky(0)
+        with open(self.path("data", "novinky.md"), "a", encoding="utf-8") as f:
+            f.write("- Tajná novinka, [dům 99](/dum/99/).\n")
+        self.web(prihlaseni={"otazka": "Jak se říká chalupě?", "odpoved": "U Nováků"})
+        rc, out = self.export()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("přihlášení zapnuté", out)
+        self.assertIn("nefunkční odkaz /dum/99/ v novinky.md", out)
+        self.assertEqual(self.text("web", "nginx.conf").count("default 0;"), 1)   # celý web jen s cookie
+        verejne = [os.path.join(k, f) for k, _, soubory in os.walk(self.path("web", "public")) for f in soubory]
+        for f in verejne:   # novinky jen ve zdrojích šablony (sestavený web je za bránou), ne v public/
+            with open(f, "rb") as h:
+                self.assertNotIn("Tajná novinka".encode(), h.read(), f)
+
     def test_pribehy_a_poznamky_pro_clauda(self):
         with open(self.path("data", "pribeh_mlyn.md"), "w", encoding="utf-8") as f:
             f.write("---\ntitle: Mlýn\nporadi: 2\n---\nText <!-- jen pro Clauda -->příběhu.\n")

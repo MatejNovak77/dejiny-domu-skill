@@ -1,0 +1,16 @@
+---
+// /novinky/ – „Co je nového“ z data/novinky.md (nejnovější nahoře). Bez souboru nebo s "novinky": false ve web.json
+// stránka nevznikne (getStaticPaths vrátí prázdný seznam).
+import Base from '../layouts/Base.astro';
+import { config } from '../lib/data.js';
+import { Content } from '../generated/novinky.md';
+
+export function getStaticPaths() {
+  return config.maNovinky ? [{ params: { novinky: 'novinky' } }] : [];
+}
+---
+<Base title="Co je nového">
+  <h1>Co je nového</h1>
+  <p class="lead">Co na webu přibylo – nejnovější nahoře.</p>
+  <div class="prose prose-story"><Content /></div>
+</Base>

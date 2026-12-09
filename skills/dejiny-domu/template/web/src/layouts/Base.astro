@@ -9,7 +9,7 @@ const { title, description = config.popis || siteName, wide = false, narrow = fa
 const path = Astro.url.pathname;
 const navic = Array.isArray(config.menu?.navic) ? config.menu.navic : [];
 const groups = [
-  [['/', 'Úvod'], ...(config.maPribeh ? [['/pribehy/', config.pribeh?.menu || 'Příběh domu']] : []), ['/zajimavosti/', 'Zajímavosti']],
+  [['/', 'Úvod'], ...(config.maPribeh ? [['/pribehy/', config.pribeh?.menu || 'Příběh domu']] : []), ['/zajimavosti/', 'Zajímavosti'], ...(config.maNovinky ? [['/novinky/', 'Co je nového']] : [])],
   [['/obec/', 'Obec'], ['/domy/', 'Domy'], ['/mapy/', 'Staré mapy'], ['/mapa/', 'Mapa'], ['/zapisy/', 'Prameny'], ['/hledame/', 'Co hledáme']],
   [['/hledat/', 'Hledat']],
 ].map((g, i) => [...g, ...navic.filter((p) => p?.skupina === i + 1 && p.nazev).map((p) => [p.url, p.nazev])]);

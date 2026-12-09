@@ -192,6 +192,37 @@ def draw_boxes(src, dst, boxes, small):
     return True
 
 
+NOVINKY_NA_UVODU, NOVINKY_DNI = 3, 92
+
+
+def novinky(cfg):
+    """data/novinky.md (## d. m. rrrr + text, nejnovější nahoře) → (celý text, seznam oddílů na úvod, upozornění).
+    Na úvod jdou nejvýš 3 oddíly s datem z posledních 92 dní, v pořadí souboru."""
+    import datetime
+    path = os.path.join(DATA, "novinky.md")
+    if cfg.get("novinky") is False or not os.path.exists(path):
+        return "", [], []
+    text = strip_comments(re.sub(r"^# .*\n", "", open(path, encoding="utf-8-sig").read(), count=1))
+    dnes = datetime.date.today()
+    nove, upozorneni = [], []
+    for oddil in re.split(r"(?m)^(?=## )", text):
+        if not oddil.startswith("## "):
+            continue
+        nadpis = oddil.splitlines()[0][3:].strip()
+        m = re.fullmatch(r"(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})", nadpis)
+        try:
+            datum = datetime.date(int(m.group(3)), int(m.group(2)), int(m.group(1))) if m else None
+        except ValueError:
+            datum = None
+        if datum is None:
+            upozorneni.append(f"nadpis „{nadpis}“ není datum (d. m. rrrr) – na úvod se nedostane")
+        elif datum > dnes:
+            upozorneni.append(f"datum {nadpis} je v budoucnu – na úvod se nedostane")
+        elif (dnes - datum).days <= NOVINKY_DNI and len(nove) < NOVINKY_NA_UVODU:
+            nove.append(oddil.rstrip() + "\n")
+    return text, nove, upozorneni
+
+
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
@@ -393,6 +424,8 @@ def main():
         public_cfg["uvod"] = {k: v for k, v in cfg["uvod"].items() if k not in ("foto", "foto_popis")}
     # hlavni_dum: false = projekt bez hlavního domu (celá ves, osada); prázdné = první dům v pořadí
     main_house = None if cfg.get("hlavni_dum") is False else slugify(cfg.get("hlavni_dum", "")) or next(iter(houses), "")
+    vse, nove, upozorneni = novinky(cfg)
+    public_cfg["maNovinky"], public_cfg["noveNovinky"] = bool(vse.strip()), len(nove)
     site = dict(config=public_cfg, village=village, houses=houses, mainHouse=main_house if main_house in houses else None,
                 records=records, maps=maps, mapGroups=map_groups, places=places, stats=stats,
                 issues=[dict(title=i, text="") if isinstance(i, str) else dict(title=i[0], text=i[1]) for i in ISSUES],
@@ -417,6 +450,12 @@ def main():
             os.remove(os.path.join(stories_dir, old))
     for st in extra_stories:
         write(os.path.join(stories_dir, st["slug"] + ".md"), prameny_do_poznamek(st["text"]))
+
+    # novinky: data/novinky.md → /novinky/ (archiv) a na úvod oddíly z posledních ~3 měsíců; "novinky": false = vypnuté
+    write(os.path.join(gen_dir, "novinky.md"), vse)
+    write(os.path.join(gen_dir, "novinky_nove.md"), "\n".join("#" + o for o in nove))   # na úvodu pod nadpisem h2 → h3
+    for u in upozorneni:
+        print(f"POZOR: novinky.md: {u}")
 
     gated = login_files(cfg)
 
@@ -457,7 +496,7 @@ def main():
           f"přihlášení {'zapnuté' if gated else 'VYPNUTÉ (web je otevřený)'}")
 
     targets = dict(dum=houses, zdroj=recs)
-    texts = {f: open(os.path.join(gen_dir, f), encoding="utf-8").read() for f in ("pribeh.md", "zajimavosti.md")}
+    texts = {f: open(os.path.join(gen_dir, f), encoding="utf-8").read() for f in ("pribeh.md", "zajimavosti.md", "novinky.md")}
     texts.update({f"pribeh_{st['slug']}.md": st["text"] for st in extra_stories})
     texts["web.json"] = json.dumps(cfg, ensure_ascii=False)
     broken = [(f, m.group(0)) for f, t in texts.items()

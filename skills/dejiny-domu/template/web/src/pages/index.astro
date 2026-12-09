@@ -5,6 +5,7 @@ import Doplnky from '../components/Doplnky.astro';
 import Timeline from '../components/Timeline.astro';
 import { stats, config, village, mainHouse, houseList, href, houseAddress, houseFullTitle, pojmy, velke } from '../lib/data.js';
 import { frontmatter as pribeh } from '../generated/pribeh.md';
+import { Content as Novinky } from '../generated/novinky_nove.md';
 const uvod = config.uvod ?? {};
 const cards = config.zajimavosti_na_uvodu ?? [];
 const hasMap = houseList.some((h) => h.lat != null) || village.lat != null;
@@ -52,6 +53,16 @@ const heroParagraphs = uvod.odstavce ?? (config.maPribeh && pribeh.lead ? [pribe
       {mainHouse.events.length > 0 && <Timeline events={mainHouse.events.slice(0, 6)} />}
       <p><a class="btn" href={href.house(mainHouse.slug)}>Celé dějiny domu →</a></p>
       <Doplnky misto="uvod-dum" />
+    </>
+  )}
+
+  {config.noveNovinky > 0 && (
+    <>
+      <div class="section-head">
+        <h2>Co je nového</h2>
+        <a class="head-link" href="/novinky/">Všechny novinky <span class="arr" aria-hidden="true"></span></a>
+      </div>
+      <div class="prose novinky-uvod"><Novinky /></div>
     </>
   )}
 
