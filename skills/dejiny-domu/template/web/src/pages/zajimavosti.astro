@@ -1,11 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
 import { pojmy, velke } from '../lib/data.js';
-import { Content } from '../generated/zajimavosti.md';
+import { Content, getHeadings } from '../generated/zajimavosti.md';
+
+// seskupená stránka (## skupina, ### položky, reference/data.md): nahoře rozcestník skupin
+const nadpisy = getHeadings();
+const skupiny = nadpisy.filter((h) => h.depth === 2 && h.slug !== 'footnote-label');   // bez „Zdroje“ (poznámky pod čarou)
+const rozcestnik = skupiny.length >= 2 && nadpisy.some((h) => h.depth === 3) ? skupiny : [];
 ---
 <Base title="Zajímavosti">
   <h1>Zajímavosti</h1>
   <p class="lead">Co nás při hledání nejvíc překvapilo – nejstarší zmínky, požáry, řemesla a osudy lidí, kteří tu žili.</p>
+  {rozcestnik.length > 0 && (
+    <nav class="group-nav" aria-label="Skupiny zajímavostí">
+      {rozcestnik.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
+    </nav>
+  )}
   <div class="prose prose-story prose-groups"><Content /></div>
 
   <div class="next-step">

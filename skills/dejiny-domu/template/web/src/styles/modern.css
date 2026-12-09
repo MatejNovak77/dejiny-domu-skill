@@ -115,6 +115,8 @@ main.narrow { max-width: calc(46rem + 3rem); }
 .prose-groups h2 { margin-top: 3.5rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line); }
 .prose-groups .group-more { margin-top: 1.5rem; }
 .prose-groups .group-more a { text-decoration: none; }
+.group-nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 1rem 0 0; font-weight: 600; }
+.group-nav a { text-decoration: none; }
 
 /* nadpis sekce: vlevo štítek + nadpis, vpravo odkaz „dál“ */
 .section-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.4rem 1.5rem; margin: 3.5rem 0 1rem; }
