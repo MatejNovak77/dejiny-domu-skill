@@ -143,8 +143,8 @@ Volitelně (galerie na stránkách příběhů, domu a obce):
 - Údaje pod snímkem (galerie je ukáže, prázdné vynechá): `autor` – kdo snímek pořídil nebo nakreslil; `rok` – kdy,
   i přibližně („1935“, „asi 1925“, „před 1945“); `zdroj` – odkud je („album rodiny Novákových“, „pohlednice, sbírka
   obce“); `url` – odkaz na původní zdroj; `licence` – za jakých podmínek smí na web („CC BY 4.0“, „volné dílo“,
-  „se souhlasem rodiny Novákových“); `licence_url` – odkaz na znění licence. Odkaz jen `http(s)://…` (jinak ho export
-  vynechá a `kontrola.py` ho vypíše).
+  „se souhlasem rodiny Novákových“); `licence_url` – odkaz na znění licence. Odkaz podle pravidla pro adresy níže (jinak ho
+  export vynechá a `kontrola.py` ho vypíše).
 - `verejne` – smí fotka na web bez přihlášení (`prihlaseni.otevreny`, nebo prázdná `prihlaseni.odpoved`)?
   `true` ano, `false` ne: na webu za přihlášením zůstane, na otevřený web ji export nedá – ani jako úvodní foto,
   obrázek příběhu nebo u zápisu či mapy se stejným klíčem (velikost písmen klíče nerozhoduje). Bez pole se fotka
@@ -155,6 +155,12 @@ Volitelně (galerie na stránkách příběhů, domu a obce):
 
 ## `web.json`
 Viz `web.md`. `hlavni_dum` = čp. domu, o kterém projekt hlavně je (úvodní stránka).
+
+## Adresy odkazů
+Jedno pravidlo pro všechna pole s adresou (`zaznamy.odkaz`, `svazky.url`, `mapy.url`, `mista.odkaz`, v `dokumenty.json`
+`url` a `licence_url`): `https://…` nebo `http://…`, stránka tohoto webu `/…` nebo kotva `#…`. Ne `//…` ani `/\…`
+(prohlížeč obojí čte jako odkaz na cizí server), ne `javascript:` a jiné. `menu.navic` ve `web.json` jen `/…`.
+Hlídá to `kontrola.py` i export (`platnost.chyba_odkazu`, `chyba_adresy_menu`).
 
 ## Markdown
 - `research_log.md` – tabulka `| # | datum | zdroj | rozsah | hledáno | výsledek | citace |`, i negativní výsledky.

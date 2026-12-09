@@ -80,7 +80,8 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
   Aktualizace skillu nepřepíše soubory navíc ve `web/src/` – vlastní stránky (`web/src/pages/<název>.astro`) ani
   složku `doplnky/`; úpravy šablon webu ano (stará verze jde do zálohy).
 - **Vlastní stránka v menu:** `menu.navic` ve `web.json`, např. `[{"url": "/sousede/", "nazev": "Sousedé",
-  "skupina": 1}]` (skupina 1–3 zleva, položka jde na konec skupiny). Data si stránka načte sama, např.
+  "skupina": 1}]` (skupina 1–3 zleva, položka jde na konec skupiny). Adresa jen `/…` (stránka tohoto webu);
+  jinou export odmítne. Data si stránka načte sama, např.
   z `web/src/doplnky/<název>.json`.
 - Šablona `web.json` je prázdná – název nastav hned na začátku.
 ## Zveřejnění na Netlify (výchozí, zdarma)

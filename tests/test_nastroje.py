@@ -303,13 +303,15 @@ class TestKontrola(Projekt):
         navic = [{"url": "/sousede/", "nazev": "Sousedé", "skupina": 1}, {"url": "/kaple/", "nazev": "Kaple", "skupina": 3},
                  {"url": "/mlyn/", "nazev": "Mlýn", "skupina": 0}, {"url": "/pole/", "nazev": "Pole", "skupina": 4},
                  {"url": "/les/", "nazev": "Les", "skupina": "1"}, {"url": "sousede/", "nazev": "Bez lomítka", "skupina": 2},
-                 {"url": "/luh/", "skupina": 2}, {"url": "/haj/", "nazev": "Háj", "skupina": True}, None]
+                 {"url": "/luh/", "skupina": 2}, {"url": "/haj/", "nazev": "Háj", "skupina": True}, None,
+                 {"url": "/\\cizi.example/", "nazev": "Cizí", "skupina": 1}]
         p = self.nastroj("zapis.py", "web", "menu", "-", vstup=json.dumps({"navic": navic}))
         self.assertEqual(p.returncode, 0, p.stderr)
         rc, out = self.kontrola()
         self.assertEqual(rc, 1, out)
         for h in ("menu.navic /mlyn/: skupina", "menu.navic /pole/: skupina", "menu.navic /les/: skupina", "menu.navic /haj/: skupina",
-                  "menu.navic Bez lomítka: adresa", "menu.navic /luh/: chybí nazev", "menu.navic None: položka musí být objekt"):
+                  "menu.navic Bez lomítka: adresa", "menu.navic /luh/: chybí nazev", "menu.navic None: položka musí být objekt",
+                  "menu.navic Cizí: odkaz"):
             self.assertIn(h, out)
         self.assertNotIn("menu.navic /sousede/", out)
         self.assertNotIn("menu.navic /kaple/", out)
@@ -613,6 +615,30 @@ class TestExport(Projekt):
     def test_nebezpecny_odkaz_export_odmitne(self):
         with open(self.path("data", "mista.json"), "w", encoding="utf-8") as f:
             json.dump({"Kaple": {"lat": 49.4, "lon": 15.2, "odkaz": " JavaScript:alert(1)"}}, f)
+        rc, out = self.export()
+        self.assertNotEqual(rc, 0)
+        self.assertIn("data/mista.json Kaple", out)
+
+    def test_menu_navic_cizi_server_export_odmitne(self):   # #62: šablona dá url položky menu rovnou do href
+        with open(self.path("data", "web.json"), encoding="utf-8") as f:
+            cfg = json.load(f)
+        cfg["menu"] = {"navic": [{"url": "/\\cizi.example/", "nazev": "Sousedé", "skupina": 1}]}
+        with open(self.path("data", "web.json"), "w", encoding="utf-8") as f:
+            json.dump(cfg, f)
+        rc, out = self.export()
+        self.assertNotEqual(rc, 0)
+        self.assertIn("data/web.json menu.navic Sousedé", out)
+        self.assertIn("cizí server", out)
+        cfg["menu"] = {"navic": [{"url": "/sousede/", "nazev": "Sousedé", "skupina": 1}, {"nazev": "Bez adresy", "skupina": 2}]}
+        with open(self.path("data", "web.json"), "w", encoding="utf-8") as f:
+            json.dump(cfg, f)
+        rc, out = self.export()
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("menu.navic", out)
+
+    def test_odkaz_s_tabulatorem_export_odmitne(self):
+        with open(self.path("data", "mista.json"), "w", encoding="utf-8") as f:
+            json.dump({"Kaple": {"lat": 49.4, "lon": 15.2, "odkaz": "/\t/cizi.example/"}}, f)
         rc, out = self.export()
         self.assertNotEqual(rc, 0)
         self.assertIn("data/mista.json Kaple", out)

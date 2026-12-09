@@ -60,11 +60,34 @@ def chyby_vyhrad(x):
     return chyby, upozorneni
 
 
+def tvar_odkazu(url):
+    """Adresa tak, jak ji čte prohlížeč, než ji rozloží: bez mezer na krajích, bez tabulátorů a konců řádků uvnitř
+    a se zpětným lomítkem jako lomítkem. „/\\cizi.cz“ i „/<tab>/cizi.cz“ jsou pro prohlížeč „//cizi.cz“, tedy cizí server."""
+    return re.sub(r"[\t\n\r]", "", str(url or "").strip()).replace("\\", "/")
+
+
+def _cizi_server(url, tvar, rada):
+    if tvar.startswith("//"):
+        return f"odkaz {url[:60]!r} vede na cizí server (prohlížeč ho čte jako {tvar[:60]!r}) – {rada}"
+    return None
+
+
 def chyba_odkazu(url):
-    """Odkaz na webu smí vést jen na http(s) nebo na stránku webu. javascript:, data: ap. by se po kliknutí spustily."""
-    url = str(url or "").strip()   # prázdný odkaz (i jen mezery) web nevykreslí
-    if url and not BEZPECNY_ODKAZ.match(url):
-        return f"odkaz {url[:60]!r} nevede na http(s):// ani na stránku webu (/…)"
+    """Odkaz na webu smí vést jen na http(s), na stránku webu (/…) nebo na kotvu (#…); javascript:, data: ap. by se
+    po kliknutí spustily. Jedno pravidlo pro všechna pole s adresou v kontrole i v exportu."""
+    tvar = tvar_odkazu(url)   # prázdný odkaz (i jen mezery) web nevykreslí
+    if tvar and not BEZPECNY_ODKAZ.match(tvar):
+        return _cizi_server(str(url).strip(), tvar, "napiš celou adresu https://…") or \
+            f"odkaz {str(url).strip()[:60]!r} nevede na http(s)://, na stránku webu (/…) ani na kotvu (#…)"
+    return None
+
+
+def chyba_adresy_menu(url):
+    """Položka menu.navic vede jen na stránku tohoto webu: /… (ne //…, ne http(s)://, ne #)."""
+    tvar = tvar_odkazu(url)
+    if not tvar.startswith("/") or tvar.startswith("//"):
+        return _cizi_server(str(url or "").strip(), tvar, "položka menu vede jen na stránku tohoto webu (/…)") \
+            or "adresa musí začínat / (stránka tohoto webu)"
     return None
 
 

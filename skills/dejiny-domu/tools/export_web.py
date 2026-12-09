@@ -14,7 +14,7 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS)
-from platnost import bez_brany, chyba_odkazu, chyba_odpovedi, chyba_polohy, chyba_vyrezu, chyby_adres_domu, cislo_domu, neverejne_fotky, rozmery_obrazku, norm_answer, proc_neprolinat, skupiny_map, slugify, vyhrady  # noqa: E402
+from platnost import bez_brany, chyba_adresy_menu, chyba_odkazu, chyba_odpovedi, chyba_polohy, chyba_vyrezu, chyby_adres_domu, cislo_domu, neverejne_fotky, rozmery_obrazku, norm_answer, proc_neprolinat, skupiny_map, slugify, vyhrady  # noqa: E402
 from platnost import nacti_domy, nacti_json  # noqa: E402
 ROOT = os.path.dirname(TOOLS)
 if not os.path.exists(os.path.join(ROOT, "data", "STAV.md")):   # spuštěno ze složky skillu: data projektu tam nejsou, zápis by šel do skillu
@@ -59,6 +59,10 @@ def over_data(OBEC, D, maps_cfg):
     mista = jload("mista.json", {})
     odkazy += [(f"data/mista.json {n}", e.get("odkaz")) for n, e in mista.items()]
     chyby = [f"{kde}: {c}" for kde, url in odkazy if (c := chyba_odkazu(url))]
+    menu = jload("web.json", {}).get("menu")   # šablona dá url položky menu rovnou do href
+    navic = menu.get("navic") if isinstance(menu, dict) else None
+    chyby += [f"data/web.json menu.navic {p.get('nazev')}: {c}" for p in (navic if isinstance(navic, list) else [])
+              if isinstance(p, dict) and str(p.get("url") or "").strip() and (c := chyba_adresy_menu(p.get("url")))]
     polohy = [("domy.py OBEC", OBEC)] + [(f"domy.py dům {cp}", d) for cp, d in D.items()] + \
              [(f"data/mista.json {n}", e) for n, e in mista.items()]
     chyby += [f"{kde}: {c}" for kde, x in polohy if (c := chyba_polohy(x))]

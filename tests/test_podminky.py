@@ -94,6 +94,13 @@ class PodminkyTest(unittest.TestCase):
         self.assertEqual(podminky.posoud_obrazek(self.tmp, "cdn")[0], "pozor")   # //… vede na cizí server
         self.assertEqual(podminky.posoud_obrazek(self.tmp, "mezera")[0], "ok")
 
+    def test_lomitko_zpet_neni_vlastni_web(self):   # #62: prohlížeč čte /\… a /<tab>/… jako //…, cizí server
+        self.data("svazky.json", {})
+        self.data("zaznamy.json", [])
+        self.data("dokumenty.json", [{"img": "zpet", "url": "/\\cizi.example/f.jpg"}, {"img": "tab", "url": "/\t/cizi.example/f.jpg"}])
+        for klic in ("zpet", "tab"):
+            self.assertEqual(podminky.posoud_obrazek(self.tmp, klic)[0], "pozor", klic)
+
     def doplnek(self, portaly):
         self.data("podminky_projekt.json", {"portaly": portaly})
         self.addCleanup(setattr, podminky, "PROJEKT", podminky.PROJEKT)

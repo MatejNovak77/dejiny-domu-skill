@@ -15,7 +15,7 @@ if not os.path.exists(os.path.join(ROOT, "data", "STAV.md")):   # spuštěno ze 
              f"Spusť projektovou kopii z kořene projektu: python3 -I tools/{os.path.basename(__file__)} …")
 DATA = os.path.join(ROOT, "data")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from platnost import bez_brany, chyba_odkazu, chyba_odpovedi, chyby_vyhrad, chyba_polohy, chyba_vyrezu, chyby_adres_domu, chyby_cisel_domu, cislo_domu, nemozna_data, obracene_rozpeti, obraceny_interval, proc_neprolinat, skupiny_map  # noqa: E402
+from platnost import bez_brany, chyba_adresy_menu, chyba_odkazu, chyba_odpovedi, chyby_vyhrad, chyba_polohy, chyba_vyrezu, chyby_adres_domu, chyby_cisel_domu, cislo_domu, nemozna_data, obracene_rozpeti, obraceny_interval, proc_neprolinat, skupiny_map  # noqa: E402
 from platnost import nacti_domy, nacti_json  # noqa: E402
 STAVY = ("doc", "lit", "prob", "fam", "unk")
 DRUHY = set("NOZISGKMCLJ")
@@ -223,8 +223,8 @@ def main():
             err.append(f"web.json: menu.navic {p.get('url')}: chybí nazev")
         if isinstance(p.get("skupina"), bool) or p.get("skupina") not in (1, 2, 3):   # True == 1 v Pythonu, ne v JS
             err.append(f"web.json: menu.navic {p.get('url')}: skupina musí být 1, 2 nebo 3 (je {p.get('skupina')!r})")
-        if not str(p.get("url") or "").startswith("/"):
-            err.append(f"web.json: menu.navic {p.get('nazev')}: adresa musí začínat / (stránka tohoto webu)")
+        if c := chyba_adresy_menu(p.get("url")):
+            err.append(f"web.json: menu.navic {p.get('nazev')}: {c}")
     pojmy = cfg.get("pojmy") if isinstance(cfg.get("pojmy"), dict) else {}
     vyplnene = [k for k in ("misto", "misto_2") if str(pojmy.get(k) or "").strip()]
     if len(vyplnene) == 1:   # šablona by chybějící tvar vzala z „obec“ / „obce“ a míchala by je („Enkláva“, ale „Dějiny obce“)

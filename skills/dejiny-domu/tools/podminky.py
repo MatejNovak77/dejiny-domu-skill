@@ -155,7 +155,8 @@ def posoud_obrazek(root, klic):
         return "ok", f"souhlas: {polozka['souhlas']}"
     if not adresa and polozka is not None:   # položka bez odkazu: vlastní fotka nebo materiál od uživatele
         return "ok", "bez odkazu na portál (vlastní materiál)"
-    if polozka is not None and adresa.startswith("/") and not adresa.startswith("//"):   # odkaz na stránku webu
+    tvar = adresa.replace("\t", "").replace("\n", "").replace("\r", "").replace("\\", "/")   # jako platnost.tvar_odkazu
+    if polozka is not None and tvar.startswith("/") and not tvar.startswith("//"):   # odkaz na stránku webu; /\… je cizí server
         return "ok", "odkaz na stránku vlastního webu (vlastní materiál)"
     if not adresa:
         return "pozor", ("zdroj obrázku v datech nenajdu (odkaz v zaznamy.json, url v mapy.json nebo dokumenty.json) – "
